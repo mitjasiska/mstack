@@ -48,57 +48,60 @@ marker can appear at the handoff; the resumed run verifies whether it succeeded.
 
 ## Installation
 
-Use the `skills` CLI, following the npm-based installation method in
-[Matt Pocock's skills repository](https://github.com/mattpocock/skills#installation-30-second-setup).
-The skills stay in this Git repository; no npm package publication is required.
-
-Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
-private `mitjasiska/skills` repository. The installer can use existing Git or
-GitHub CLI authentication. See the [CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md).
-
-List the available skills without installing:
-
-```sh
-npx skills@latest add mitjasiska/skills --list
-```
-
-Install at user level on each machine:
+Use the same interactive `skills` installer as
+[Matt Pocock's repository](https://github.com/mattpocock/skills#installation-30-second-setup).
+Run this yourself in a terminal on each machine:
 
 ```sh
 npx skills@latest add mitjasiska/skills --global
 ```
 
-The CLI supports agent and skill selection. For example, install just the authoring
-skill for Codex:
+The installer lets you choose the skills, target agents, and whether to symlink
+or copy the installed files. Use the arrow keys to move, **Space** to select, and
+**Enter** to confirm. Review the installation summary before confirming.
+
+`--global` makes the selected skills available across projects for your user on
+that machine. Omit it to install only in the project where you run the command.
+Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
+private `mitjasiska/skills` repository.
+
+Install both `start-linear-task` and `execute-linear-task` for the T3 handoff.
+Review any existing same-named skills before replacing them. After installation,
+restart the agent session in T3 Code and confirm the skills appear in its picker.
+Linear and T3 tools must be available for the workflows that use them.
+
+<details>
+<summary><strong>Preview, local files, and updates</strong></summary>
+
+Preview the available skills without installing. `--list` exits after discovery,
+so it does not open the installation selection screens:
 
 ```sh
-npx skills@latest add mitjasiska/skills --global --agent codex --skill create-linear-task
+npx skills@latest add mitjasiska/skills --list
 ```
 
-Review any existing same-named skill before running an install that could replace
-it. Install both `start-linear-task` and `execute-linear-task` when using the T3
-handoff. Confirm the selected skills are discoverable in the agent session.
-
-From a local checkout, use `.` instead of `mitjasiska/skills` to select local files,
-including uncommitted changes:
+To install from this local checkout, including uncommitted changes:
 
 ```sh
-npx skills@latest add . --global --agent codex --skill create-linear-task
+npx skills@latest add . --global
 ```
 
-GitHub installs use pushed content. The `skills/development/` grouping is discovered
-automatically; installed skills retain their individual names and references.
-Cloning this repository alone does not install them.
+`mitjasiska/skills` reads GitHub; `.` reads the current folder. GitHub installs use
+pushed content. Cloning the source repository alone does not install its skills.
 
-Check for updates, then update the desired installed skill by name:
+Check for updates, then update installed global skills:
 
 ```sh
 npx skills@latest check
-npx skills@latest update --global create-linear-task
+npx skills@latest update --global
 ```
 
-Repeat `add` to install additional skills. Installation and updates run separately
-on each machine. Keep the source checkout separate from task worktrees.
+Repeat `add` to include newly added skills. See the
+[CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+for agent selection and other options. Keep the source checkout separate from
+task worktrees.
+
+</details>
 
 ## Validation
 
