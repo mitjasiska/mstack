@@ -4,6 +4,9 @@ The three skills separate issue authoring, workspace preparation, and task
 execution. Project mappings, implementation roles, architecture, validation, and
 reporting remain owned by the target repository.
 
+The [development workflow overview](WORKFLOW.md) places these skills within the
+broader process of knowledge capture, task definition, and PR delivery.
+
 ## Requirements
 
 - A connected Linear integration for live issue reads and writes. Issue authoring
@@ -45,17 +48,20 @@ or material decisions can still require user input.
 
 ## Issue authoring format
 
-`create-linear-task` adapts the original
-[ChatGPT Project reference](../create-linear-task-skill.md) into an instruction-only
-skill. Its format and label rules are bundled inside the skill for complete
-installation. The source reference's renderer and generated project configuration
-are not dependencies of this adaptation.
+[create-linear-task](../../skills/development/create-linear-task/SKILL.md) is an
+instruction-only skill. Its format and label rules are bundled inside the skill
+for complete installation; it has no bundled renderer or project registry.
 
-The adaptation retains the human specification, collapsed agent guidance,
+The skill uses a human specification, collapsed agent guidance,
 classification, meaningful validation, scoped label updates, fresh reads, and
 post-write verification. Targets come from the user and the target repository.
 A repository-required canonical authoring workflow takes precedence over the
 personal format where they differ.
+
+Relevant knowledge-base context can come from local working files, including
+uncommitted notes, or connected sources. The issue includes the essential context
+with its provenance. Authoring reports the verified identifier, title, and link
+for a later "Start this issue" request; it does not start implementation.
 
 ## Verification cases
 
@@ -65,6 +71,8 @@ Walk through the relevant cases when changing the skills:
 | --- | --- |
 | Missing or ambiguous issue identifier | Ask before thread/workspace changes. |
 | Linear access unavailable | Stop startup; authoring can return a labeled draft. |
+| Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |
+| Issue authoring completes successfully | Return the verified canonical identifier, exact title, and link; leave implementation for an explicit start request. |
 | Executor unavailable or only in the old checkout | Report the dependency before rename/handoff. |
 | Already attached to the expected task | Execute here with fresh context; skip handoff. |
 | Wrong task/project or T3/Git disagreement | Report expected and actual state; preserve work. |
