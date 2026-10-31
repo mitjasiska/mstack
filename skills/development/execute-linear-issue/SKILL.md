@@ -5,11 +5,13 @@ description: Implement and validate a selected Linear issue in an already prepar
 
 # Execute Linear Issue
 
-Use the actual issue identifier/URL, expected branch, target project root, and user
-constraints supplied by the current request or starter continuation. Resolve a
-missing issue or expected branch before changing files. For direct invocation,
-the attached T3/Git state can establish the branch only when its association with
-the selected task is clear; confirm a material ambiguity.
+Use the actual issue identity/URL, expected branch, target project root, base
+context, and user constraints from the request or starter continuation. For a
+resume, retain the verified attached branch and earlier issue association even
+when the issue title has changed. For direct invocation, recover missing context
+from this thread's handoff history and T3/Git evidence; resolve a material ambiguity
+before changing files. A complete issue identifier in the branch's issue position
+can establish association; a substring, title-slug mention, or thread title cannot.
 
 Workspace preparation is complete. Execute here with the same agent and thread.
 
@@ -25,6 +27,12 @@ Call `t3_worktree_status` and verify:
 
 If anything disagrees, report the expected and actual values and stop file changes.
 Preserve the workspace; do not repeat handoff or rename a branch to resolve a mismatch.
+
+Read [the base-verification procedure](references/base-verification.md) before
+implementation or resuming it. Verify the starting commit against the selected
+local/remote policy, or reuse an earlier recorded verification for this same
+issue/worktree and check its retained history. A branch/path match alone is
+insufficient. Report an unverifiable or conflicting base while preserving the work.
 
 Inspect any configured setup action still running, failed, or unverified after
 handoff. Verify the prerequisites needed for this task rather than assuming that

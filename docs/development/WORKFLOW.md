@@ -42,8 +42,11 @@ architecture decisions before dependent implementation.
 
 Use [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) from an
 ordinary T3 Code thread in the target project. It retrieves the issue before choosing
-the task branch, then prepares the worktree and resumes in the same thread. The
-continuation preserves the selected issue and user constraints.
+the task branch, names the thread with the canonical issue identifier, then prepares
+the worktree and queues continuation in the same thread. The continuation preserves
+the issue identity, selected base, and user constraints. A resume retains the actual
+attached branch for that issue even when its title has changed; failed continuation
+scheduling is recovered in the same thread after inspecting workspace state.
 
 For work that does not use Linear startup, choose the task branch/worktree
 explicitly before implementation. Keep this skills source checkout separate from

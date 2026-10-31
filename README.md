@@ -15,8 +15,8 @@ tasks, skills, and pull requests fit together.
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
 - [start-linear-issue](skills/development/start-linear-issue/SKILL.md): prepare a
-  named task worktree in the current T3 Code thread and continue automatically
-  with the executor.
+  named task worktree or resume the issue's attached worktree in the current T3
+  Code thread, then continue with the executor.
 - [execute-linear-issue](skills/development/execute-linear-issue/SKILL.md): implement
   and validate a selected issue in its prepared worktree, leaving changes ready
   for review.
@@ -60,10 +60,18 @@ To execute an issue, open one ordinary thread in the target code project with
 $start-linear-issue DEV-123
 ```
 
-Replace the example identifier with the selected issue. The starter retrieves its
-title, names the branch and thread, and hands off to the worktree. The executor
-resumes automatically in the same thread with fresh Linear context. An interruption
-marker can appear at the handoff; the resumed run verifies whether it succeeded.
+Replace the example identifier with the selected issue. The starter names the
+thread with the canonical identifier, such as `DEV-123`, and creates a descriptive
+branch, such as `dev-123-fix-login-timeout`, before handing off to the worktree.
+An already attached worktree for that issue keeps its branch even if the issue
+title has changed. The executor verifies the selected base and setup prerequisites
+and reads fresh Linear context before implementation.
+
+When continuation is scheduled, the executor resumes automatically in the same
+thread. An interruption marker can appear at handoff and does not prove success
+or failure. If no continuation starts, send the same `$start-linear-issue` request
+in that thread; it checks and reuses the matching attachment. A worktree can exist
+even when continuation scheduling failed.
 
 ## Installation
 
