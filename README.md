@@ -11,7 +11,7 @@ Development skills are grouped under `skills/development/`.
 The [development workflow](docs/development/WORKFLOW.md) describes how knowledge,
 tasks, skills, and pull requests fit together.
 
-- [create-linear-task](skills/development/create-linear-task/SKILL.md): create or
+- [create-linear-skill](skills/development/create-linear-skill/SKILL.md): create or
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
 - [start-linear-task](skills/development/start-linear-task/SKILL.md): prepare a
@@ -26,11 +26,30 @@ dependencies and verification cases.
 
 ## Development usage
 
-To author an issue, provide the idea and its repository/Linear target:
+To author an issue, provide the idea and name the target repository if it differs
+from the active repository:
 
 ```text
-$create-linear-task Create an issue to explain how to retry a failed sign-in.
+$create-linear-skill Create an issue to explain how to retry a failed sign-in.
 ```
+
+For a new issue, either name the existing Linear team and project in your request
+or use the target repository's documented mapping. To enable repository-based
+selection, add a mapping to that repository's `AGENTS.md`, or to a repository-local
+workflow document linked from it:
+
+```markdown
+## Linear task target
+- Team: Product Engineering
+- Project: Customer Portal
+```
+
+Replace these example names with your existing Linear team and project. Keep the
+mapping in each target repository; this skills collection has no central project
+registry. The active repository supplies code context, but its folder name alone
+does not identify a Linear project. The skill verifies the exact target through
+Linear. If the target is missing, ambiguous, or conflicts with your selection, it
+asks for clarification or returns a clearly labeled draft before writing to Linear.
 
 Draft-only requests are supported. Creating an issue does not start implementation.
 
@@ -111,7 +130,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-task', 'start-linear-task', 'execute-linear-task')) {
+foreach ($skillName in @('create-linear-skill', 'start-linear-task', 'execute-linear-task')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }

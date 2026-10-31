@@ -48,7 +48,7 @@ or material decisions can still require user input.
 
 ## Issue authoring format
 
-[create-linear-task](../../skills/development/create-linear-task/SKILL.md) is an
+[create-linear-skill](../../skills/development/create-linear-skill/SKILL.md) is an
 instruction-only skill. Its format and label rules are bundled inside the skill
 for complete installation; it has no bundled renderer or project registry.
 

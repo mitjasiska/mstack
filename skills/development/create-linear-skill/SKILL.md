@@ -1,9 +1,9 @@
 ---
-name: create-linear-task
+name: create-linear-skill
 description: Create or refine a Linear development issue with a human specification, separate agent guidance, and conservative target and label updates. Supports draft-only requests.
 ---
 
-# Create Linear Task
+# Create Linear Skill
 
 Author one cohesive issue with an independently understandable outcome and
 verifiable acceptance conditions. Implementation is a separate request.

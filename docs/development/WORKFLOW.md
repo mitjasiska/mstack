@@ -33,7 +33,7 @@ distinct from assumptions and proposed changes.
 ### 2. Define a Linear task
 
 Turn an actionable outcome into one cohesive issue, or refine an existing issue,
-using [create-linear-task](../../skills/development/create-linear-task/SKILL.md). The
+using [create-linear-skill](../../skills/development/create-linear-skill/SKILL.md). The
 human specification states the outcome and acceptance conditions; separate agent
 guidance carries execution context and constraints. Resolve material scope or
 architecture decisions before dependent implementation.
