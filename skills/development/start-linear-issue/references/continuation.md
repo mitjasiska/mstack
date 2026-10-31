@@ -11,7 +11,7 @@ Include each of the following, explicitly labeled:
 - Expected Git branch and original T3 project workspace root. Include repository
   identity when needed to distinguish checkouts.
 - Resolved base ref and selected origin/default or explicit local-base behavior.
-- The skill name `execute-linear-task` and its verified installed `SKILL.md` path,
+- The skill name `execute-linear-issue` and its verified installed `SKILL.md` path,
   so it can be read even if omitted from the resumed session's initial catalog.
 - The user's outcome, scope, exclusions, base choice, and other constraints,
   clearly distinguished from copied Linear content.
@@ -26,7 +26,7 @@ it from `t3_worktree_status`; the directory basename need not equal the task nam
 
 Instruct the resumed agent to:
 
-1. Read `execute-linear-task` from the verified installation.
+1. Read `execute-linear-issue` from the verified installation.
 2. Call `t3_worktree_status`. Require `attached: true`, the expected branch and
    project root, and a worktree path matching the actual Git top-level. Verify
    Git agrees with T3 and shares the intended project's repository.
@@ -34,7 +34,7 @@ Instruct the resumed agent to:
    process is not proof of completion. Continue through a harmless failure only
    when repository rules and task prerequisites permit it.
 4. Retrieve full fresh Linear context, including comments and relevant linked
-   documents, and apply `execute-linear-task` with the user's constraints.
+   documents, and apply `execute-linear-issue` with the user's constraints.
 5. Continue in this thread without repeating handoff or requiring another user
    message merely to resume. Report a workspace mismatch, missing dependency, or
    material decision while preserving existing work.

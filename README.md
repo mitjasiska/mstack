@@ -11,13 +11,13 @@ Development skills are grouped under `skills/development/`.
 The [development workflow](docs/development/WORKFLOW.md) describes how knowledge,
 tasks, skills, and pull requests fit together.
 
-- [create-linear-skill](skills/development/create-linear-skill/SKILL.md): create or
+- [create-linear-issue](skills/development/create-linear-issue/SKILL.md): create or
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
-- [start-linear-task](skills/development/start-linear-task/SKILL.md): prepare a
+- [start-linear-issue](skills/development/start-linear-issue/SKILL.md): prepare a
   named task worktree in the current T3 Code thread and continue automatically
   with the executor.
-- [execute-linear-task](skills/development/execute-linear-task/SKILL.md): implement
+- [execute-linear-issue](skills/development/execute-linear-issue/SKILL.md): implement
   and validate a selected issue in its prepared worktree, leaving changes ready
   for review.
 
@@ -30,7 +30,7 @@ To author an issue, provide the idea and name the target repository if it differ
 from the active repository:
 
 ```text
-$create-linear-skill Create an issue to explain how to retry a failed sign-in.
+$create-linear-issue Create an issue to explain how to retry a failed sign-in.
 ```
 
 For a new issue, either name the existing Linear team and project in your request
@@ -57,7 +57,7 @@ To execute an issue, open one ordinary thread in the target code project with
 **Local/current checkout** selected:
 
 ```text
-$start-linear-task DEV-123
+$start-linear-issue DEV-123
 ```
 
 Replace the example identifier with the selected issue. The starter retrieves its
@@ -84,7 +84,7 @@ that machine. Omit it to install only in the project where you run the command.
 Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
 private `mitjasiska/skills` repository.
 
-Install both `start-linear-task` and `execute-linear-task` for the T3 handoff.
+Install both `start-linear-issue` and `execute-linear-issue` for the T3 handoff.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
 Linear and T3 tools must be available for the workflows that use them.
@@ -130,7 +130,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-skill', 'start-linear-task', 'execute-linear-task')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-linear-issue')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }

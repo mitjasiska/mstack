@@ -33,14 +33,14 @@ distinct from assumptions and proposed changes.
 ### 2. Define a Linear task
 
 Turn an actionable outcome into one cohesive issue, or refine an existing issue,
-using [create-linear-skill](../../skills/development/create-linear-skill/SKILL.md). The
+using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
 human specification states the outcome and acceptance conditions; separate agent
 guidance carries execution context and constraints. Resolve material scope or
 architecture decisions before dependent implementation.
 
 ### 3. Prepare an isolated workspace
 
-Use [start-linear-task](../../skills/development/start-linear-task/SKILL.md) from an
+Use [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) from an
 ordinary T3 Code thread in the target project. It retrieves the issue before choosing
 the task branch, then prepares the worktree and resumes in the same thread. The
 continuation preserves the selected issue and user constraints.
@@ -51,7 +51,7 @@ task worktrees.
 
 ### 4. Implement and validate
 
-Use [execute-linear-task](../../skills/development/execute-linear-task/SKILL.md) for a
+Use [execute-linear-issue](../../skills/development/execute-linear-issue/SKILL.md) for a
 selected Linear issue in its prepared worktree. Follow the target repository's
 instructions and current task context. Implement within the acceptance boundary,
 update relevant documentation, and report meaningful validation and outstanding

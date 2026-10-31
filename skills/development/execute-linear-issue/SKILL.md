@@ -1,9 +1,9 @@
 ---
-name: execute-linear-task
-description: Implement and validate a selected Linear issue in an already prepared T3 Code worktree, leaving uncommitted changes for review. Handles continuation from start-linear-task.
+name: execute-linear-issue
+description: Implement and validate a selected Linear issue in an already prepared T3 Code worktree, leaving uncommitted changes for review. Handles continuation from start-linear-issue.
 ---
 
-# Execute Linear Task
+# Execute Linear Issue
 
 Use the actual issue identifier/URL, expected branch, target project root, and user
 constraints supplied by the current request or starter continuation. Resolve a

@@ -1,15 +1,15 @@
 ---
-name: start-linear-task
-description: Start a Linear issue in the current T3 Code thread, create its named worktree, and continue automatically with execute-linear-task.
+name: start-linear-issue
+description: Start a Linear issue in the current T3 Code thread, create its named worktree, and continue automatically with execute-linear-issue.
 ---
 
-# Start Linear Task
+# Start Linear Issue
 
 Accept one Linear issue identifier or URL from the user's message. If it is
 missing or ambiguous, ask before workspace changes. Use actual runtime values;
 documentation examples are not task selections.
 
-Prepare the workspace in this thread, then follow `execute-linear-task` with the
+Prepare the workspace in this thread, then follow `execute-linear-issue` with the
 same agent. No launcher conversation or delegation is needed.
 
 ## Resolve and preflight
@@ -28,7 +28,7 @@ same agent. No launcher conversation or delegation is needed.
    Follow an explicit user or repository branch naming convention when supplied.
    Pass derived names as literal command arguments. The Git branch shown in T3
    matters; the directory basename need not match.
-3. Resolve `execute-linear-task` from the current skill catalog and read its
+3. Resolve `execute-linear-issue` from the current skill catalog and read its
    installed `SKILL.md`. Confirm its required references are readable and its
    installation will be available after a provider-session restart, preferably
    at user scope. A copy existing only in this checkout is insufficient. If it
@@ -37,7 +37,7 @@ same agent. No launcher conversation or delegation is needed.
 4. Call `t3_worktree_status` and compare the project root with the intended target.
    Verify the actual Git top-level and branch in the reported workspace:
    - Attached to the expected branch in this repository: read and follow
-     `execute-linear-task` here, passing the actual issue, workspace, and user
+     `execute-linear-issue` here, passing the actual issue, workspace, and user
      constraints. Retrieve full fresh issue context there. Skip worktree creation.
    - Attached to another branch/worktree, or T3/Git disagree: report the mismatch
      and stop. Preserve the existing work.

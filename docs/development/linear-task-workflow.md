@@ -24,7 +24,7 @@ PR publication, monitoring, or background orchestration only when separately req
 
 ## Same-thread handoff
 
-`start-linear-task` accepts one issue identifier or URL in an ordinary thread using
+`start-linear-issue` accepts one issue identifier or URL in an ordinary thread using
 Local/current checkout mode. It retrieves the canonical identifier and title
 before naming the branch and thread. The Git branch displayed in T3 reflects the
 task; the directory basename need not match the title.
@@ -36,7 +36,7 @@ carries the issue, expected branch, project root, executor location, setup state
 and user constraints.
 
 The resumed run verifies T3 and Git agree, checks required setup completion, reads
-fresh full Linear context, and follows `execute-linear-task` in the same thread.
+fresh full Linear context, and follows `execute-linear-issue` in the same thread.
 Applying the second skill requires neither a new conversation nor a subagent.
 An interruption marker at the boundary is expected; resumed verification establishes
 whether handoff succeeded.
@@ -48,7 +48,7 @@ or material decisions can still require user input.
 
 ## Issue authoring format
 
-[create-linear-skill](../../skills/development/create-linear-skill/SKILL.md) is an
+[create-linear-issue](../../skills/development/create-linear-issue/SKILL.md) is an
 instruction-only skill. Its format and label rules are bundled inside the skill
 for complete installation; it has no bundled renderer or project registry.
 
