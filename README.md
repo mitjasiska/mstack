@@ -67,8 +67,10 @@ full specification and relevant context, then follows `execute-task`. The execut
 names the thread with the canonical identifier, such as `DEV-123`, and creates a
 branch such as `dev-123-fix-login-timeout` before handing off to the worktree. An
 already matching attachment keeps its branch even if the title changes. The
-executor verifies the selected base/setup and consumes the supplied snapshot;
-neither it nor its reviewer requires repeated Linear reads.
+executor verifies the selected base/setup and consumes the supplied snapshot.
+Immediately before first implementation, its main agent moves the selected issue
+to In Progress and verifies the result, preserving an already Started status.
+The reviewer needs no Linear access; Done remains with Linear's GitHub merge automation.
 
 Outside Linear, invoke the executor directly in the target project, for example:
 
@@ -89,7 +91,9 @@ The executor reads referenced sources and forms the same task brief for every
 input: outcome, acceptance criteria, scope, constraints, dependencies, and source
 provenance. It resolves material gaps without requiring a tracker or asking you
 to repeat available information. Local/uncommitted research needed after handoff
-is captured in the brief before changing worktrees.
+is captured in the brief before changing worktrees. A direct task without a selected
+Linear tracker performs no Linear lookup or write. You can explicitly select an
+issue for tracking while supplying the implementation instructions manually.
 
 The main task agent prepares the workspace, implements, validates, manages reviews,
 and makes all corrections itself. By default, one reviewer starts fresh and is
@@ -202,8 +206,9 @@ Install `file-pr` separately for PR delivery. It needs Git and an authenticated
 forge tool or CLI; Linear and the execution skills are optional for standalone use.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
-T3 and delegation tools are required for execution; Linear is required only for
-the Linear adapter/authoring workflows.
+T3 and delegation tools are required for execution; Linear is needed for the
+adapter/authoring workflows and a selected issue's pending start transition.
+Untracked direct tasks and reviewers need no Linear access.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>

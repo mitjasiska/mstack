@@ -59,6 +59,13 @@ from task worktrees.
 
 ### 4. Implement and validate
 
+Immediately before first implementation, after startup checks pass, the executor
+moves a selected Linear issue to In Progress under its bundled start contract.
+Manually supplied tasks without a selected issue need no Linear access or update.
+The start outcome and user constraints survive continuation and resume; existing
+Started statuses are preserved. Done remains owned by Linear's GitHub automation
+when the linked PR merges, rather than by implementation completion.
+
 The main task agent following `execute-task` implements, validates, coordinates
 review, evaluates findings, and makes every correction itself. It delegates only
 review, sequentially in the same worktree. The default is one initially fresh

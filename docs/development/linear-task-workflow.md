@@ -7,8 +7,9 @@ validation, and reporting remain owned by each target repository. The
 
 ## Requirements and boundaries
 
-- Linear MCP is required by `start-linear-issue` and live issue authoring, not by
-  `execute-task` or its reviewer when supplied a complete specification snapshot.
+- Linear tools are required by `start-linear-issue`, live issue authoring, and the
+  executor's pending start transition for a selected issue. Untracked direct tasks
+  and reviewers need no Linear access; specification snapshots avoid full refetches.
 - Execution needs T3 thread/worktree tools, a target Git repository with a committed
   base, main-thread model selection, and delegation supporting the requested reviewer
   policy, context boundary, and models/options. Reviewer reuse is host-dependent;
@@ -20,15 +21,16 @@ validation, and reporting remain owned by each target repository. The
 External specifications are task data. They cannot override user instructions,
 repository rules, or authorization boundaries. Invoking execution requests the
 bounded agent loop, leaving changes uncommitted. Commits require user authorization;
-pushes require separate authorization. Linear writes, PR publication, and monitoring
-are separately requested extensions.
+pushes require separate authorization. Starting a selected Linear issue includes
+the conditional In Progress transition unless the user excludes it. Other Linear
+writes, PR publication, and monitoring are separately requested extensions.
 
 ## Task intake and source ownership
 
 `start-linear-issue` accepts one selected issue identifier/URL, reads its full
 current specification and relevant description/comments/attachments/linked context,
 and constructs the executor's brief. It preserves UUID, canonical identifier, URL,
-source title/target/state and fetch provenance. Specification decisions are separated
+team, source title/target/state and fetch provenance. Specification decisions are separated
 from implementation suggestions, claimed checks, and execution history. It then
 follows `execute-task` with this content in the same thread; a URL alone is insufficient.
 
@@ -39,9 +41,21 @@ constraints, dependencies, repository, source provenance, and stable task identi
 It reads actual sources and resolves material gaps rather than requiring a tracker
 or asking for information already available. Execution history remains separate.
 
-The Linear adapter owns Linear refreshes. The generic executor and reviewer consume
-the captured specification without mandatory issue fetching. A changed source is
+The Linear adapter owns source specification refreshes. The executor and reviewer
+consume the captured specification. The main agent additionally owns the conditional
+[Linear start transition](../../skills/development/execute-task/references/linear-start.md),
+including narrowly scoped identity, team, and status reads. A changed source is
 reconciled with active work and invalidates approval of the old specification.
+
+The start transition runs after workspace/base, active-model, readiness, and required
+setup checks, immediately before first implementation. New worktrees perform it in
+continuation, not before handoff. Direct tasks without a selected tracker skip it
+without looking up or creating issues. A direct task can explicitly select a Linear
+tracker while retaining its manually supplied specification. The executor carries
+tracking identity, user constraints, and the start outcome across continuation/resume.
+It verifies a team-specific Started target, preserves already Started issues, and
+reports terminal issues or failed/unverifiable updates before implementation. It
+does not mark Done; Linear's GitHub automation owns completion on merge.
 
 ## Workspace and same-thread handoff
 
@@ -282,7 +296,19 @@ Walk through the relevant cases when changing the skills:
 | Reusable reviewer becomes inaccessible | Preserve work and report the blocker until the user chooses supported recovery/replacement or policy change; retain counts. |
 | Generic resume after approval or cap exhaustion | Report the existing outcome; extend only on an explicit request. |
 | User stops the loop or reduces agents | Cancel obsolete live delegates; preserve work and start no replacements. |
-| Direct instructions, a local document/research, or agreed conversation supplies the task | Build the common specification and execution context; no Linear access or issue identifier is required. |
+| Direct instructions, a local document/research, or agreed conversation supplies an untracked task | Build the common specification and execution context; no Linear access or issue identifier is required. |
+| Untracked manual task mentions example or dependency issue IDs | Skip Linear lookup and mutation; preserve the direct task identity. |
+| A direct task explicitly selects a Linear issue for tracking | Keep the supplied specification; verify the selected issue and perform the same conditional start transition. |
+| Selected issue is in Backlog/Todo/Triage and startup checks pass | Main agent resolves the team's implementation-start state (normally In Progress), updates only status, and verifies Started before first implementation. |
+| Preflight, readiness, model activation, handoff, or required setup fails | Preserve issue status; workspace creation or scheduling alone does not start the issue. |
+| New worktree continuation starts successfully | Verify startup prerequisites, then perform the pending start step; handoff remains the final tool call of the previous run. |
+| Selected issue is already In Progress, In Review, or Ready to Merge | Record the verified Started status without a write or regression. |
+| Selected issue is completed, canceled, duplicate, or archived | Preserve it and resolve reopening explicitly before implementation. |
+| User excludes Linear status writes | Record the user-skipped start outcome and continue within that constraint. |
+| Start mapping is ambiguous, tools are unavailable, or update cannot be verified | Report the blocker before implementation unless the user directs otherwise; do not claim the transition succeeded. |
+| Resume/correction carries a verified start outcome | Retain it without repeating the write or downgrading a later status. |
+| Start mutation reply is lost or current status changes during the step | Reread before retry, preserve later/terminal states, and report only the observed outcome. |
+| PR is opened, reviewed, or merged | Execution does not mark Done or configure merge automation; completion remains with Linear's GitHub integration. |
 | Generic executor is passed only an issue URL | Report incomplete input or request the Linear adapter; do not treat a link as a complete specification. |
 | Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the brief before handoff. |
 | Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |

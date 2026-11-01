@@ -17,8 +17,10 @@ main-thread evidence rather than trying a handoff.
 
 Read the supplied task specification and its authoritative sources. It can come
 from direct instructions, documents, research, conversation, or an adapter snapshot;
-neither role is required to fetch Linear. Resolve material scope or architecture
-questions before dependent work. The reviewer reports incomplete or inaccessible
+neither role refetches Linear for specification intake. The main task agent alone
+performs the executor's conditional [Linear start transition](linear-start.md).
+Resolve material scope or architecture questions before dependent work. The reviewer
+reports incomplete or inaccessible
 specification facts to the main agent, respecting the boundary below, and performs
 the review itself without spawning another agent.
 

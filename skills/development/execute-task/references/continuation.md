@@ -30,6 +30,9 @@ Label these fields:
   Carry reviewer policy, host compatibility evidence, and explicit overrides. On
   recovery include reviewer identity, task/run IDs, links, phase, findings/dispositions,
   and reviewed snapshot identity. Reuse does not imply sharing this payload with review.
+- **Linear start, when tracked:** selected issue identity/team, user status constraints,
+  and pending/verified/user-skipped outcome with observed status and time. Preserve
+  this for the main agent; untracked direct tasks need no Linear fields.
 
 ## Resumed actions
 
@@ -42,7 +45,9 @@ Include these instructions in the prompt:
    procedure, active-run model/options checks, setup prerequisites, and task brief
    before implementation. Discover the actual worktree path through
    `t3_worktree_status`. The supplied specification
-   snapshot is sufficient without mandatory Linear access.
+   snapshot supplies the specification without refetching Linear. Immediately before
+   first implementation, follow the executor's conditional Linear start contract;
+   skip it for an untracked direct task and retain any verified start on resume.
 3. Follow the orchestration and role contracts: implement, validate, assess findings,
    and correct in this thread. Delegate only review under the recorded policy.
    An initially fresh reviewer receives specification and neutral metadata; reuse

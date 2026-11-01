@@ -184,5 +184,7 @@ prospectively and preserve counts and findings; report the effective limit and
 remaining budget. When told to stop or use fewer agents, cancel unnecessary live
 delegates and start no replacements.
 
-All roles preserve the uncommitted review boundary. Commit, push, PR publication,
-Linear writes, and monitoring retain their separate authorization requirements.
+All roles preserve the uncommitted review boundary. The main agent's conditional
+[Linear start transition](linear-start.md) is included when starting a selected issue.
+Commit, push, PR publication, other Linear writes, and monitoring retain their
+separate authorization requirements.

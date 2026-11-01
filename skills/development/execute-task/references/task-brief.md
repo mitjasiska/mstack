@@ -14,7 +14,9 @@ to generate. Extract available information from the request and its sources.
 Read referenced material rather than inferring it from a filename or URL. For
 uncommitted/local material outside the new worktree, capture the needed content
 and provenance before handoff; a path left in the original checkout is insufficient.
-Do not require a Linear account, identifier, or adapter for direct execution.
+Direct execution without a selected Linear tracker needs no Linear account,
+identifier, or adapter. An explicitly tracked direct task follows the executor's
+[Linear start contract](linear-start.md) without replacing its supplied specification.
 
 ## Specification
 
@@ -22,7 +24,7 @@ Capture a stable task key and short title, desired outcome/deliverable, acceptan
 criteria and meaningful validation, scope/exclusions, user constraints, dependencies,
 target repository, and authoritative specification sources. Preserve supplied
 source metadata separately: for Linear this includes UUID, canonical identifier,
-URL, title, target/state, and when the context was fetched. Direct tasks use a
+URL, team, title, target/state, and when the context was fetched. Direct tasks use a
 stable thread-recorded key without inventing a tracker identity. Preserve that key
 and its workspace association across title changes and resumes.
 
@@ -46,7 +48,10 @@ affected implementation, without asking the user to repeat available context.
 
 Record requested main-thread/reviewer models/options, reviewer policy, pass limit,
 selected base and naming rules, verified workspace/base/setup evidence, and
-existing/unrelated work. Keep reviewer identity, observed/configured model selections,
+existing/unrelated work. Preserve any explicit Linear tracking selection, verified
+issue identity, user status constraints, and start outcome separately from source
+kind; a manually supplied specification does not imply a tracker. Keep reviewer
+identity, observed/configured model selections,
 implementation reports, validation claims, finding dispositions, and round counters
 in the main thread. They are not part of the reviewer specification and must not be
 smuggled into it as acceptance criteria.
