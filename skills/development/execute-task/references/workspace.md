@@ -1,14 +1,16 @@
 # Prepare or resume the task workspace
 
-The orchestrator performs these steps for both direct tasks and adapter input.
+The main task agent performs these steps for direct tasks and adapter input.
 Use T3 for workspace binding; preserve existing branches, settings, and work.
 
 ## Inspect and associate
 
 Read the installed `execute-task` and confirm all bundled references remain readable
-after session restart and to children. A source-checkout-only path is insufficient.
+after session restart and to the reviewer. A source-checkout-only path is insufficient.
 Report missing or ambiguous installations without installing or replacing them.
-Resolve models/limits and required delegation/resume support before preparation.
+Resolve main-thread/reviewer models, reviewer policy, limits, and required host
+support through the orchestration contract before preparation. Configure any
+supported main-thread model change before handoff; verify its activation on resume.
 
 Compare `t3_worktree_status` with actual Git top-level, branch, and shared repository.
 Confirm the intended target project and ordinary checkout if unattached. On a
@@ -67,9 +69,11 @@ the selected `startFromOrigin` behavior; omit `runSetupScript` to retain setup.
 Skip creation/handoff for a matching attachment. Verify that reported worktree path,
 actual working directory/Git top-level, project root, branch, and shared repository
 agree. Follow [base verification](base-verification.md), retaining the original
-selected base and recording the verified creation SHA for children and later resumes.
+selected base and recording the verified creation SHA for review and later resumes.
 Set/verify the expected thread title through `t3_thread_update` after those checks,
 retaining its actual branch even if the task's source title changed.
 Check task-required setup prerequisites rather than treating a started script as
 completed. Report a blocking failure before dependent changes, preserving setup
-configuration. Resume the recorded orchestration state without resetting its budget.
+configuration. Verify the active implementation model/options; a required change
+uses the orchestration contract's same-thread continuation, not another worktree.
+Resume the recorded reviewer policy/identity and loop state without resetting budget.

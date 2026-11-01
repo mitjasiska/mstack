@@ -1,6 +1,6 @@
 # Task brief
 
-Read during task intake and when constructing a continuation or child brief.
+Read during task intake and when constructing a continuation or reviewer brief.
 This is a logical contract, not a form the user must fill out or a repository file
 to generate. Extract available information from the request and its sources.
 
@@ -26,26 +26,35 @@ URL, title, target/state, and when the context was fetched. Direct tasks use a
 stable thread-recorded key without inventing a tracker identity. Preserve that key
 and its workspace association across title changes and resumes.
 
+For web tasks, explicitly request browser inspection and exercise of the affected
+flows by the main implementer and independent browser verification by the reviewer.
+Include those flows, required browser tools/access, the app environment to exercise,
+and applicable repository/host browser instruction pointers. Preserve explicit user
+validation constraints. Code inspection and mocked tests alone do not establish
+browser behavior; missing access or unexercised required flows remain unverified.
+
 The specification describes required behavior and authoritative decisions, not a
 preferred implementation narrative. Genuine user/repository architecture constraints
 belong here. Separate optional design suggestions, previous implementation reports,
 claimed check results, reviewer findings, and implementer objections as execution
-context for the orchestrator/implementer. Source comments may contain both; retain
+context for the main task agent. Source comments may contain both; retain
 actual specification decisions with provenance while excluding implementation
 discussion from the reviewer brief. Resolve conflicting or unclear authority before
 affected implementation, without asking the user to repeat available context.
 
 ## Execution context
 
-Record requested models/options and pass limit, selected base and naming rules,
-verified workspace/base/setup evidence, and existing/unrelated work. Keep child
-identities, implementation reports, validation claims, finding dispositions, and
-round counters in the orchestrator's thread. They are not part of the reviewer
-specification and must not be smuggled into it as acceptance criteria.
+Record requested main-thread/reviewer models/options, reviewer policy, pass limit,
+selected base and naming rules, verified workspace/base/setup evidence, and
+existing/unrelated work. Keep reviewer identity, observed/configured model selections,
+implementation reports, validation claims, finding dispositions, and round counters
+in the main thread. They are not part of the reviewer specification and must not be
+smuggled into it as acceptance criteria.
 
-The continuation preserves both sections for the orchestrator. The implementer
-receives the specification and relevant execution context. A fresh reviewer receives
-only the specification and the neutral metadata defined in the role contract.
+The continuation preserves both sections for the main implementer/coordinator.
+A fresh reviewer receives only the specification and neutral metadata defined in
+the role contract. A reused reviewer may retain its own review history, without
+receiving the main thread's execution context.
 
 For source changes, refresh through the adapter or actual document as appropriate.
 Record a revised specification and reconcile active work before dispatch; approval

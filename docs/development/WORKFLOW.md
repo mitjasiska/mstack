@@ -49,31 +49,45 @@ research, or agreed context. For Linear work,
 the full issue and passes the same task brief to the executor.
 
 The executor prepares or resumes the worktree, sets the thread title, and queues
-continuation in that same orchestrator thread. Linear metadata selects the canonical
+continuation in that same main task thread. Linear metadata selects the canonical
 identifier as title and identifier/title branch naming; direct tasks use a task
 title and branch slug. Continuation preserves the specification snapshot, task
-identity, base, user constraints, models, limit, and existing orchestration state.
+identity, base, user constraints, models, reviewer policy/identity, limit, and loop state.
 Resume retains the actual attached branch despite title changes and recovers failed
 continuation after inspecting workspace state. Keep this source checkout separate
 from task worktrees.
 
 ### 4. Implement and validate
 
-The initial thread following `execute-task` coordinates a
-persistent implementer and a fresh reviewer for each round unless the user requests
-another supported policy. Children work sequentially in that same worktree. Follow
-the target repository's instructions and current task context, implement within the
-acceptance boundary, and report validation and outstanding checks. Each fresh
-reviewer receives only the specification, repository instructions, and neutral
-workspace/baseline metadata, then inspects the implementation independently. The
-orchestrator retains implementation reports, prior findings, and correction history.
+The main task agent following `execute-task` implements, validates, coordinates
+review, evaluates findings, and makes every correction itself. It delegates only
+review, sequentially in the same worktree. The default is one initially fresh
+reviewer reused throughout the task. The first review receives only the specification,
+genuine user/repository constraints, and neutral workspace/base/access metadata.
+Later reviews may retain that reviewer's own history and findings; implementation
+reports and the main conversation stay in the main thread.
+
+Users can request "use a fresh reviewer each round" at startup; each round then
+keeps the strict fresh-context boundary. Reuse requires host permission and capability.
+Current T3 instructions require new delegates for every review/recheck, so execution
+reports the unsupported default and requests an explicit supported override before
+proceeding. Other host constraints, including forced implementation history in a
+reviewer brief, still need checking.
+
+For web tasks, the implementer exercises affected flows in a browser and the
+reviewer independently verifies them. Carry browser requirements and access/setup
+context through handoffs; report unavailable access and unverified behavior honestly.
+Code inspection and mocked tests do not establish browser behavior.
 
 The default is at most five implementer/reviewer rounds, stopping early on
 approval. The user can set the limit and each role's provider, model, and options;
 the role defaults are Codex Astra for implementation and Codex Sol for review,
-both at extra-high reasoning. Required corrections go back to the same implementer.
-Exhausting the limit with findings leaves the latest reviewed changes and unresolved
-findings for the user.
+both at extra-high reasoning. Implementation selection belongs to the main thread;
+configuration changes require a verified subsequent run, not a claim that the active
+model changed retroactively. Resume preserves settings, reviewer identity/policy,
+and attempts used. Optional suggestions are nonblocking. A stalled material dispute
+goes to the user; exhausting the limit leaves the latest reviewed changes and open
+findings without an extra unreviewed correction pass.
 
 Leave the resulting diff ready for review. The
 [Linear/T3 workflow contract](linear-task-workflow.md) contains the detailed
@@ -101,8 +115,9 @@ conventions take precedence, without rewriting existing commits just for consist
 
 Use T3 Code to review the PR and carry out an explicitly requested merge, following
 the repository's checks and review requirements. Completing implementation alone
-does not authorize PR publication or merging. The existing executor stops at the
-uncommitted review boundary; it does not automate this delivery stage.
+does not authorize PR publication or merging. By default the executor stops at the
+uncommitted review boundary. An existing delivery request continues through
+`file-pr` once its conditions are satisfied; that skill owns publication.
 
 ### 6. Keep useful knowledge and procedures current
 

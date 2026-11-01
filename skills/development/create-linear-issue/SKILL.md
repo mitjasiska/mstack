@@ -61,6 +61,13 @@ requirements. Distinguish focused agent-local validation from broad merge-time
 regression; never imply that unrun checks or unverified CI have passed. TDD is
 optional unless the user or repository requires it.
 
+For web tasks, include affected browser flows in the specification's validation
+requirements. Require the main implementer to exercise them in a browser and the
+reviewer to verify them independently. Carry required browser tools/access and applicable
+repository/host browser instructions in the agent guidance. Preserve explicit user
+validation constraints; unavailable access or unexercised behavior must be reported
+as unverified, not replaced by code inspection or mocked tests.
+
 Keep implementation, tests, and documentation together when they serve one
 cohesive outcome. Split issues only when their outcomes can be implemented and
 reviewed independently; obtain a decision if splitting materially changes scope.

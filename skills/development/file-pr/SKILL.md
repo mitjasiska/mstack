@@ -90,32 +90,15 @@ label lookup, or formatter script:
   commit and PR cover the same scope. Existing commits need no rewording or extra
   empty publication commit merely to match the PR title. A short commit body is
   optional when useful rationale does not fit the subject.
-- **Summary:** one short paragraph explaining the concrete problem and resulting
+- **`## Summary`:** one short paragraph explaining the concrete problem and resulting
   behavior, rather than an implementation inventory or copied task title.
-- **Tracking:** the supplied/verified issue link, when available. Otherwise omit
+- **`## Tracking`:** the supplied/verified issue link, when available. Otherwise omit
   this section entirely; a tracker is optional. Include closing references only
   when their effect is intended and supported by the task context.
-- **Validation:** concise bullets stating checks actually performed and results,
+- **`## Validation`:** concise bullets stating checks actually performed and results,
   evidenced review outcome, and material limitations or pending checks. Missing
   review evidence is unverified, not an invented approval or a reason to start a
   review loop. Keep local checks distinct from pending remote CI.
-
-Default PR body shape; omit `Tracking` when no verified link is available:
-
-```markdown
-## Summary
-
-<Problem and resulting behavior.>
-
-## Tracking
-
-<Issue link, when available.>
-
-## Validation
-
-- <Checks actually run and their results.>
-- <Verified review outcome and material unverified/pending items.>
-```
 
 Keep metadata proportional to the change. This format adds no required commit
 trailers or publication machinery beyond the target repository's requirements.

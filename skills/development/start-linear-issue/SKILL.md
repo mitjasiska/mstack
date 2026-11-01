@@ -7,7 +7,8 @@ description: Fetch a selected Linear issue's full specification and execution co
 
 This is the Linear adapter. Fetch the task here, then follow the installed
 `execute-task` in this same agent and thread. That executor owns workspace
-preparation, thread naming, continuation, implementation, and review.
+preparation, thread naming, continuation, main-thread implementation/corrections,
+and review coordination.
 
 ## Fetch the selected issue
 
@@ -29,7 +30,7 @@ preparation, thread naming, continuation, implementation, and review.
 ## Pass a task brief to the executor
 
 Locate and read the installed `execute-task` and its bundled task-brief contract.
-Confirm its references remain readable after restart and to children; a copy only
+Confirm its references remain readable after restart and to the reviewer; a copy only
 in the old checkout is insufficient. Report missing/ambiguous installation without
 installing, replacing, or falling back to `execute-linear-issue`.
 
@@ -40,18 +41,20 @@ canonical identifier, URL, source title, current target/state, and fetch observa
 Use the UUID as stable task identity and the identifier as expected thread title.
 
 Keep implementation suggestions, prior reports, claimed check results, review
-history, and objections separate as execution context for the orchestrator and
-implementer. Comments that establish actual specification decisions belong in the
-specification with their provenance; implementation narrative does not. If the
+history, and objections separate as execution context for the main task agent.
+Comments that establish actual specification decisions belong in the specification
+with their provenance; implementation narrative does not. If the
 distinction changes scope and is unclear, resolve it before dependent implementation.
 
-Carry the user's model/options, pass limit, base choice, exclusions, and other
-constraints unchanged. For a resume also retain verified branch/workspace/base,
-child identities, round counts, and findings from the current thread. A refreshed
-title does not create a new task or reset execution. Reconcile a changed
+Carry the user's implementation/reviewer models/options, reviewer policy, pass
+limit, base choice, exclusions, and other constraints unchanged, including browser
+validation and neutral tools/access/setup instructions. For a resume retain verified
+branch/workspace/base, observed/configured main-thread selection, reviewer identity,
+round counts, and findings/dispositions from this thread. A refreshed title does
+not create a new task or reset execution. Reconcile a changed
 specification with active work before dispatching another pass.
 
 Follow `execute-task` here with that brief and context. It applies Linear naming
-from the source metadata and resumes or prepares the worktree. It and its children
+from the source metadata and resumes or prepares the worktree. It and its reviewer
 consume the snapshot without mandatory Linear reads. Source refreshes belong here;
 neither skill authorizes Linear writes, commits, pushes, or PR publication.

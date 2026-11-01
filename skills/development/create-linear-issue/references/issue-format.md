@@ -84,6 +84,8 @@ Explain the supported retry action when sign-in fails.
 
 - A failed sign-in shows the appropriate recovery action.
 - Existing successful sign-in behavior remains covered.
+- The main implementer exercises failed and successful sign-in in a browser; the
+  reviewer independently verifies both flows.
 - Relevant failure cases have meaningful regression coverage.
 - Required focused checks are reported, including anything left unverified.
 
@@ -97,6 +99,8 @@ For the agent executing this issue:
 
 - Inspect the repository instructions and the sign-in failure handling.
 - Follow repository implementation roles and validation requirements.
+- Use the repository's browser setup/instructions and report unavailable access or
+  browser behavior left unverified.
 - Run relevant checks and distinguish them from outstanding merge-time regression.
 - Classification: task_kind=implementation; primary_category=bug;
   research_modifier=false; intended labels=Bug; change_type=fix.
@@ -106,7 +110,3 @@ For the agent executing this issue:
 
 +++
 ```
-
-Verify that the integration's readback preserves the collapsed section structure
-or API delimiters. If only raw Markdown is available, report that visual rendering
-was not checked.

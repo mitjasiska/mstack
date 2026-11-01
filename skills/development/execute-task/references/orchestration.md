@@ -1,173 +1,188 @@
 # Orchestration contract
 
-Read before resolving options or coordinating a task's worktree.
-The parent is the orchestrator. It dispatches one implementer, receives its handoff,
-dispatches a reviewer, and routes required corrections back to the implementer.
-Children return results; the parent owns dispatch, limits, and recovery.
+Read before resolving options or preparing a task's worktree. The main task agent
+owns intake, workspace preparation, implementation, validation, review dispatch,
+finding assessment, and all corrections. Only review is delegated.
 
 ## Settings and defaults
 
-Accept natural-language settings alongside either skill invocation. Resolve them
-before dispatch and carry them through the workspace continuation:
+Accept natural-language settings alongside either invocation. Resolve them before
+workspace changes and carry them through continuation:
 
 | Setting | Default | Override |
 | --- | --- | --- |
-| Maximum review rounds | 5 | A positive integer supplied by the user. |
-| Implementer | One persistent agent for this task | Replace only when the user requests it. |
-| Reviewer | A fresh agent each round | Reuse or another reviewer policy when explicitly requested and supported by the host. |
-| Implementer provider/model/options | Codex Astra (`gpt-6-astra`), extra-high reasoning | User's role-specific selection. |
-| Reviewer provider/model/options | Codex Sol (`gpt-6.1-sol`), extra-high reasoning | User's role-specific selection or ordered per-round selections. |
+| Maximum review rounds | 5 | A positive integer supplied by the user, such as 3 or 8. |
+| Reviewer policy | One reviewer per task, initially fresh, reused for subsequent rounds | "Use a fresh reviewer each round", or another explicitly requested, host-supported policy. |
+| Main-thread implementation provider/model/options | Codex Astra (`gpt-6-astra`), extra-high reasoning | User's implementation selection. |
+| Reviewer provider/model/options | Codex Sol (`gpt-6.1-sol`), extra-high reasoning | User's review selection or ordered per-round selections. |
 
-Interpret "passes", "loops", and "rounds" as this same limit when the user is
-describing the implementation/review cycle. For example, "start the task, maximum
-3 passes" sets the cap to 3, and "maximum 8 passes" sets it to 8. Both override the
-default, including values outside the usual four-to-six range. Recover the task
-brief from context; a generic "start the task" does not define an unknown task.
+Interpret "passes", "loops", and "rounds" as this same limit when describing the
+implementation/review cycle. Recover the task brief from context; a generic "start
+the task" does not define an unknown task. A round comprises implementation or
+correction followed by review; the initial review counts as round 1. Failed or
+interrupted reviews consume an attempt once dispatched. Stop early on approval.
+At the cap, return the latest reviewed diff and unresolved findings without an
+extra unreviewed correction pass. Resolve invalid/ambiguous limits before proceeding.
 
-One round is an implementer pass followed by one review. The initial review counts
-as round 1. Stop early on approval. At the limit, return the latest reviewed diff
-and unresolved findings; do not perform an extra unreviewed correction pass. Failed
-or interrupted review attempts count once dispatched, so retries cannot create an
-unbounded loop. Resolve invalid or ambiguous counts before workspace changes.
+Resolve defaults once, recording whether each choice was explicit or defaulted.
+Honor explicit selections on resume. Resolve models/options against current host
+capabilities; never silently substitute a provider, model, reviewer, or mechanism.
+Preserve compatible unrelated options; use provider defaults for unspecified options
+when switching providers. Resolve unsupported extra-high reasoning before dependent
+work. Reviewer selection is independent of implementation selection; a partial
+per-round list falls back to the resolved reviewer default for later rounds.
 
-Resolve defaults once and record effective choices. These role defaults are the
-user's preferences, independent of the orchestrator's active model. Resolve the
-specified models and extra-high reasoning through current capabilities; the current
-Codex option is `target.options: {reasoningEffort: xhigh}`. Preserve unrelated
-inherited options when compatible; use provider defaults for unspecified options
-when switching providers. If a user selects another model/provider, apply its
-explicit options and resolve unsupported extra-high reasoning before dispatch.
-A reviewer model is chosen independently of the implementer model. A partial
-per-round model list falls back to the resolved reviewer default for later rounds.
-Preserve explicit choices on restart. An unavailable or ambiguous provider/model/option requires
-resolution; never silently switch provider, model, or delegation mechanism.
+In T3, read `orchestrator_capabilities` once before the first `delegate_task` in
+this thread, and again only after an error or a user-named provider change. It also
+supplies selections for `t3_thread_configure`. Use current schemas and catalog
+values, not invented model IDs or option keys. Skill frontmatter describes discovery,
+not runtime model selection; see [official skill guidance](https://developers.openai.com/plugins/build/skills).
 
-Read `orchestrator_capabilities` once before the first `delegate_task` in this
-thread, and again only after an error or a user-named provider change, following
-the host's rules. Resolve model IDs and options from the current catalog; pass
-settings in `target`, with options in `target.options`. No model belongs in skill
-frontmatter. See [official skill guidance](https://developers.openai.com/plugins/build/skills).
+## Host compatibility and reviewer identity
 
-## Dispatch and persistent identity
+Check both host instructions and tool capabilities before workspace changes or
+dispatch. Reuse requires a permitted way to continue the same reviewer with its
+own history, without adding the main agent's conversation. A resume API alone does
+not establish permission. Fresh contexts must receive only their review brief;
+forced implementation history is incompatible with either policy. Also verify
+selected models/options, shared-workspace access, and repository role/readiness gates.
 
-Use the host's required agent mechanism. Native agents are suitable only when
-they support the selected provider/model/settings and retaining the implementer
-for follow-ups in this workflow. Use T3 `delegate_task` when required for provider
-selection, explicit settings, or background work. Verify that the chosen mechanism
-can resume the same implementer before launching it. Report unsupported lifecycle
-requirements rather than replacing an agent or making a top-level thread.
-Reviewer independence also requires a fresh context containing only its brief:
-for Codex native agents use `fork_turns: none`, not inherited parent history. T3
-`delegate_task` receives only its task. Verify the host can preserve this boundary;
-if it requires implementation history in reviewer input, report the incompatibility
-before dispatch instead of claiming an independent review.
+**Current T3 instructions require a new `delegate_task` for every delegated review
+or recheck. The reusable-reviewer default is therefore unsupported on that host.**
+Report the conflict and request an explicit supported override, such as fresh
+reviewers each round, before proceeding. Do not silently switch policies, relabel
+a review as another role, or use `t3_thread_send` to resume a T3 reviewer. Main-thread
+corrections already satisfy T3's requirement that the parent fix findings itself.
+That alignment alone does not establish full host compatibility.
 
-For T3 children use `isolation: shared`: the orchestrator already has the task's
-worktree, and reviewers must see its uncommitted edits. `isolation: worktree` starts
-from a commit and omits those edits. Keep implementation and review sequential;
-there is one writer and no implementation while a reviewer inspects its snapshot.
-Do not create shell worktrees or launch another top-level thread for either role.
+On a compatible host, create the initial reviewer fresh and record its identity.
+For later rounds use that host's permitted continuation mechanism on the same
+reviewer, verifying its identity and effective settings before sending more work.
+Apply requested model/options changes only through a supported mechanism that
+preserves that identity/history. If that cannot be done, or the reviewer is lost
+or contaminated, report the limitation and request explicit recovery/replacement
+or a supported policy change. Do not silently replace it or reset attempts.
 
-For T3, each new review uses a new `delegate_task` with `role: review` and the
-specification-only reviewer brief below, subject to the host compatibility check.
-Resume the same T3 implementer using `t3_thread_send` on its recorded
-`childThreadId` after reading
-the thread; retain the new returned task ID. Native agents use their host's
-follow-up mechanism. Reusing a reviewer requires both explicit user direction and
-host support; T3 requires a new delegate for each review. Report that conflict
-instead of sending another review into an old T3 reviewer thread.
+In fresh-each-round mode, every review starts a new isolated context. Choose the
+host-required mechanism: native agents only when the provider/model/settings and
+lifecycle qualify; T3 delegation when required for explicit settings, another
+provider, or background work. For native Codex use `fork_turns: none`. Current T3
+`delegate_task` supplies only `task`, with no parent history. Use `role: review`,
+`isolation: shared`, and the selected model in `target`, options in `target.options`.
+A separate child worktree omits uncommitted edits. No reviewer launcher thread or
+shell worktree is needed. Keep editing and review sequential in the prepared worktree.
 
-Record child IDs, task/run IDs, returned links, role, round, and effective model
-selection in the orchestrator's thread. Follow tool `next` instructions: when
-completion wakes the parent, end the turn and resume on that event. Do not poll
-running tasks, sleep, or start watchers. Fetch results after completion; a question,
-approval request, or turn ending with outstanding child work is not completion.
-Cancel an obsolete or replaced delegate using `task_cancel` on its task ID.
+Record reviewer, task/run IDs, returned links, round, and effective settings in this
+thread. Follow tool `next` instructions; if completion wakes the parent, end the turn
+and resume on that event. Do not poll running tasks, sleep, or start watchers.
+Fetch results after completion; a pending question or approval is not completion.
+Cancel an obsolete delegate with `task_cancel` on its task ID.
 
-## Child briefs and review boundary
+## Main-thread implementation selection
 
-Read [the role contracts](roles.md) before composing either role's brief. Supply
-the verified installed executor path and explicit role. Each child verifies actual
-Git/workspace facts against the neutral metadata supplied; it need not have an
-independent T3 worktree attachment.
+The implementation selection belongs to this main task thread, not a child.
+Before implementation or corrections, compare the requested selection with actual
+run/session evidence and the thread's configured selection. In T3, read
+`t3_thread_configure` without `modelSelection` or `threadId` for this thread.
+Reconcile drift; a configured future selection does not prove the active run uses it.
 
-The **implementer** receives the task specification, source provenance, verified
-workspace/base/setup evidence, user constraints, existing/unrelated work boundary,
-and relevant execution context. Corrections include every finding and the retained
-dispositions/objections. The implementation report returns only to the orchestrator.
+When a supported change is needed, apply `modelSelection` to this thread using the
+current schema, preserve permission modes, and verify the configuration readback.
+This does not retroactively change the already-running model. Continue dependent
+implementation only in a subsequent run verified to use the resolved selection:
 
-The **reviewer** receives only the reviewable task specification (including genuine
-user/repository constraints and required validation), pointers to repository rules,
-and neutral metadata: task identity, repository/worktree/branch, verified base SHA,
-review scope, and snapshot identity. No implementation summary, proposed approach,
-rationale, claimed test results, previous findings/verdicts, objections, round
-history, or inherited conversation. The reviewer discovers the implementation by
-reading code/diffs and running checks independently. Keep execution ledgers and
-reports out of reviewer context, including indirect links to them. Reusing a
-reviewer requires explicitly relaxing this independence policy as well as host
-support; ordinary model changes do not relax it.
+- For a new workspace, configure before `t3_worktree_handoff`; its continuation
+  resumes this same thread in a new turn. Handoff remains the last tool call.
+- For an already attached workspace, retain the attachment and ledger. Resolve the
+  current thread ID from host context or `t3_thread_list`, read it, and use
+  `t3_thread_send` with `mode: queue` on **this main thread** for the continuation,
+  then end the turn. Do not use `auto`, which can steer the current run. This is
+  main-thread continuation, not a reviewer recheck route.
 
-Review covers the full task change since the verified starting commit, including
-staged, unstaged, and relevant untracked files. Record HEAD and content evidence
-for the diff/untracked files before review and confirm it is unchanged afterwards.
-Concurrent substantive edits invalidate the verdict and require a fresh review
-within the remaining limit. Specification changes also invalidate prior approval.
+The resumed run verifies its actual provider/model/options from available run/session
+evidence, as well as configuration and workspace, before editing. If activation or
+required evidence is unavailable, report the uncertainty and request the supported
+host selection/resume action; do not claim the requested model ran, repeatedly queue
+turns, launch a replacement thread, or delegate implementation. Record observed
+selections for work already performed separately from future requested selections.
 
-## Assess findings and corrections
+## Review briefs and snapshot boundary
 
-The orchestrator assigns stable finding IDs, matching repeats by the underlying
-problem rather than a reviewer's local labels or moving line numbers. Record the
-required/optional classification, concrete location, failure scenario where applicable, impact,
-specification or repository rule involved, and evidence. Give every finding an
-evidence-backed disposition: `accepted` (correction outstanding), `fixed` (verified
-against the current snapshot), `declined` (unsupported, optional, or out of scope,
-with reason), or `disputed` (material disagreement still unresolved). Retain prior
-dispositions and update them when evidence changes; an implementer's fix claim
-alone does not establish `fixed`.
+Read [the role contracts](roles.md) before implementing or composing a review brief.
+Supply the installed executor path and explicit reviewer assignment. Reviewers
+verify actual Git/path/branch against the neutral metadata; they need no separate
+T3 worktree attachment.
 
-On `changes required`, assess findings before routing them. When another round
-remains, send required corrections and every finding's disposition to the same
-implementer. It makes the smallest sufficient correction or returns an objection
-supported by evidence. Keep that discussion with the parent/implementer; the next
-reviewer evaluates the current snapshot independently without being told what
-earlier agents found. Optional suggestions alone neither require changes nor
-justify another review round. A valid approval can include optional suggestions;
-declining them does not invalidate an unchanged approved snapshot.
+Every **fresh review** receives only the reviewable specification, acceptance criteria,
+genuine user/repository constraints and required validation, repository instruction
+pointers, and neutral task/workspace/base/snapshot metadata. Exclude implementation
+summaries, proposed approaches, rationales, claimed checks, prior findings/verdicts,
+objections, round history, and inherited main-thread conversation. Execution ledgers
+and reports stay out of reviewer input, including indirect links to them.
 
-The orchestrator reconciles independent results with the retained finding history;
-confirmed unresolved defects or unmet acceptance criteria cannot be discarded just
-because the latest reviewer did not rediscover them. On `blocked`, missing results,
-or disputed scope/architecture, preserve work and report the blocker rather than
-claiming approval. The parent also checks required validation and acceptance
-coverage before reporting success; an approving reviewer does not erase unmet
-repository requirements.
+A **reused reviewer** may retain its own prior review history and findings. Its new
+brief still contains only the current specification and neutral metadata, with a
+request to review the current full change and independently recheck its findings.
+Reuse does not authorize importing the main agent's reports, dispositions, objections,
+or conversation. Model changes do not relax this boundary. In fresh-each-round mode
+apply the fresh boundary anew every time, including after corrections or disputes.
 
-When a material finding remains disputed after the implementer and orchestrator
-have examined the evidence and responded, stop if the same disagreement recurs
-without new evidence or a justified corrective action. Present both positions and
-their evidence for the user's decision, retaining the finding as `disputed`.
-Do not use successive reviewers to search for an approving opinion. Early dispute
-escalation preserves the remaining budget; it neither resets nor extends the cap.
+Carry browser flows, tools/access requirements, app environment, and applicable
+repository/host browser instructions in the specification and neutral setup metadata.
+The main agent exercises required flows; the reviewer verifies them independently.
+Keep the implementer's browser observations/results out of every reviewer brief.
+
+Review the full task change since the verified base, including staged, unstaged,
+and relevant untracked files. Record HEAD and content evidence for that snapshot
+before review and confirm it is unchanged afterwards. Substantive concurrent edits
+or specification changes invalidate the verdict and require another review within
+the remaining cap, under the selected reviewer policy. Approval covers only the
+inspected implementation and specification.
+
+## Assess findings and correct
+
+The main agent assigns stable finding IDs, matching repeats by underlying problem
+rather than local labels or moving lines. Record required/optional classification,
+location, failure scenario where applicable, impact, applicable specification/rule,
+and evidence. Give each an evidence-backed disposition: `accepted` (correction
+outstanding), `fixed` (verified against the current snapshot), `declined` (unsupported,
+optional, or out of scope, with reason), or `disputed` (material disagreement unresolved).
+Retain and update dispositions; a fix claim alone does not establish `fixed`.
+
+On `changes required`, assess the evidence. When another round remains, make the
+required corrections yourself and validate them, then obtain review under the
+selected policy. Use the smallest sufficient change; broader changes need a
+correctness justification. Keep evidence-backed objections/dispositions in the main
+thread. Optional suggestions alone neither require corrections nor another round;
+a valid approval can include them without affecting an unchanged approved snapshot.
+
+Reconcile each result with retained findings and required acceptance/validation.
+A clean latest review does not erase confirmed unresolved defects or unmet checks.
+On `blocked`, missing results, or unresolved scope/architecture, preserve work and
+report the blocker rather than claiming approval.
+
+If the same material dispute recurs after the reviewer and main agent have each
+examined it, without new evidence or justified corrective action, stop for the user's
+decision. Present both positions/evidence and retain `disputed`. Do not seek more
+reviewers for a favorable verdict. Escalation preserves, rather than resets or
+extends, the remaining budget.
 
 ## Resume and stop
 
-Retain an in-thread ledger: task/specification/workspace/base identity, settings,
-persistent implementer ID, current phase, review attempts used, task IDs, last snapshot,
-findings and their dispositions. Recover it from handoff and child results before
-dispatch. Reuse matching live work and wait for its completion event; avoid
-duplicating a dispatch after a lost reply. If a dispatch outcome cannot be
-established, report the uncertainty before creating a replacement.
+Retain an in-thread ledger: task/specification/workspace/base identity, resolved
+settings and observed main-run selection, reviewer policy/identity, current phase,
+review attempts used, task/run IDs, snapshot, findings, and dispositions. Recover it
+from continuation and results before further work. Reuse matching live review work
+and its completion event. After a lost dispatch/continuation reply recover IDs and
+outcome before retrying; uncertainty is not permission to create a duplicate.
 
-Approved, limit-exhausted, or dispute-stalled loops remain stopped on a generic
-resume. A stalled dispute needs a user decision or new evidence addressing it
-before execution resumes within the retained budget. Extending the cap requires
-a user request. "Maximum 8 passes" means
-8 total, including attempts already used; "8 more passes" explicitly extends the
-remaining budget. A crashed or inaccessible implementer is a blocker to the
-persistent-agent policy until the user chooses
-recovery/replacement. Explicit policy changes apply prospectively; report the
-effective limit and remaining budget. When told to stop or use fewer agents,
-cancel unnecessary live delegates and start no replacements.
+Approved, cap-exhausted, and dispute-stalled loops stay stopped on a generic resume.
+A stalled dispute needs a user decision or new evidence addressing it. Extending
+the cap requires a user request: "maximum 8 passes" means 8 total including attempts
+used; "8 more passes" extends the remaining budget. Policy/model changes apply
+prospectively and preserve counts and findings; report the effective limit and
+remaining budget. When told to stop or use fewer agents, cancel unnecessary live
+delegates and start no replacements.
 
 All roles preserve the uncommitted review boundary. Commit, push, PR publication,
 Linear writes, and monitoring retain their separate authorization requirements.

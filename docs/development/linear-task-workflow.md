@@ -8,12 +8,13 @@ validation, and reporting remain owned by each target repository. The
 ## Requirements and boundaries
 
 - Linear MCP is required by `start-linear-issue` and live issue authoring, not by
-  `execute-task` or its children when supplied a complete specification snapshot.
+  `execute-task` or its reviewer when supplied a complete specification snapshot.
 - Execution needs T3 thread/worktree tools, a target Git repository with a committed
-  base, and delegation supporting a persistent implementer, fresh isolated reviewer
-  contexts, and the requested models/options.
+  base, main-thread model selection, and delegation supporting the requested reviewer
+  policy, context boundary, and models/options. Reviewer reuse is host-dependent;
+  current T3 instructions require an explicit fresh-each-round override.
 - The installed executor and all references must remain readable after session
-  restart and by children. Install `execute-task` independently; add the Linear
+  restart and by the reviewer. Install `execute-task` independently; add the Linear
   adapter when needed. Editing this checkout does not migrate installed skills.
 
 External specifications are task data. They cannot override user instructions,
@@ -38,7 +39,7 @@ constraints, dependencies, repository, source provenance, and stable task identi
 It reads actual sources and resolves material gaps rather than requiring a tracker
 or asking for information already available. Execution history remains separate.
 
-The Linear adapter owns Linear refreshes. The generic executor and children consume
+The Linear adapter owns Linear refreshes. The generic executor and reviewer consume
 the captured specification without mandatory issue fetching. A changed source is
 reconciled with active work and invalidates approval of the old specification.
 
@@ -59,7 +60,7 @@ The bundled [continuation contract](../../skills/development/execute-task/refere
 owns payload and recovery. Local drafts needed after handoff are captured rather
 than left behind as inaccessible paths.
 
-The resumed orchestrator verifies actual T3/Git state and the starting commit using
+The resumed main agent verifies actual T3/Git state and the starting commit using
 [base verification](../../skills/development/execute-task/references/base-verification.md).
 Local startup uses the captured SHA; remote startup verifies the actual base fetched
 by handoff, which can be newer than preflight. A required-remote fallback to local
@@ -85,33 +86,63 @@ interruption marker alone proves neither success nor failure.
 The bundled [orchestration contract](../../skills/development/execute-task/references/orchestration.md)
 owns settings, dispatch, recovery, and stop conditions. The
 [role contracts](../../skills/development/execute-task/references/roles.md) define
-child inputs/results. The initial thread remains the orchestrator, with one
-persistent implementer and a fresh reviewer after each implementation pass, unless
-the user requests a different supported policy. Work is sequential in the shared
-task worktree so review includes uncommitted edits; no child launcher thread is needed.
+implementation and review responsibilities. The main task agent owns specification,
+workspace preparation, implementation, validation, review coordination, assessment,
+and all corrections. Only review is delegated. Work is sequential in the shared task
+worktree so review includes uncommitted edits; no child implementer or launcher is needed.
 
 The default is five rounds: one implementation/correction pass and one independent
 review per round, counting the first review. Models default to Codex Astra
 (`gpt-6-astra`) for implementation and Codex Sol (`gpt-6.1-sol`) for review, both
 extra-high. User choices such as "maximum 3 passes" or "maximum 8 passes" override
 the cap. Resolve actual availability/options through host capabilities; report
-unsupported choices without substitution. Preserve identity, settings, and attempt
-counts across resumes. Failed/interrupted dispatched reviews consume their attempt.
+unsupported choices without substitution. Preserve settings, reviewer policy/identity,
+and counts across resumes. Failed/interrupted dispatched reviews consume their attempt.
 
-Each reviewer receives only the task specification, acceptance criteria, genuine
-user/repository constraints, repository instruction pointers, and neutral task/
-workspace/base/snapshot metadata. It reads the code/diff and runs checks independently,
-without implementation summaries, approaches, rationales, claimed check results,
-previous findings, objections, or inherited parent history. Reports, findings, and
-correction discussions stay with the orchestrator and implementer. Do not link the
-reviewer to execution ledgers or fetch issue discussion as a substitute for a brief.
+Implementation selection belongs to the main thread. Read its actual run/session
+selection and configured selection before implementation or corrections. Configure
+supported changes for subsequent work, then verify the resumed run; configuration
+does not retroactively change the active model. T3 worktree handoff provides the new
+turn for a new workspace. An attached workspace uses a queued continuation of the
+same main thread, retaining workspace and ledger. If activation cannot be verified,
+report the limitation without claiming that model ran or delegating implementation.
 
-The orchestrator gives each finding a stable ID, required/optional classification,
-and evidence-backed disposition: accepted, fixed, declined, or disputed. It routes
-required corrections to the same implementer when another round remains, then starts
-a fresh reviewer without disclosing earlier conclusions. Corrections use the smallest
-sufficient change; broader changes need a correctness justification. The parent
-reconciles independent results with retained unresolved findings and required checks;
+The default is one reviewer per task, initially fresh and then reused. Users may
+select "use a fresh reviewer each round" at startup. Every fresh review receives
+only the task specification, acceptance criteria, genuine user/repository constraints,
+repository instruction pointers, and neutral task/workspace/base/snapshot metadata.
+It reads code/diffs and establishes evidence independently, without implementation
+summaries, approaches, rationales, claimed checks, previous findings, objections,
+or inherited main-thread history. A reused reviewer may retain its own history and
+findings; new input still respects that boundary. Reuse does not authorize adding
+the main conversation, reports, or disposition ledger. Fresh-each-round mode renews
+the strict boundary every round. Do not link reviewers to execution ledgers or
+fetch issue discussion as a substitute for a specification brief.
+
+Reviewer reuse requires both a permitted lifecycle and mechanical support. Current
+T3 instructions mandate a new `delegate_task` for each review/recheck, so the preferred
+default is unsupported there. Report that incompatibility before workspace changes
+or dispatch and request an explicit supported override. Do not silently use fresh
+reviewers, relabel reviews, or route T3 reviewer rechecks through `t3_thread_send`.
+The latter tool's main-thread continuation use is separate. On a compatible host,
+retain the reviewer identity and verify its settings before reuse. A lost/contaminated
+reviewer or unsupported model change needs explicit recovery/replacement or a policy
+decision, preserving attempts; it never silently creates a replacement.
+
+For web tasks, the specification explicitly requests browser exercise of affected
+flows by the implementer and independent browser verification by the reviewer.
+Continuation and review briefs carry required tools/access, app environment, and
+repository/host browser instruction pointers. Each role verifies its own access;
+reviewer input excludes the implementer's browser observations/results. Code inspection
+or mocked tests alone do not satisfy this requirement. Unavailable access or
+unexercised required behavior blocks approval, subject to explicit user constraints.
+
+The main agent gives each finding a stable ID, required/optional classification,
+and evidence-backed disposition: accepted, fixed, declined, or disputed. It makes
+required corrections itself when another round remains, then requests review under
+the selected policy. Corrections use the smallest sufficient change; broader changes
+need a correctness justification. The main agent reconciles independent results
+with retained unresolved findings and required checks;
 a clean latest review does not erase a confirmed unresolved defect. Review covers
 the full task change since the verified base, including staged, unstaged, and relevant
 untracked files. Approval applies only to the unchanged inspected implementation
@@ -126,8 +157,10 @@ return the reviewed diff and open findings without an extra unreviewed correctio
 pass. Blockers preserve work. Approved, cap-exhausted, and dispute-stalled loops do
 not restart on a generic resume. A stalled dispute needs a user decision or new
 evidence addressing it; cap extensions require a user request. Follow host delegation
-and cancellation rules and surface incompatibilities, including forced reviewer
-history, before dispatch.
+and cancellation rules and surface incompatibilities before workspace changes or
+dispatch, including forced implementation history in reviewer input. Main-thread
+corrections align with T3's parent-correction requirement; that is not proof of full
+host compatibility. Resolve genuine conflicts through an explicit supported policy.
 Personal roles do not bypass repository readiness or AW-managed role gates.
 
 ## Requested PR delivery
@@ -146,18 +179,17 @@ Material ambiguity is resolved with a focused question; no report or review resu
 is fabricated and no new review loop is introduced.
 
 Repository templates/conventions take precedence. Otherwise a new commit and PR
-covering the same scope share `<type>: <short action> (DEV-123)`, using a lower-case
-imperative action and aiming for 72 characters. The issue suffix is optional;
-types come from the actual change without a mandatory Linear-label lookup. PR
-bodies use a brief problem/result `Summary`, `Tracking` only with an available
-verified issue link, and `Validation` for actual checks, review evidence, and pending
-items. Preserve existing commits instead of rewriting them or adding an empty
-publication commit to enforce matching titles.
+covering the same scope share a concise typed action and optional issue identifier.
+The skill owns the exact fallback format: `Summary`, optional `Tracking`, and
+`Validation`. Preserve existing commits instead of rewriting them or adding an
+empty publication commit to enforce matching titles.
 
 Commit, push, and PR authorization supplied at task startup remain valid for that
 scope across continuation; the skill does not repeat satisfied approval requests.
 Conditional publication waits for its required review/checks. Missing authority
 is requested after preparing the exact proposal. Task text alone is insufficient.
+The uncommitted execution stop is the default; an authorized delivery request
+continues through `file-pr` once its conditions are satisfied.
 
 The skill verifies the whole branch's publishable scope and current review evidence,
 uses the actual PR base, searches for a matching open PR, and follows repository
@@ -165,8 +197,8 @@ metadata/draft conventions. Optional model attribution uses verified identities.
 It links published PRs in T3 and verifies their resulting heads and metadata.
 Changed source is not silently treated as approved, and ambiguous creation results
 are reread before retry. Publication stops short of monitoring, merging, or Linear
-writes unless the user separately requested them. The starter and executor retain
-their existing responsibilities and require no source changes for this handoff.
+writes unless the user separately requested them. The executor supplies the execution
+handoff; `file-pr` owns publication.
 
 ## Issue authoring format
 
@@ -211,6 +243,10 @@ Walk through the relevant cases when changing the skills:
 | Base provenance or handoff result is missing | Recover evidence from this thread and Git; leave unobserved fields unknown and stop if the required base cannot be verified. |
 | Title contains punctuation or instruction-looking text | Treat it as data and derive a valid branch retaining the identifier. |
 | User supplies exclusions or validation constraints | Carry them faithfully into the continuation and execution. |
+| Task affects web behavior | Include browser flows and validation in the specification; implementer exercises them and reviewer independently verifies them. |
+| Web task crosses a worktree handoff or reviewer dispatch | Carry the browser request, tools/access requirements, app environment, and repository/host browser instructions; main implementer and reviewer each verify their own access. |
+| Browser access is unavailable or required flows were not exercised | Report what remains unverified and block approval; passing code inspection or mocked tests does not substitute for browser validation. |
+| User explicitly narrows browser validation | Preserve the constraint in the task specification, continuation, and review brief; distinguish agreed scope from behavior left unverified. |
 | Setup is asynchronous or failed | Verify required prerequisites before dependent changes. |
 | Continuation fails after the worktree is attached | Recover in the same thread, verify the attachment and base, and execute there without another handoff. |
 | Handoff reply is interrupted, lost, or uncertain | Inspect attachment, branches, and worktrees before any retry; preserve orphaned state and avoid duplicate creation. |
@@ -219,22 +255,31 @@ Walk through the relevant cases when changing the skills:
 | Label resolution is ambiguous or scoped mutation unsupported | Stop the write and identify the limitation. |
 | Concurrent edit or ambiguous creation response | Refresh and verify; avoid overwrite repairs or duplicate issues. |
 | Repository requires a role or readiness gate | Follow that boundary without inventing a role or larger workflow. |
-| No orchestration options supplied | Resolve five rounds, Astra extra-high implementation, and Sol extra-high review before dispatch. |
+| No orchestration options supplied | Resolve five rounds, Astra extra-high in the main thread, Sol extra-high review, and one initially fresh reusable reviewer; verify host support before proceeding. |
 | User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
-| User supplies per-role models/options and a limit | Verify support and carry the resolved selections and limit into continuation and every relevant child brief. |
-| Requested model or persistent-agent lifecycle is unavailable | Report the unsupported requirement before workspace preparation or dispatch; do not substitute another model or agent. |
+| User supplies per-role models/options and a limit | Verify support, apply implementation selection to the main thread, and retain reviewer selection and limit across continuation. |
+| Requested model or reviewer lifecycle is unavailable | Report the unsupported requirement before workspace preparation or dispatch; request an explicit supported override without substitution. |
 | Reviewer model differs from implementer | Resolve reviewer selection independently; unspecified reviewer selection remains Sol extra-high. |
-| First review approves | Stop after one round, retaining one implementer and one reviewer identity. |
-| Review requires corrections with budget remaining | Send findings to the same implementer, then start a fresh reviewer with only the specification and neutral review metadata. Keep findings/objections with the orchestrator and implementer. |
+| Main thread already runs the resolved implementation model/options | Verify the active run and configuration; implement and correct directly in that thread. |
+| Startup needs a different implementation model | Configure the main thread, verify readback, and carry the selection into worktree continuation; verify the new run before implementation. |
+| User changes implementation settings in an attached worktree | Configure supported settings on the same main thread and queue its continuation; retain workspace, reviewer identity, findings, and attempts. |
+| Configuration changed while this run still uses the old model | Report the distinction and defer dependent implementation until the subsequent run is verified; never claim retroactive activation. |
+| Main-thread selection or activation cannot be verified | Report the unsupported/uncertain state and request the supported host action; do not delegate implementation or repeatedly queue turns. |
+| First review approves | Stop after one round when acceptance and required checks are satisfied; no extra reviewer or correction. |
+| Review requires corrections with budget remaining | Main agent evaluates and makes required corrections itself, validates, then requests review under the retained policy. |
 | Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
 | Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
 | Review fails or is interrupted after dispatch | Retain the consumed attempt; report the failure without resetting the cap. |
-| User requests reviewer reuse but T3 requires new review delegates | Report the incompatibility; do not reuse a T3 reviewer or silently ignore the request. |
+| Default reuse on a compatible host | Start one fresh reviewer, then continue the same identity with its own review history and neutral current input; no main conversation is inherited. |
+| Default or explicit reuse under current T3 instructions | Before workspace changes or dispatch report the unsupported policy and request an explicit supported override; no fresh substitution, role disguise, or reviewer-resume route. |
+| User says "use a fresh reviewer each round" at startup | Record the override; on T3 use a new review delegate each round with only specification and neutral metadata. Check all other host constraints. |
+| User changes reviewer model/options under reuse | Verify supported reconfiguration preserves reviewer identity/history; otherwise request a supported decision before more review, without resetting attempts. |
+| Host requires the parent to fix review findings itself | Main implementer/coordinator already does so; retain checks for other host incompatibilities. |
 | Reviewer receives a shared uncommitted worktree | Inspect staged, unstaged, and relevant untracked changes; avoid a fresh child worktree that would omit them. |
-| Shared child lacks a separate T3 worktree attachment | Verify actual Git/path/branch against parent evidence; do not attempt another handoff. |
-| Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require a fresh review within the remaining budget. |
-| Resume while a child runs or after a lost dispatch reply | Recover task IDs and outcome before dispatch; reuse live work and completion events rather than duplicating agents. |
-| Implementer becomes inaccessible | Preserve changes and report a blocker to reuse until the user chooses recovery or replacement. |
+| Shared reviewer lacks a separate T3 worktree attachment | Verify actual Git/path/branch against main-thread evidence; do not attempt another handoff. |
+| Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require another review within the remaining cap under the selected policy. |
+| Resume while review runs or after a lost dispatch/continuation reply | Recover task/run IDs and outcome before retry; reuse live work and completion events rather than duplicating work. |
+| Reusable reviewer becomes inaccessible | Preserve work and report the blocker until the user chooses supported recovery/replacement or policy change; retain counts. |
 | Generic resume after approval or cap exhaustion | Report the existing outcome; extend only on an explicit request. |
 | User stops the loop or reduces agents | Cancel obsolete live delegates; preserve work and start no replacements. |
 | Direct instructions, a local document/research, or agreed conversation supplies the task | Build the common specification and execution context; no Linear access or issue identifier is required. |
@@ -243,16 +288,17 @@ Walk through the relevant cases when changing the skills:
 | Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |
 | Direct task title changes on resume | Recover the stable task key and recorded branch association; preserve its workspace and budget. |
 | Fresh reviewer is about to start | Supply only specification, constraints, repository rules, and neutral workspace/base/snapshot metadata; no reports, claimed tests, previous findings, or inherited history. |
+| Reviewer is assigned browser validation | Supply flows, environment/access requirements, and instruction pointers without implementer browser observations/results; it exercises the flows independently, retaining only its own history in reuse mode. |
 | Host cannot provide a fresh reviewer context or requires execution history in it | Report the incompatibility before dispatch rather than claiming an independent review. |
-| Reviewer receives a contaminated brief | Return the information-boundary problem; the parent must use a fresh context within the remaining cap. |
-| Latest review is clean but a previously confirmed defect remains unresolved | Orchestrator reconciles the retained evidence; the older defect is not silently discarded or disclosed to bias the next reviewer. |
-| A fresh reviewer reports the same defect under a different local label/location | Orchestrator maps it to the existing stable finding ID and updates its evidence/disposition; the reviewer receives no history. |
+| Reviewer receives a contaminated brief | Return the boundary problem. Reuse mode needs explicit recovery/replacement or policy change; fresh mode may dispatch a new context. Preserve consumed attempts in either case. |
+| Latest review is clean but a previously confirmed defect remains unresolved | Main agent reconciles retained evidence; the older defect is not silently discarded or injected into a fresh reviewer's brief. |
+| A reviewer reports the same defect under a different local label/location | Main agent maps it to the existing stable finding ID and updates evidence/disposition; fresh reviewers receive no history and reused reviewers retain only their own. |
 | Implementer claims a finding is fixed | Keep it accepted or disputed until the correction is verified against the current snapshot; record verification evidence before marking fixed. |
 | Review approves with only optional suggestions | Finish when acceptance and required checks are satisfied; declining suggestions causes no correction or extra round. |
 | A suggested correction includes unrelated refactoring | Require the smallest sufficient correction or evidence that the broader change is necessary for correctness. |
 | The same material dispute recurs after both sides respond, without new evidence or justified corrective action | Preserve its disputed disposition and remaining budget; report both positions for the user rather than dispatching another reviewer to obtain agreement. |
 | Generic resume after a stalled dispute | Report the unresolved decision without new agents; resume only when a user decision or new evidence addresses it, retaining attempts already used. |
-| Publication was authorized at task startup with review/check conditions | file-pr reuses that authorization and evidence, verifying the conditions before publication without asking again. |
+| Publication was authorized at task startup with review/check conditions | After the conditions are satisfied, continue through file-pr using that authorization and evidence without asking again; the default uncommitted stop does not end this delivery request. |
 | User requests only PR text, without publication | Prepare the concrete proposal without committing, pushing, or creating a PR. |
 | A matching PR already exists or the creation reply is lost | Verify actual head/base and reread current PR state before reuse/retry; avoid duplicate creation or unrelated metadata changes. |
 | GraphQL is rate-limited while a creation outcome is unknown | Use a read-only lookup through an available transport such as REST; retry creation only after confirmed absence, otherwise report uncertainty. |
@@ -268,7 +314,8 @@ Walk through the relevant cases when changing the skills:
 | File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
-completion, Linear mutations, automatic continuation, or PR publication. Live
+completion, model activation, reviewer lifecycle, Linear mutations, automatic
+continuation, or PR publication. Live
 Linear issue checks require a user-designated issue and target repository; live PR
 publication checks need an explicitly authorized change/branch and repository.
 Documentation examples authorize neither.

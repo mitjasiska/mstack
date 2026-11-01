@@ -17,7 +17,7 @@ tasks, skills, and pull requests fit together.
 - [start-linear-issue](skills/development/start-linear-issue/SKILL.md): fetch a full
   Linear task specification and pass it to the generic executor in the same thread.
 - [execute-task](skills/development/execute-task/SKILL.md): prepare or resume a task
-  worktree and coordinate a persistent implementer with independent reviewers,
+  worktree, implement in the main thread, and coordinate independent review,
   from direct instructions, documents, research, conversation, or an adapter brief.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
@@ -68,7 +68,7 @@ names the thread with the canonical identifier, such as `DEV-123`, and creates a
 branch such as `dev-123-fix-login-timeout` before handing off to the worktree. An
 already matching attachment keeps its branch even if the title changes. The
 executor verifies the selected base/setup and consumes the supplied snapshot;
-neither it nor its children requires repeated Linear reads.
+neither it nor its reviewer requires repeated Linear reads.
 
 Outside Linear, invoke the executor directly in the target project, for example:
 
@@ -91,34 +91,58 @@ provenance. It resolves material gaps without requiring a tracker or asking you
 to repeat available information. Local/uncommitted research needed after handoff
 is captured in the brief before changing worktrees.
 
-The initial thread stays the orchestrator. It dispatches one implementer, then a
-fresh reviewer after each implementation pass; corrections return to the same
-implementer. By default it stops on approval or after five review rounds. All
-roles use the same prepared worktree, including its uncommitted changes.
-Each reviewer starts with only the specification, repository instructions, and
-neutral workspace/baseline metadata. It independently inspects code/diffs and runs
-checks, without implementation summaries, claimed test results, earlier findings,
-or inherited conversation. Reports and correction history stay with the
-orchestrator/implementer.
+The main task agent prepares the workspace, implements, validates, manages reviews,
+and makes all corrections itself. By default, one reviewer starts fresh and is
+reused for later rounds in the same task. Its first review receives only the
+specification, genuine user/repository constraints, and neutral workspace/base/access
+metadata. Later rounds may retain that reviewer's own history and findings, without
+inheriting the main agent's conversation or implementation reports. Both roles use
+the prepared worktree, including uncommitted changes, sequentially.
+
+Reviewer reuse requires host permission as well as a continuation mechanism.
+Current T3 instructions require a new delegate for every review/recheck, so the
+executor reports the unsupported default and requests an explicit supported override
+before proceeding. To select the supported alternative at startup, add:
+
+```text
+Use a fresh reviewer each round.
+```
+
+That mode gives every reviewer the same strict fresh-context boundary, including
+after corrections. It still checks other host requirements, including whether the
+reviewer can receive its brief without forced implementation history.
+
+For web tasks, the implementer exercises affected flows in a browser and the reviewer
+verifies them independently. Browser tools/access requirements travel with the task;
+unverified required behavior blocks approval even when code inspection or tests pass.
 
 Supply settings in ordinary text alongside either invocation, for example:
 
 ```text
 $start-linear-issue DEV-123
 Use Astra extra-high for implementation and Sol extra-high for review.
+Use a fresh reviewer each round.
 Do 3 passes maximum.
 ```
 
 The role defaults are Codex Astra (`gpt-6-astra`) for implementation and Codex Sol
 (`gpt-6.1-sol`) for review, both at extra-high reasoning. You can override either
-role's provider/model/options or specify a reviewer model per round. Unsupported
-selections are reported. "Start the task, maximum 8 passes" uses eight rounds when
-the task is already established; "maximum 3 passes" uses three. Each pass includes
-implementation or corrections followed by a fresh reviewer. A limit reached with
-findings returns them for your decision. Resuming retains the implementer and
-rounds already used; a new maximum is a total cap unless you request more passes.
+role's provider/model/options or specify a reviewer model per round. Implementation
+selection applies to the main task thread. A configuration change takes effect for
+subsequent work only after the resumed run's selection is verified; it does not
+change the already-running model. Unsupported selections or reviewer reconfiguration
+are reported without substitution.
 
-When continuation is scheduled, the orchestrator resumes automatically in the same
+The default cap is five review rounds, stopping early on approval, including approval
+with only optional suggestions. "Start the task, maximum 8 passes" uses eight total
+rounds when the task is established; "maximum 3 passes" uses three. Each pass includes
+implementation or corrections followed by review under the selected policy. A limit
+reached with findings returns them without an extra correction pass. Repeated material
+disputes without new evidence stop for your decision. Resume retains settings,
+reviewer identity/policy, and attempts used; a new maximum is a total cap unless you
+request more passes. It does not silently replace a reviewer or reopen a stopped loop.
+
+When continuation is scheduled, the main agent resumes automatically in the same
 thread. An interruption marker can appear at handoff and does not prove success
 or failure. If no continuation starts, use `$execute-task Resume this task` in that
 thread, or repeat `$start-linear-issue` to refresh its source. Recovery checks and
@@ -135,7 +159,8 @@ You can also authorize delivery at task startup:
 
 ```text
 $start-linear-issue DEV-123
-Maximum 3 passes. After review approval and successful required checks,
+Use a fresh reviewer each round. Maximum 3 passes.
+After review approval and successful required checks,
 commit the changes, push the task branch, and use file-pr to open a ready PR.
 ```
 
@@ -146,13 +171,10 @@ uses verified validation/review evidence, and stops after opening/verifying the 
 Monitoring and merging remain separately requested operations. A draft-only text
 request prepares a proposal without publishing anything.
 
-`file-pr` writes the final metadata from the current diff and available task/review
-evidence. An implementer report is useful input, not a prerequisite; without one it
-uses the request, conversation, commits, code, and checks. Repository conventions
-take precedence. The fallback uses the same short `<type>: <action> (DEV-123)` for
-a new commit and PR covering the same scope, omitting the issue suffix outside a
-tracker. PR descriptions use `Summary`, optional `Tracking`, and `Validation`.
-Existing commits are preserved, and unknown checks/review remain unverified.
+`file-pr` derives metadata from the current diff and available task/review evidence;
+an implementer report is optional. It follows repository conventions, with a typed
+title and `Summary`, optional `Tracking`, and `Validation` as fallbacks. Existing
+commits are preserved, and unknown checks/review remain unverified.
 
 ## Installation
 
