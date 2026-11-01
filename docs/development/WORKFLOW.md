@@ -93,6 +93,12 @@ PR, follows target repository conventions, and stops after publication. A reques
 at task startup can cover committing, pushing, and opening the PR; missing
 authorization is resolved only after the concrete proposal is ready.
 
+The publication skill drafts the final metadata from the actual final diff and
+available task, validation, and review evidence; an implementer report is optional.
+Its default commit/PR title shares a concise typed action and optional issue ID,
+with `Summary`, optional `Tracking`, and `Validation` in the PR body. Target repository
+conventions take precedence, without rewriting existing commits just for consistency.
+
 Use T3 Code to review the PR and carry out an explicitly requested merge, following
 the repository's checks and review requirements. Completing implementation alone
 does not authorize PR publication or merging. The existing executor stops at the

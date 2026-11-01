@@ -146,6 +146,14 @@ uses verified validation/review evidence, and stops after opening/verifying the 
 Monitoring and merging remain separately requested operations. A draft-only text
 request prepares a proposal without publishing anything.
 
+`file-pr` writes the final metadata from the current diff and available task/review
+evidence. An implementer report is useful input, not a prerequisite; without one it
+uses the request, conversation, commits, code, and checks. Repository conventions
+take precedence. The fallback uses the same short `<type>: <action> (DEV-123)` for
+a new commit and PR covering the same scope, omitting the issue suffix outside a
+tracker. PR descriptions use `Summary`, optional `Tracking`, and `Validation`.
+Existing commits are preserved, and unknown checks/review remain unverified.
+
 ## Installation
 
 Use the same interactive `skills` installer as

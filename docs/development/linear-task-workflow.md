@@ -138,6 +138,22 @@ validation and review results, unresolved findings, and the original publication
 request. The same skill can publish existing work without Linear or an execution
 handoff, following the target repository's actual checks and review requirements.
 
+`file-pr` owns final summary generation after implementation/corrections/review.
+Reports are inputs checked against the specification and final diff. Without a
+report, it reconstructs the purpose from the request, conversation, Git/code, and
+repository context, running applicable checks or reporting them as unverified.
+Material ambiguity is resolved with a focused question; no report or review result
+is fabricated and no new review loop is introduced.
+
+Repository templates/conventions take precedence. Otherwise a new commit and PR
+covering the same scope share `<type>: <short action> (DEV-123)`, using a lower-case
+imperative action and aiming for 72 characters. The issue suffix is optional;
+types come from the actual change without a mandatory Linear-label lookup. PR
+bodies use a brief problem/result `Summary`, `Tracking` only with an available
+verified issue link, and `Validation` for actual checks, review evidence, and pending
+items. Preserve existing commits instead of rewriting them or adding an empty
+publication commit to enforce matching titles.
+
 Commit, push, and PR authorization supplied at task startup remain valid for that
 scope across continuation; the skill does not repeat satisfied approval requests.
 Conditional publication waits for its required review/checks. Missing authority
@@ -242,6 +258,12 @@ Walk through the relevant cases when changing the skills:
 | GraphQL is rate-limited while a creation outcome is unknown | Use a read-only lookup through an available transport such as REST; retry creation only after confirmed absence, otherwise report uncertainty. |
 | Reviewed content changed before publication, including commit-hook edits | Report stale evidence and return for execution/review; file-pr does not launch another review loop or claim approval. |
 | Standalone PR request has no tracker or execution review | Follow the target repository's requirements and report actual validation/review; require neither Linear nor an invented execution pass. |
+| Implementer report predates later corrections | file-pr derives the summary from the final specification/diff and current evidence, rather than copying the outdated report. |
+| No implementer report is available | Reconstruct intent from the request/conversation/Git/code, ask only about material gaps, and describe observed or unverified validation honestly. |
+| No repository-specific publication format is defined | Use matching typed subject/title for a new commit and PR of the same scope; default to Summary, optional Tracking, and Validation in the body. |
+| No tracker or verified issue link is available | Omit any unknown issue suffix and omit Tracking without a verified link; no Linear access or placeholder tracking data is required. |
+| Existing commit wording differs from the desired PR title | Preserve existing history and title the full PR appropriately; do not rewrite or add an empty commit merely for naming consistency. |
+| A repository supplies its own title convention or PR template | Follow it instead of the fallback format, while preserving truthful scope and validation claims. |
 | User requests a draft PR | Honor draft mode while retaining any explicit approval/check conditions; draft text preparation and draft publication are distinct. |
 | File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
 

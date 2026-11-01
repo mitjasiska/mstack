@@ -68,13 +68,57 @@ state without inventing an approval requirement or claiming a review occurred.
 
 ## 3. Prepare the commit and PR metadata
 
-Follow repository templates and conventions, using recent relevant commits/merged
-PRs when needed. Titles should describe the resulting behavior or benefit, using
-only supported claims. Start the body with the concrete problem and resulting
-behavior rather than an implementation inventory. Include useful validation
-actually run, its results, unverified requirements, and material limitations.
-Keep detail proportional to the change. Include an issue link or closing reference
-only when supplied/verified and appropriate; a tracker is optional.
+`file-pr` writes the final title and description at publication time, after any
+implementation/correction/review passes. Use an implementer report and final review
+outcome as evidence when available, checked against the specification and actual
+final diff. Without a report, reconstruct the purpose and resulting behavior from
+the request, conversation, commits, diff, relevant code, and repository context.
+Run applicable checks or identify unverified checks; do not invent results or
+review approval. Ask a focused question only if material intent remains unclear.
+
+Follow repository templates and conventions, consulting recent relevant commits/PRs
+when needed. Otherwise use these simple defaults, without a separate configuration,
+label lookup, or formatter script:
+
+- **Commit subject and PR title:** `<type>: <short action> (DEV-123)`. Choose `feat`,
+  `fix`, `refactor`, `docs`, or `chore` from the actual change; an applicable issue
+  category already in context can inform it. Omit the identifier for work without
+  a supplied/verified issue. Start the action with a lower-case imperative verb,
+  preserve proper names/acronyms, omit ending punctuation, and aim for at most 72
+  characters including the type and optional issue suffix. Describe the resulting
+  behavior or benefit with supported claims. Use the same subject/title when a new
+  commit and PR cover the same scope. Existing commits need no rewording or extra
+  empty publication commit merely to match the PR title. A short commit body is
+  optional when useful rationale does not fit the subject.
+- **Summary:** one short paragraph explaining the concrete problem and resulting
+  behavior, rather than an implementation inventory or copied task title.
+- **Tracking:** the supplied/verified issue link, when available. Otherwise omit
+  this section entirely; a tracker is optional. Include closing references only
+  when their effect is intended and supported by the task context.
+- **Validation:** concise bullets stating checks actually performed and results,
+  evidenced review outcome, and material limitations or pending checks. Missing
+  review evidence is unverified, not an invented approval or a reason to start a
+  review loop. Keep local checks distinct from pending remote CI.
+
+Default PR body shape; omit `Tracking` when no verified link is available:
+
+```markdown
+## Summary
+
+<Problem and resulting behavior.>
+
+## Tracking
+
+<Issue link, when available.>
+
+## Validation
+
+- <Checks actually run and their results.>
+- <Verified review outcome and material unverified/pending items.>
+```
+
+Keep metadata proportional to the change. This format adds no required commit
+trailers or publication machinery beyond the target repository's requirements.
 
 Use the user's draft/ready choice, then repository policy; otherwise open a ready
 PR when the applicable publication conditions are satisfied. Draft mode does not
