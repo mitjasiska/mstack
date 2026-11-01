@@ -1,7 +1,7 @@
 # Task execution and Linear workflow
 
-The three skills separate issue authoring, Linear retrieval, and source-neutral
-execution. Project mappings, repository-specific role authority, architecture,
+The development skills separate issue authoring, Linear retrieval, source-neutral
+execution, and requested PR delivery. Project mappings, role authority, architecture,
 validation, and reporting remain owned by each target repository. The
 [development workflow overview](WORKFLOW.md) places these skills in the wider process.
 
@@ -130,6 +130,28 @@ and cancellation rules and surface incompatibilities, including forced reviewer
 history, before dispatch.
 Personal roles do not bypass repository readiness or AW-managed role gates.
 
+## Requested PR delivery
+
+[file-pr](../../skills/development/file-pr/SKILL.md) is a standalone publication
+step. It accepts the executor's task outcome, verified workspace/base, current diff,
+validation and review results, unresolved findings, and the original publication
+request. The same skill can publish existing work without Linear or an execution
+handoff, following the target repository's actual checks and review requirements.
+
+Commit, push, and PR authorization supplied at task startup remain valid for that
+scope across continuation; the skill does not repeat satisfied approval requests.
+Conditional publication waits for its required review/checks. Missing authority
+is requested after preparing the exact proposal. Task text alone is insufficient.
+
+The skill verifies the whole branch's publishable scope and current review evidence,
+uses the actual PR base, searches for a matching open PR, and follows repository
+metadata/draft conventions. Optional model attribution uses verified identities.
+It links published PRs in T3 and verifies their resulting heads and metadata.
+Changed source is not silently treated as approved, and ambiguous creation results
+are reread before retry. Publication stops short of monitoring, merging, or Linear
+writes unless the user separately requested them. The starter and executor retain
+their existing responsibilities and require no source changes for this handoff.
+
 ## Issue authoring format
 
 [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md) is an
@@ -214,7 +236,17 @@ Walk through the relevant cases when changing the skills:
 | A suggested correction includes unrelated refactoring | Require the smallest sufficient correction or evidence that the broader change is necessary for correctness. |
 | The same material dispute recurs after both sides respond, without new evidence or justified corrective action | Preserve its disputed disposition and remaining budget; report both positions for the user rather than dispatching another reviewer to obtain agreement. |
 | Generic resume after a stalled dispute | Report the unresolved decision without new agents; resume only when a user decision or new evidence addresses it, retaining attempts already used. |
+| Publication was authorized at task startup with review/check conditions | file-pr reuses that authorization and evidence, verifying the conditions before publication without asking again. |
+| User requests only PR text, without publication | Prepare the concrete proposal without committing, pushing, or creating a PR. |
+| A matching PR already exists or the creation reply is lost | Verify actual head/base and reread current PR state before reuse/retry; avoid duplicate creation or unrelated metadata changes. |
+| GraphQL is rate-limited while a creation outcome is unknown | Use a read-only lookup through an available transport such as REST; retry creation only after confirmed absence, otherwise report uncertainty. |
+| Reviewed content changed before publication, including commit-hook edits | Report stale evidence and return for execution/review; file-pr does not launch another review loop or claim approval. |
+| Standalone PR request has no tracker or execution review | Follow the target repository's requirements and report actual validation/review; require neither Linear nor an invented execution pass. |
+| User requests a draft PR | Honor draft mode while retaining any explicit approval/check conditions; draft text preparation and draft publication are distinct. |
+| File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
-completion, Linear mutations, or automatic continuation. Live checks require a
-user-designated issue and target repository. Documentation identifiers are examples.
+completion, Linear mutations, automatic continuation, or PR publication. Live
+Linear issue checks require a user-designated issue and target repository; live PR
+publication checks need an explicitly authorized change/branch and repository.
+Documentation examples authorize neither.

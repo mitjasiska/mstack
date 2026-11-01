@@ -86,6 +86,13 @@ review. Review the diff before committing; commits and pushes require their
 respective user authorizations. Publish the requested PR with a description of
 the resulting behavior and validation.
 
+Use [file-pr](../../skills/development/file-pr/SKILL.md) for this delivery step,
+either independently or from the execution handoff. It carries forward existing
+publication authorization, verifies scope and review evidence, reuses a matching
+PR, follows target repository conventions, and stops after publication. A request
+at task startup can cover committing, pushing, and opening the PR; missing
+authorization is resolved only after the concrete proposal is ready.
+
 Use T3 Code to review the PR and carry out an explicitly requested merge, following
 the repository's checks and review requirements. Completing implementation alone
 does not authorize PR publication or merging. The existing executor stops at the

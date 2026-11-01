@@ -19,6 +19,9 @@ tasks, skills, and pull requests fit together.
 - [execute-task](skills/development/execute-task/SKILL.md): prepare or resume a task
   worktree and coordinate a persistent implementer with independent reviewers,
   from direct instructions, documents, research, conversation, or an adapter brief.
+- [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
+  concise PR, using execution evidence or standalone context, and reuse a matching
+  PR instead of creating a duplicate.
 
 See [the workflow contract](docs/development/linear-task-workflow.md) for
 dependencies and verification cases.
@@ -122,6 +125,27 @@ thread, or repeat `$start-linear-issue` to refresh its source. Recovery checks a
 reuses the matching attachment. A worktree can exist
 even when continuation scheduling failed.
 
+To publish completed work, invoke the standalone delivery skill:
+
+```text
+$file-pr Commit these reviewed changes, push the task branch, and open a ready PR.
+```
+
+You can also authorize delivery at task startup:
+
+```text
+$start-linear-issue DEV-123
+Maximum 3 passes. After review approval and successful required checks,
+commit the changes, push the task branch, and use file-pr to open a ready PR.
+```
+
+The publication request is carried as an existing user constraint; no change to
+the starter or executor is needed. Without that request, execution still leaves
+changes uncommitted. `file-pr` honors repository templates and draft/ready choices,
+uses verified validation/review evidence, and stops after opening/verifying the PR.
+Monitoring and merging remain separately requested operations. A draft-only text
+request prepares a proposal without publishing anything.
+
 ## Installation
 
 Use the same interactive `skills` installer as
@@ -144,6 +168,8 @@ private `mitjasiska/skills` repository.
 Install `execute-task` for direct execution and add `start-linear-issue` for Linear
 input. The source executor was renamed from `execute-linear-issue`; an existing
 installed copy is not migrated or replaced by editing this checkout.
+Install `file-pr` separately for PR delivery. It needs Git and an authenticated
+forge tool or CLI; Linear and the execution skills are optional for standalone use.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
 T3 and delegation tools are required for execution; Linear is required only for
@@ -190,7 +216,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }
