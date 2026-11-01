@@ -30,35 +30,50 @@ open questions, and decisions that need to be made. Record useful, durable
 understanding in the knowledge base when requested. Keep observations and evidence
 distinct from assumptions and proposed changes.
 
-### 2. Define a Linear task
+### 2. Define a bounded task
 
-Turn an actionable outcome into one cohesive issue, or refine an existing issue,
-using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
+For Linear work, turn an actionable outcome into one cohesive issue, or refine an
+existing issue, using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
 human specification states the outcome and acceptance conditions; separate agent
 guidance carries execution context and constraints. Resolve material scope or
-architecture decisions before dependent implementation.
+architecture decisions before dependent implementation. Direct instructions,
+documents, research findings, or agreed conversation can also supply a task;
+they need a clear outcome, acceptance criteria, and constraints without a tracker.
 
 ### 3. Prepare an isolated workspace
 
-Use [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) from an
-ordinary T3 Code thread in the target project. It retrieves the issue before choosing
-the task branch, names the thread with the canonical issue identifier, then prepares
-the worktree and queues continuation in the same thread. The continuation preserves
-the issue identity, selected base, and user constraints. A resume retains the actual
-attached branch for that issue even when its title has changed; failed continuation
-scheduling is recovered in the same thread after inspecting workspace state.
+Use [execute-task](../../skills/development/execute-task/SKILL.md) in an ordinary T3
+Code thread in the target project, supplying direct task instructions, a document,
+research, or agreed context. For Linear work,
+[start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) fetches
+the full issue and passes the same task brief to the executor.
 
-For work that does not use Linear startup, choose the task branch/worktree
-explicitly before implementation. Keep this skills source checkout separate from
-task worktrees.
+The executor prepares or resumes the worktree, sets the thread title, and queues
+continuation in that same orchestrator thread. Linear metadata selects the canonical
+identifier as title and identifier/title branch naming; direct tasks use a task
+title and branch slug. Continuation preserves the specification snapshot, task
+identity, base, user constraints, models, limit, and existing orchestration state.
+Resume retains the actual attached branch despite title changes and recovers failed
+continuation after inspecting workspace state. Keep this source checkout separate
+from task worktrees.
 
 ### 4. Implement and validate
 
-Use [execute-linear-issue](../../skills/development/execute-linear-issue/SKILL.md) for a
-selected Linear issue in its prepared worktree. Follow the target repository's
-instructions and current task context. Implement within the acceptance boundary,
-update relevant documentation, and report meaningful validation and outstanding
-checks.
+The initial thread following `execute-task` coordinates a
+persistent implementer and a fresh reviewer for each round unless the user requests
+another supported policy. Children work sequentially in that same worktree. Follow
+the target repository's instructions and current task context, implement within the
+acceptance boundary, and report validation and outstanding checks. Each fresh
+reviewer receives only the specification, repository instructions, and neutral
+workspace/baseline metadata, then inspects the implementation independently. The
+orchestrator retains implementation reports, prior findings, and correction history.
+
+The default is at most five implementer/reviewer rounds, stopping early on
+approval. The user can set the limit and each role's provider, model, and options;
+the role defaults are Codex Astra for implementation and Codex Sol for review,
+both at extra-high reasoning. Required corrections go back to the same implementer.
+Exhausting the limit with findings leaves the latest reviewed changes and unresolved
+findings for the user.
 
 Leave the resulting diff ready for review. The
 [Linear/T3 workflow contract](linear-task-workflow.md) contains the detailed

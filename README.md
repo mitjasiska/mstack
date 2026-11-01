@@ -14,12 +14,11 @@ tasks, skills, and pull requests fit together.
 - [create-linear-issue](skills/development/create-linear-issue/SKILL.md): create or
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
-- [start-linear-issue](skills/development/start-linear-issue/SKILL.md): prepare a
-  named task worktree or resume the issue's attached worktree in the current T3
-  Code thread, then continue with the executor.
-- [execute-linear-issue](skills/development/execute-linear-issue/SKILL.md): implement
-  and validate a selected issue in its prepared worktree, leaving changes ready
-  for review.
+- [start-linear-issue](skills/development/start-linear-issue/SKILL.md): fetch a full
+  Linear task specification and pass it to the generic executor in the same thread.
+- [execute-task](skills/development/execute-task/SKILL.md): prepare or resume a task
+  worktree and coordinate a persistent implementer with independent reviewers,
+  from direct instructions, documents, research, conversation, or an adapter brief.
 
 See [the workflow contract](docs/development/linear-task-workflow.md) for
 dependencies and verification cases.
@@ -60,17 +59,67 @@ To execute an issue, open one ordinary thread in the target code project with
 $start-linear-issue DEV-123
 ```
 
-Replace the example identifier with the selected issue. The starter names the
-thread with the canonical identifier, such as `DEV-123`, and creates a descriptive
-branch, such as `dev-123-fix-login-timeout`, before handing off to the worktree.
-An already attached worktree for that issue keeps its branch even if the issue
-title has changed. The executor verifies the selected base and setup prerequisites
-and reads fresh Linear context before implementation.
+Replace the example identifier with the selected issue. The starter fetches its
+full specification and relevant context, then follows `execute-task`. The executor
+names the thread with the canonical identifier, such as `DEV-123`, and creates a
+branch such as `dev-123-fix-login-timeout` before handing off to the worktree. An
+already matching attachment keeps its branch even if the title changes. The
+executor verifies the selected base/setup and consumes the supplied snapshot;
+neither it nor its children requires repeated Linear reads.
 
-When continuation is scheduled, the executor resumes automatically in the same
+Outside Linear, invoke the executor directly in the target project, for example:
+
+```text
+$execute-task
+Add a retry button for failed uploads. Retry only the failed file and preserve
+successful uploads. Maximum 3 passes.
+```
+
+Or reference existing task material:
+
+```text
+$execute-task Implement the proposal in docs/upload-retries.md. Maximum 8 passes.
+```
+
+`$execute-task Implement what we just agreed` uses the available conversation.
+The executor reads referenced sources and forms the same task brief for every
+input: outcome, acceptance criteria, scope, constraints, dependencies, and source
+provenance. It resolves material gaps without requiring a tracker or asking you
+to repeat available information. Local/uncommitted research needed after handoff
+is captured in the brief before changing worktrees.
+
+The initial thread stays the orchestrator. It dispatches one implementer, then a
+fresh reviewer after each implementation pass; corrections return to the same
+implementer. By default it stops on approval or after five review rounds. All
+roles use the same prepared worktree, including its uncommitted changes.
+Each reviewer starts with only the specification, repository instructions, and
+neutral workspace/baseline metadata. It independently inspects code/diffs and runs
+checks, without implementation summaries, claimed test results, earlier findings,
+or inherited conversation. Reports and correction history stay with the
+orchestrator/implementer.
+
+Supply settings in ordinary text alongside either invocation, for example:
+
+```text
+$start-linear-issue DEV-123
+Use Astra extra-high for implementation and Sol extra-high for review.
+Do 3 passes maximum.
+```
+
+The role defaults are Codex Astra (`gpt-6-astra`) for implementation and Codex Sol
+(`gpt-6.1-sol`) for review, both at extra-high reasoning. You can override either
+role's provider/model/options or specify a reviewer model per round. Unsupported
+selections are reported. "Start the task, maximum 8 passes" uses eight rounds when
+the task is already established; "maximum 3 passes" uses three. Each pass includes
+implementation or corrections followed by a fresh reviewer. A limit reached with
+findings returns them for your decision. Resuming retains the implementer and
+rounds already used; a new maximum is a total cap unless you request more passes.
+
+When continuation is scheduled, the orchestrator resumes automatically in the same
 thread. An interruption marker can appear at handoff and does not prove success
-or failure. If no continuation starts, send the same `$start-linear-issue` request
-in that thread; it checks and reuses the matching attachment. A worktree can exist
+or failure. If no continuation starts, use `$execute-task Resume this task` in that
+thread, or repeat `$start-linear-issue` to refresh its source. Recovery checks and
+reuses the matching attachment. A worktree can exist
 even when continuation scheduling failed.
 
 ## Installation
@@ -92,10 +141,13 @@ that machine. Omit it to install only in the project where you run the command.
 Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
 private `mitjasiska/skills` repository.
 
-Install both `start-linear-issue` and `execute-linear-issue` for the T3 handoff.
+Install `execute-task` for direct execution and add `start-linear-issue` for Linear
+input. The source executor was renamed from `execute-linear-issue`; an existing
+installed copy is not migrated or replaced by editing this checkout.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
-Linear and T3 tools must be available for the workflows that use them.
+T3 and delegation tools are required for execution; Linear is required only for
+the Linear adapter/authoring workflows.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>
@@ -138,7 +190,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-linear-issue')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }

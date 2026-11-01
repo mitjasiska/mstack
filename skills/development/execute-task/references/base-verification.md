@@ -37,16 +37,16 @@ commit/source cannot be established, report that gap and resolve it before file
 changes. Do not infer success from the branch name or reset the worktree to fit
 an expectation.
 
-Record the verified creation SHA, selected source/ref, issue identity, and actual
+Record the verified creation SHA, selected source/ref, task identity, and actual
 branch/worktree in the thread for later resumes. This needs no repository file.
 
 ## Later resumes
 
-Reuse an earlier verified base only when it belongs to this issue, branch, and
+Reuse an earlier verified base only when it belongs to this task, branch, and
 worktree and no contradictory evidence exists. Verify that the recorded commit
 remains in the branch's history, for example with
 `git merge-base --is-ancestor <verified-sha> HEAD`. Preserve existing commits and
-uncommitted changes. A moved base ref or changed issue title does not require a
+uncommitted changes. A moved base ref or changed task title does not require a
 new branch or comparison with the base's current tip.
 
 If no earlier verification exists, perform first verification using recoverable

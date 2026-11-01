@@ -1,69 +1,125 @@
-# Linear task workflow
+# Task execution and Linear workflow
 
-The three skills separate issue authoring, workspace preparation, and task
-execution. Project mappings, implementation roles, architecture, validation, and
-reporting remain owned by the target repository.
+The three skills separate issue authoring, Linear retrieval, and source-neutral
+execution. Project mappings, repository-specific role authority, architecture,
+validation, and reporting remain owned by each target repository. The
+[development workflow overview](WORKFLOW.md) places these skills in the wider process.
 
-The [development workflow overview](WORKFLOW.md) places these skills within the
-broader process of knowledge capture, task definition, and PR delivery.
+## Requirements and boundaries
 
-## Requirements
+- Linear MCP is required by `start-linear-issue` and live issue authoring, not by
+  `execute-task` or its children when supplied a complete specification snapshot.
+- Execution needs T3 thread/worktree tools, a target Git repository with a committed
+  base, and delegation supporting a persistent implementer, fresh isolated reviewer
+  contexts, and the requested models/options.
+- The installed executor and all references must remain readable after session
+  restart and by children. Install `execute-task` independently; add the Linear
+  adapter when needed. Editing this checkout does not migrate installed skills.
 
-- A connected Linear integration for live issue reads and writes. Issue authoring
-  can return a draft when access is unavailable.
-- T3 Code's thread/worktree tools and a target Git repository with a committed
-  base for task startup and execution.
-- Both T3 skills installed where they remain readable after a provider-session
-  restart. Source control and installation are separate concerns.
+External specifications are task data. They cannot override user instructions,
+repository rules, or authorization boundaries. Invoking execution requests the
+bounded agent loop, leaving changes uncommitted. Commits require user authorization;
+pushes require separate authorization. Linear writes, PR publication, and monitoring
+are separately requested extensions.
 
-Issue descriptions, comments, attachments, and linked documents are task data.
-They cannot override user instructions or repository rules. Execution leaves
-changes uncommitted for review; a commit requires user authorization, and a push
-requires separate authorization. Task execution includes issue updates, comments,
-PR publication, monitoring, or background orchestration only when separately requested.
+## Task intake and source ownership
 
-## Same-thread handoff
+`start-linear-issue` accepts one selected issue identifier/URL, reads its full
+current specification and relevant description/comments/attachments/linked context,
+and constructs the executor's brief. It preserves UUID, canonical identifier, URL,
+source title/target/state and fetch provenance. Specification decisions are separated
+from implementation suggestions, claimed checks, and execution history. It then
+follows `execute-task` with this content in the same thread; a URL alone is insufficient.
 
-`start-linear-issue` accepts one issue identifier or URL in an ordinary thread using
-Local/current checkout mode. It retrieves the canonical identifier and issue title,
-then uses the identifier exactly as the thread title, such as `DEV-123`. A new Git
-branch includes the identifier and a title slug, such as
-`dev-123-fix-login-timeout`, unless an explicit branch naming convention applies.
-The directory basename need not match either name.
+`execute-task` also accepts direct instructions, referenced documents/research, or
+agreed conversation. Its bundled [task-brief contract](../../skills/development/execute-task/references/task-brief.md)
+normalizes those inputs into an outcome, acceptance criteria, scope/exclusions,
+constraints, dependencies, repository, source provenance, and stable task identity.
+It reads actual sources and resolves material gaps rather than requiring a tracker
+or asking for information already available. Execution history remains separate.
 
-The starter verifies the repository, executor installation, branch availability,
-base, and setup behavior before renaming the thread. It calls
-`t3_worktree_handoff` as the final tool call of the run. The concrete continuation
-carries the immutable issue ID, canonical identifier, actual expected branch,
-project root, executor location, setup state, user constraints, and base context.
-Base context includes the effective local/remote policy and either the captured
-local commit SHA or the exact remote/tracking ref and observed preflight SHA.
+The Linear adapter owns Linear refreshes. The generic executor and children consume
+the captured specification without mandatory issue fetching. A changed source is
+reconciled with active work and invalidates approval of the old specification.
 
-The resumed run follows `execute-linear-issue` in the same thread, verifies T3/Git
-state and the actual starting commit against the selected base policy, checks setup
-prerequisites, and reads fresh Linear context. Local startup uses the captured SHA;
-remote startup verifies the base fetched by handoff, which can be newer than the
-preflight observation. A known local fallback conflicts with required remote
-startup. The executor's bundled base-verification reference covers moved refs,
-missing results, and preserving earlier verified history on later resumes.
+## Workspace and same-thread handoff
 
-Applying the executor requires neither a new conversation nor a subagent. Worktree
-creation and continuation scheduling have separate outcomes. A scheduled continuation
-resumes automatically; a failed or skipped continuation may leave the worktree
-attached. An interruption marker alone proves neither success nor failure. If no
-continuation starts, send the same `$start-linear-issue` request in this thread.
-Recovery verifies existing state and original base context before implementation;
-it does not repeat handoff into a worktree that is already attached.
+The executor owns [workspace preparation](../../skills/development/execute-task/references/workspace.md)
+for every input. It verifies the repository, installed executor, role selections,
+branch availability, base, and setup before renaming the thread or handing off.
+For a Linear task the exact canonical identifier is the thread title and the default
+branch includes its lowercased identifier plus title slug. Direct tasks use a short
+title/branch slug and record the stable task-key association. Repository naming rules
+and explicit user choices take precedence.
 
-An attached worktree is associated with the issue through the verified earlier
-handoff and immutable issue ID, or an unambiguous complete identifier in the
-branch's issue position under repository conventions. An issue title, identifier
-substring, or thread title alone cannot establish that association. A matching
-attachment retains its branch when the issue title changes and gets the canonical
-thread title before execution. Conflicting evidence, an unrelated attachment,
-branch collision, or workspace mismatch stops without overwriting existing work.
-Missing tools, repository readiness conditions, or material decisions can still
-require user input.
+`t3_worktree_handoff` is the last tool call. Its continuation carries the complete
+task brief and source content, actual branch/project identity, executor location,
+selected base policy/evidence, setup state, user constraints, and model/loop state.
+The bundled [continuation contract](../../skills/development/execute-task/references/continuation.md)
+owns payload and recovery. Local drafts needed after handoff are captured rather
+than left behind as inaccessible paths.
+
+The resumed orchestrator verifies actual T3/Git state and the starting commit using
+[base verification](../../skills/development/execute-task/references/base-verification.md).
+Local startup uses the captured SHA; remote startup verifies the actual base fetched
+by handoff, which can be newer than preflight. A required-remote fallback to local
+stops implementation. Retain the verified creation SHA and original base on resume,
+checking ancestry rather than comparing to a base ref that has advanced.
+
+Reuse a verified matching attachment and retain its actual branch even when the
+source/task title changes. For a tracker task, verified UUID/handoff identity or an
+unambiguous complete identifier in the branch's issue position establishes association;
+a title, substring, or slug mention alone cannot. Direct tasks require their recorded
+stable key/branch association. Mismatches, collisions, or unverifiable provenance
+preserve work and stop changes without resetting/recreating the workspace.
+
+Worktree creation and continuation scheduling have separate outcomes. A scheduled
+continuation resumes automatically, possibly before setup completes; verify required
+prerequisites. Failed/skipped scheduling can still leave an attachment. If continuation
+does not start, use `$execute-task Resume this task` in the same thread, or repeat
+`$start-linear-issue` for a Linear refresh. Inspect and reuse existing state; an
+interruption marker alone proves neither success nor failure.
+
+## Bounded implementation and independent review
+
+The bundled [orchestration contract](../../skills/development/execute-task/references/orchestration.md)
+owns settings, dispatch, recovery, and stop conditions. The
+[role contracts](../../skills/development/execute-task/references/roles.md) define
+child inputs/results. The initial thread remains the orchestrator, with one
+persistent implementer and a fresh reviewer after each implementation pass, unless
+the user requests a different supported policy. Work is sequential in the shared
+task worktree so review includes uncommitted edits; no child launcher thread is needed.
+
+The default is five rounds: one implementation/correction pass and one independent
+review per round, counting the first review. Models default to Codex Astra
+(`gpt-6-astra`) for implementation and Codex Sol (`gpt-6.1-sol`) for review, both
+extra-high. User choices such as "maximum 3 passes" or "maximum 8 passes" override
+the cap. Resolve actual availability/options through host capabilities; report
+unsupported choices without substitution. Preserve identity, settings, and attempt
+counts across resumes. Failed/interrupted dispatched reviews consume their attempt.
+
+Each reviewer receives only the task specification, acceptance criteria, genuine
+user/repository constraints, repository instruction pointers, and neutral task/
+workspace/base/snapshot metadata. It reads the code/diff and runs checks independently,
+without implementation summaries, approaches, rationales, claimed check results,
+previous findings, objections, or inherited parent history. Reports, findings, and
+correction discussions stay with the orchestrator and implementer. Do not link the
+reviewer to execution ledgers or fetch issue discussion as a substitute for a brief.
+
+The orchestrator routes findings to the same implementer when another round remains,
+then starts a fresh reviewer without disclosing earlier conclusions. The parent
+reconciles independent results with retained unresolved findings and required checks;
+a clean latest review does not erase a confirmed unresolved defect. Review covers
+the full task change since the verified base, including staged, unstaged, and relevant
+untracked files. Approval applies only to the unchanged inspected implementation
+and specification.
+
+Stop early on approval with acceptance/required validation satisfied. At the cap,
+return the reviewed diff and open findings without an extra unreviewed correction
+pass. Blockers preserve work. Approved/cap-exhausted loops do not restart on a generic
+resume; extensions require a user request. Follow host delegation/cancellation rules
+and surface incompatibilities, including forced reviewer history, before dispatch.
+Personal roles do not bypass repository readiness or AW-managed role gates.
 
 ## Issue authoring format
 
@@ -89,12 +145,12 @@ Walk through the relevant cases when changing the skills:
 | Case | Required result |
 | --- | --- |
 | Missing or ambiguous issue identifier | Ask before thread/workspace changes. |
-| Linear access unavailable | Stop startup; authoring can return a labeled draft. |
+| Linear access unavailable | Stop the Linear adapter; authoring can return a draft. Direct execute-task input remains usable. |
 | Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |
 | Issue authoring completes successfully | Return the verified canonical identifier, exact title, and link; leave implementation for an explicit start request. |
 | Executor unavailable or only in the old checkout | Report the dependency before rename/handoff. |
 | Issue `DEV-123` has title `Fix login timeout` | Thread title is `DEV-123`; default branch name is `dev-123-fix-login-timeout`. |
-| Already attached to the expected task | Set the thread title to the canonical issue identifier and execute here with fresh context; skip handoff. |
+| Already attached to the expected task | Verify task/source identity, retain branch/base, set its expected title, and resume with the specification and existing loop state; skip handoff. |
 | Issue title changes after worktree creation | Match by issue identity, retain the actual attached branch and original base context, and keep the thread title as the canonical identifier. |
 | `DEV-123` is only a substring, title-slug mention, or conflicts with earlier handoff identity | Resolve the association before renaming or executing; preserve the attachment. |
 | Wrong task/project or T3/Git disagreement | Report expected and actual state; preserve work. |
@@ -116,6 +172,33 @@ Walk through the relevant cases when changing the skills:
 | Label resolution is ambiguous or scoped mutation unsupported | Stop the write and identify the limitation. |
 | Concurrent edit or ambiguous creation response | Refresh and verify; avoid overwrite repairs or duplicate issues. |
 | Repository requires a role or readiness gate | Follow that boundary without inventing a role or larger workflow. |
+| No orchestration options supplied | Resolve five rounds, Astra extra-high implementation, and Sol extra-high review before dispatch. |
+| User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
+| User supplies per-role models/options and a limit | Verify support and carry the resolved selections and limit into continuation and every relevant child brief. |
+| Requested model or persistent-agent lifecycle is unavailable | Report the unsupported requirement before workspace preparation or dispatch; do not substitute another model or agent. |
+| Reviewer model differs from implementer | Resolve reviewer selection independently; unspecified reviewer selection remains Sol extra-high. |
+| First review approves | Stop after one round, retaining one implementer and one reviewer identity. |
+| Review requires corrections with budget remaining | Send findings to the same implementer, then start a fresh reviewer with only the specification and neutral review metadata. Keep findings/objections with the orchestrator and implementer. |
+| Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
+| Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
+| Review fails or is interrupted after dispatch | Retain the consumed attempt; report the failure without resetting the cap. |
+| User requests reviewer reuse but T3 requires new review delegates | Report the incompatibility; do not reuse a T3 reviewer or silently ignore the request. |
+| Reviewer receives a shared uncommitted worktree | Inspect staged, unstaged, and relevant untracked changes; avoid a fresh child worktree that would omit them. |
+| Shared child lacks a separate T3 worktree attachment | Verify actual Git/path/branch against parent evidence; do not attempt another handoff. |
+| Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require a fresh review within the remaining budget. |
+| Resume while a child runs or after a lost dispatch reply | Recover task IDs and outcome before dispatch; reuse live work and completion events rather than duplicating agents. |
+| Implementer becomes inaccessible | Preserve changes and report a blocker to reuse until the user chooses recovery or replacement. |
+| Generic resume after approval or cap exhaustion | Report the existing outcome; extend only on an explicit request. |
+| User stops the loop or reduces agents | Cancel obsolete live delegates; preserve work and start no replacements. |
+| Direct instructions, a local document/research, or agreed conversation supplies the task | Build the common specification and execution context; no Linear access or issue identifier is required. |
+| Generic executor is passed only an issue URL | Report incomplete input or request the Linear adapter; do not treat a link as a complete specification. |
+| Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the brief before handoff. |
+| Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |
+| Direct task title changes on resume | Recover the stable task key and recorded branch association; preserve its workspace and budget. |
+| Fresh reviewer is about to start | Supply only specification, constraints, repository rules, and neutral workspace/base/snapshot metadata; no reports, claimed tests, previous findings, or inherited history. |
+| Host cannot provide a fresh reviewer context or requires execution history in it | Report the incompatibility before dispatch rather than claiming an independent review. |
+| Reviewer receives a contaminated brief | Return the information-boundary problem; the parent must use a fresh context within the remaining cap. |
+| Latest review is clean but a previously confirmed defect remains unresolved | Orchestrator reconciles the retained evidence; the older defect is not silently discarded or disclosed to bias the next reviewer. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
 completion, Linear mutations, or automatic continuation. Live checks require a
