@@ -106,19 +106,28 @@ previous findings, objections, or inherited parent history. Reports, findings, a
 correction discussions stay with the orchestrator and implementer. Do not link the
 reviewer to execution ledgers or fetch issue discussion as a substitute for a brief.
 
-The orchestrator routes findings to the same implementer when another round remains,
-then starts a fresh reviewer without disclosing earlier conclusions. The parent
+The orchestrator gives each finding a stable ID, required/optional classification,
+and evidence-backed disposition: accepted, fixed, declined, or disputed. It routes
+required corrections to the same implementer when another round remains, then starts
+a fresh reviewer without disclosing earlier conclusions. Corrections use the smallest
+sufficient change; broader changes need a correctness justification. The parent
 reconciles independent results with retained unresolved findings and required checks;
 a clean latest review does not erase a confirmed unresolved defect. Review covers
 the full task change since the verified base, including staged, unstaged, and relevant
 untracked files. Approval applies only to the unchanged inspected implementation
 and specification.
 
-Stop early on approval with acceptance/required validation satisfied. At the cap,
+Stop early on approval with acceptance/required validation satisfied, including
+approval with optional suggestions. Optional suggestions alone do not trigger fixes
+or another round. A repeated material dispute without new evidence or justified
+corrective action stops for the user's decision, with both positions and evidence;
+additional reviewers must not be used to search for a favorable verdict. At the cap,
 return the reviewed diff and open findings without an extra unreviewed correction
-pass. Blockers preserve work. Approved/cap-exhausted loops do not restart on a generic
-resume; extensions require a user request. Follow host delegation/cancellation rules
-and surface incompatibilities, including forced reviewer history, before dispatch.
+pass. Blockers preserve work. Approved, cap-exhausted, and dispute-stalled loops do
+not restart on a generic resume. A stalled dispute needs a user decision or new
+evidence addressing it; cap extensions require a user request. Follow host delegation
+and cancellation rules and surface incompatibilities, including forced reviewer
+history, before dispatch.
 Personal roles do not bypass repository readiness or AW-managed role gates.
 
 ## Issue authoring format
@@ -199,6 +208,12 @@ Walk through the relevant cases when changing the skills:
 | Host cannot provide a fresh reviewer context or requires execution history in it | Report the incompatibility before dispatch rather than claiming an independent review. |
 | Reviewer receives a contaminated brief | Return the information-boundary problem; the parent must use a fresh context within the remaining cap. |
 | Latest review is clean but a previously confirmed defect remains unresolved | Orchestrator reconciles the retained evidence; the older defect is not silently discarded or disclosed to bias the next reviewer. |
+| A fresh reviewer reports the same defect under a different local label/location | Orchestrator maps it to the existing stable finding ID and updates its evidence/disposition; the reviewer receives no history. |
+| Implementer claims a finding is fixed | Keep it accepted or disputed until the correction is verified against the current snapshot; record verification evidence before marking fixed. |
+| Review approves with only optional suggestions | Finish when acceptance and required checks are satisfied; declining suggestions causes no correction or extra round. |
+| A suggested correction includes unrelated refactoring | Require the smallest sufficient correction or evidence that the broader change is necessary for correctness. |
+| The same material dispute recurs after both sides respond, without new evidence or justified corrective action | Preserve its disputed disposition and remaining budget; report both positions for the user rather than dispatching another reviewer to obtain agreement. |
+| Generic resume after a stalled dispute | Report the unresolved decision without new agents; resume only when a user decision or new evidence addresses it, retaining attempts already used. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
 completion, Linear mutations, or automatic continuation. Live checks require a

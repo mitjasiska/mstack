@@ -113,17 +113,41 @@ for the diff/untracked files before review and confirm it is unchanged afterward
 Concurrent substantive edits invalidate the verdict and require a fresh review
 within the remaining limit. Specification changes also invalidate prior approval.
 
-On `changes required`, forward every finding to the same implementer if another
-round remains. The implementer fixes it or returns an evidence-backed objection.
-Keep that discussion with the parent/implementer; the next reviewer evaluates the
-current snapshot independently without being told what earlier agents found.
+## Assess findings and corrections
+
+The orchestrator assigns stable finding IDs, matching repeats by the underlying
+problem rather than a reviewer's local labels or moving line numbers. Record the
+required/optional classification, concrete location, failure scenario where applicable, impact,
+specification or repository rule involved, and evidence. Give every finding an
+evidence-backed disposition: `accepted` (correction outstanding), `fixed` (verified
+against the current snapshot), `declined` (unsupported, optional, or out of scope,
+with reason), or `disputed` (material disagreement still unresolved). Retain prior
+dispositions and update them when evidence changes; an implementer's fix claim
+alone does not establish `fixed`.
+
+On `changes required`, assess findings before routing them. When another round
+remains, send required corrections and every finding's disposition to the same
+implementer. It makes the smallest sufficient correction or returns an objection
+supported by evidence. Keep that discussion with the parent/implementer; the next
+reviewer evaluates the current snapshot independently without being told what
+earlier agents found. Optional suggestions alone neither require changes nor
+justify another review round. A valid approval can include optional suggestions;
+declining them does not invalidate an unchanged approved snapshot.
+
 The orchestrator reconciles independent results with the retained finding history;
 confirmed unresolved defects or unmet acceptance criteria cannot be discarded just
 because the latest reviewer did not rediscover them. On `blocked`, missing results,
 or disputed scope/architecture, preserve work and report the blocker rather than
-claiming approval. The parent
-also checks required validation and acceptance coverage before reporting success;
-an approving reviewer does not erase unmet repository requirements.
+claiming approval. The parent also checks required validation and acceptance
+coverage before reporting success; an approving reviewer does not erase unmet
+repository requirements.
+
+When a material finding remains disputed after the implementer and orchestrator
+have examined the evidence and responded, stop if the same disagreement recurs
+without new evidence or a justified corrective action. Present both positions and
+their evidence for the user's decision, retaining the finding as `disputed`.
+Do not use successive reviewers to search for an approving opinion. Early dispute
+escalation preserves the remaining budget; it neither resets nor extends the cap.
 
 ## Resume and stop
 
@@ -134,8 +158,10 @@ dispatch. Reuse matching live work and wait for its completion event; avoid
 duplicating a dispatch after a lost reply. If a dispatch outcome cannot be
 established, report the uncertainty before creating a replacement.
 
-Approved or limit-exhausted loops remain stopped on a generic resume. A user must
-request more rounds or a new execution to extend them. "Maximum 8 passes" means
+Approved, limit-exhausted, or dispute-stalled loops remain stopped on a generic
+resume. A stalled dispute needs a user decision or new evidence addressing it
+before execution resumes within the retained budget. Extending the cap requires
+a user request. "Maximum 8 passes" means
 8 total, including attempts already used; "8 more passes" explicitly extends the
 remaining budget. A crashed or inaccessible implementer is a blocker to the
 persistent-agent policy until the user chooses

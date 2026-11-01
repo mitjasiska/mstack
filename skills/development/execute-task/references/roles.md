@@ -31,9 +31,12 @@ useful regression coverage and use TDD when required or beneficial. Fix failures
 caused by the changes, distinguish pre-existing failures and unexecuted checks,
 and broaden testing when failures or unresolved risks justify it.
 
-On a correction pass, address every supplied finding with either a fix and
-validation or an evidence-backed objection. Keep the original task scope and
-constraints; escalate a material specification conflict to the parent.
+On a correction pass, use the supplied dispositions to distinguish required fixes
+from optional or declined suggestions. Address required corrections with the
+smallest sufficient change and validation, or an evidence-backed objection. Explain
+when a broader change is necessary for correctness; a finding does not authorize
+unrelated refactoring. Keep the original task scope and constraints, report each
+finding's disposition, and escalate a material specification conflict to the parent.
 
 Return a handoff to the orchestrator: resulting behavior, acceptance coverage,
 changed files including relevant untracked files, checks actually run
@@ -61,10 +64,12 @@ yourself through the repository, code, tests, and actual check results. Run usef
 checks when appropriate, preserving the reviewed source snapshot.
 
 Use `approved`, `changes required`, or `blocked` as the verdict, with repository
-reporting details where required. Findings need a concrete location, impact, and
-connection to acceptance criteria, correctness, or repository rules. Separate
-required fixes from optional suggestions; avoid unsupported preferences. Missing
-material context or required verification is a blocker, not approval.
+reporting details where required. Required findings need a concrete location, failure
+scenario, impact, supporting evidence, and connection to acceptance criteria,
+correctness, or repository rules. Separate required fixes from optional suggestions;
+avoid unsupported preferences. Use `approved` when only optional suggestions remain
+and required verification is satisfied; reserve `changes required` for demonstrated
+required fixes. Missing material context or required verification is `blocked`.
 
 Return the inspected snapshot identity, verdict, required findings, validation
 performed, and unverified requirements. Return to the orchestrator without fixing

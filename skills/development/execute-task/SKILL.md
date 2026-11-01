@@ -56,14 +56,24 @@ prerequisites. Preserve work and report mismatches or blocking setup failures.
 ## Coordinate implementation and review
 
 Inspect the current diff and identify existing or unrelated work before dispatch.
-Resolve and record the settings in the orchestration contract, then dispatch the
-implementer with the task context and verified workspace/base evidence. Its report
-returns to this orchestrator. Dispatch a fresh reviewer with only the specification,
-repository instructions, and neutral workspace/baseline metadata, without the
-implementer's narrative, claimed checks, prior findings, or parent history.
-Route findings back to the same implementer within the configured limit. Keep
-edits and review sequential in the same worktree. Follow host delegation restrictions and the
-repository's mandated reviews; surface incompatible requirements before dispatch.
+Follow host delegation restrictions and repository-mandated reviews; surface
+incompatible requirements before dispatch. Keep editing and review sequential:
+
+1. **Implement:** dispatch the implementer with the task context and verified
+   workspace/base evidence; receive its implementation and validation report.
+2. **Review:** dispatch a fresh reviewer with only the specification, repository
+   rules, and neutral workspace/baseline metadata. Keep implementation reports,
+   claimed checks, prior findings, and parent history out of its context.
+3. **Assess:** reconcile findings in the orchestrator's ledger using stable IDs
+   and evidence-backed dispositions. Approval with only optional suggestions can
+   finish the loop when required validation and acceptance criteria are satisfied.
+4. **Correct:** when another round remains, send required corrections to the same
+   implementer, then independently review the resulting snapshot. Optional
+   suggestions alone do not trigger corrections or another review round.
+5. **Stop:** finish on valid approval, or report blockers, an exhausted limit, or a
+   stalled material dispute. Preserve the reviewed work and outstanding evidence;
+   the latter outcomes are not approval. A repeated dispute without new evidence
+   goes to the user rather than another reviewer selected to obtain agreement.
 
 ## Finish ready for review
 
