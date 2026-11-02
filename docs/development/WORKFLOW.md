@@ -100,6 +100,17 @@ Leave the resulting diff ready for review. The
 [Linear/T3 workflow contract](linear-task-workflow.md) contains the detailed
 handoff requirements and verification cases.
 
+#### T3 Code decision (2026-11-02)
+
+T3's injected instructions require a new reviewer for every review/recheck, although
+its runtime supports continuing child conversations. This is the conflict with
+user-defined workflows described in [discussion #26084](https://github.com/pingdotgg/t3code/discussions/26084).
+The user prefers the original independent reviewer to verify corrections, retaining
+its own findings and context. For now, accept fresh reviewers in official T3 Code V2
+with reusable skills and wait for upstream support through official updates. No
+fork, guidance-rewriting proxy, or custom controller is planned; no ETA or delivery
+commitment has been verified.
+
 ### 5. Review, publish, and merge
 
 Develop code and skill refinements on task branches and use pull requests for
