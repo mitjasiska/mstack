@@ -1,6 +1,6 @@
 ---
 name: execute-task
-description: Implement a development task from instructions, documents, research, conversation, or an adapter brief. Prepare or resume its T3 Code worktree in the main thread, with independent review, configurable models, reviewer reuse, and pass limits.
+description: Implement a development task from instructions, documents, research, conversation, or an adapter brief. Prepare or resume its T3 Code worktree in the main thread, with fresh independent review each round, configurable models, and pass limits.
 ---
 
 # Execute Task
@@ -44,14 +44,14 @@ implementation, and review are permitted by repository readiness gates.
 ## Prepare or resume the workspace
 
 Resolve the main-thread implementation model, reviewer model/policy, pass limit,
-and host compatibility before workspace changes. Default to one initially fresh
-reviewer reused for this task; "use a fresh reviewer each round" overrides that.
-Current T3 instructions require new review delegates, so the default requires an
-explicit supported override before proceeding. Follow the bundled workspace
-procedure to verify the repository, preserve the task association, choose the
-branch/base, set the thread title, and prepare the worktree through T3. It owns
-same-thread continuation and recovery. An already
-matching attachment is reused with its actual branch and original base evidence.
+and host compatibility before workspace changes. Use a fresh independent reviewer
+each round by default, including when only models are specified. An explicit
+fresh-each-round request selects the same policy; neither needs policy confirmation.
+Apply the orchestration contract's resume rule to older recorded defaults.
+Follow the bundled workspace procedure to verify the repository, preserve the task
+association, choose the branch/base, set the thread title, and prepare the worktree
+through T3. It owns same-thread continuation and recovery. An already matching
+attachment is reused with its actual branch and original base evidence.
 
 Before implementation, verify the active run's model/options, actual worktree/Git
 state, the [starting commit](references/base-verification.md), and task-required setup
@@ -67,10 +67,10 @@ without a Linear association skip it; reviewers never perform this transition.
 Inspect the current diff and identify existing or unrelated work before editing.
 Follow the orchestration contract for host compatibility, sequential implementation
 and independent review, finding dispositions, corrections, and stopping conditions.
-Keep implementation history in this thread. Every fresh reviewer receives only
-the specification and neutral metadata; a reused reviewer may retain its own review
-history, without inheriting this conversation. Preserve the reviewed work and
-report blockers, exhausted limits, and stalled disputes without claiming approval.
+Keep implementation history in this thread. Every reviewer receives only
+the specification and neutral metadata, without prior review history or this
+conversation. Preserve the reviewed work and report blockers, exhausted limits,
+and stalled disputes without claiming approval.
 
 ## Finish ready for review
 

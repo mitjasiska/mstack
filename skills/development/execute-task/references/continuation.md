@@ -29,7 +29,7 @@ Label these fields:
   observed active-run settings from configured next-run settings awaiting verification.
   Carry reviewer policy, host compatibility evidence, and explicit overrides. On
   recovery include reviewer identity, task/run IDs, links, phase, findings/dispositions,
-  and reviewed snapshot identity. Reuse does not imply sharing this payload with review.
+  and reviewed snapshot identity. Keep this payload out of reviewer input.
 - **Linear start, when tracked:** selected issue identity/team, user status constraints,
   and pending/verified/user-skipped outcome with observed status and time. Preserve
   this for the main agent; untracked direct tasks need no Linear fields.
@@ -49,12 +49,12 @@ Include these instructions in the prompt:
    first implementation, follow the executor's conditional Linear start contract;
    skip it for an untracked direct task and retain any verified start on resume.
 3. Follow the orchestration and role contracts: implement, validate, assess findings,
-   and correct in this thread. Delegate only review under the recorded policy.
-   An initially fresh reviewer receives specification and neutral metadata; reuse
-   may retain only its own review history. Fresh-each-round mode renews that boundary
-   each time. Preserve reviewer identity, settings, and consumed attempts. Report
-   unsupported reuse under current T3 instructions and request an explicit supported
-   override; do not silently choose fresh reviewers or reset the limit.
+   and correct in this thread. Delegate only review, with a fresh independent
+   reviewer receiving specification and neutral metadata each round. Apply the
+   orchestration contract's resume rule to replace an old defaulted reuse policy
+   automatically. Preserve model settings, review IDs for recovery, and consumed
+   attempts; keep the recorded limit. Explicit reuse still requires resolving its
+   conflict with current T3 instructions.
 4. Continue in this thread with the expected title, without repeating handoff or
    requiring another message merely to resume. Preserve work on mismatches or
    blockers. Default to leaving changes uncommitted; continue an authorized delivery

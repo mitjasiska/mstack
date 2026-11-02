@@ -12,7 +12,7 @@ workspace changes and carry them through continuation:
 | Setting | Default | Override |
 | --- | --- | --- |
 | Maximum review rounds | 5 | A positive integer supplied by the user, such as 3 or 8. |
-| Reviewer policy | One reviewer per task, initially fresh, reused for subsequent rounds | "Use a fresh reviewer each round", or another explicitly requested, host-supported policy. |
+| Reviewer policy | A fresh independent reviewer each round | An explicit fresh-each-round request selects the same policy without confirmation. Explicit reuse is subject to host compatibility below. |
 | Main-thread implementation provider/model/options | Codex Astra (`gpt-6-astra`), extra-high reasoning | User's implementation selection. |
 | Reviewer provider/model/options | Codex Sol (`gpt-6.1-sol`), extra-high reasoning | User's review selection or ordered per-round selections. |
 
@@ -26,7 +26,7 @@ extra unreviewed correction pass. Resolve invalid/ambiguous limits before procee
 
 Resolve defaults once, recording whether each choice was explicit or defaulted.
 Honor explicit selections on resume. Resolve models/options against current host
-capabilities; never silently substitute a provider, model, reviewer, or mechanism.
+capabilities; never silently substitute a provider, model/options, or mechanism.
 Preserve compatible unrelated options; use provider defaults for unspecified options
 when switching providers. Resolve unsupported extra-high reasoning before dependent
 work. Reviewer selection is independent of implementation selection; a partial
@@ -41,29 +41,19 @@ not runtime model selection; see [official skill guidance](https://developers.op
 ## Host compatibility and reviewer identity
 
 Check both host instructions and tool capabilities before workspace changes or
-dispatch. Reuse requires a permitted way to continue the same reviewer with its
-own history, without adding the main agent's conversation. A resume API alone does
-not establish permission. Fresh contexts must receive only their review brief;
-forced implementation history is incompatible with either policy. Also verify
+dispatch. Every reviewer context must receive only its review brief;
+forced implementation history is incompatible with independent review. Also verify
 selected models/options, shared-workspace access, and repository role/readiness gates.
 
 **Current T3 instructions require a new `delegate_task` for every delegated review
-or recheck. The reusable-reviewer default is therefore unsupported on that host.**
-Report the conflict and request an explicit supported override, such as fresh
-reviewers each round, before proceeding. Do not silently switch policies, relabel
-a review as another role, or use `t3_thread_send` to resume a T3 reviewer. Main-thread
-corrections already satisfy T3's requirement that the parent fix findings itself.
-That alignment alone does not establish full host compatibility.
+or recheck, matching the fresh-each-round default.** Resolve that policy automatically;
+no routine policy confirmation or override is needed. An explicit reuse request
+conflicts with these instructions: report and resolve that explicit conflict before
+dependent work, without silently substituting a policy or using `t3_thread_send`
+to resume a reviewer. This does not waive model availability, permissions, readiness,
+or other material blockers. Main-thread corrections satisfy T3's parent-correction rule.
 
-On a compatible host, create the initial reviewer fresh and record its identity.
-For later rounds use that host's permitted continuation mechanism on the same
-reviewer, verifying its identity and effective settings before sending more work.
-Apply requested model/options changes only through a supported mechanism that
-preserves that identity/history. If that cannot be done, or the reviewer is lost
-or contaminated, report the limitation and request explicit recovery/replacement
-or a supported policy change. Do not silently replace it or reset attempts.
-
-In fresh-each-round mode, every review starts a new isolated context. Choose the
+Every review starts a new isolated context with the resolved model/options. Choose the
 host-required mechanism: native agents only when the provider/model/settings and
 lifecycle qualify; T3 delegation when required for explicit settings, another
 provider, or background work. For native Codex use `fork_turns: none`. Current T3
@@ -113,19 +103,15 @@ Supply the installed executor path and explicit reviewer assignment. Reviewers
 verify actual Git/path/branch against the neutral metadata; they need no separate
 T3 worktree attachment.
 
-Every **fresh review** receives only the reviewable specification, acceptance criteria,
+Every review receives only the reviewable specification, acceptance criteria,
 genuine user/repository constraints and required validation, repository instruction
 pointers, and neutral task/workspace/base/snapshot metadata. Exclude implementation
 summaries, proposed approaches, rationales, claimed checks, prior findings/verdicts,
 objections, round history, and inherited main-thread conversation. Execution ledgers
 and reports stay out of reviewer input, including indirect links to them.
 
-A **reused reviewer** may retain its own prior review history and findings. Its new
-brief still contains only the current specification and neutral metadata, with a
-request to review the current full change and independently recheck its findings.
-Reuse does not authorize importing the main agent's reports, dispositions, objections,
-or conversation. Model changes do not relax this boundary. In fresh-each-round mode
-apply the fresh boundary anew every time, including after corrections or disputes.
+Apply this boundary anew every round, including after corrections, disputes, or
+model changes.
 
 Carry browser flows, tools/access requirements, app environment, and applicable
 repository/host browser instructions in the specification and neutral setup metadata.
@@ -170,11 +156,18 @@ extends, the remaining budget.
 ## Resume and stop
 
 Retain an in-thread ledger: task/specification/workspace/base identity, resolved
-settings and observed main-run selection, reviewer policy/identity, current phase,
-review attempts used, task/run IDs, snapshot, findings, and dispositions. Recover it
+settings and observed main-run selection, reviewer policy and per-round identities,
+current phase, review attempts used, task/run IDs, snapshot, findings, and dispositions. Recover it
 from continuation and results before further work. Reuse matching live review work
 and its completion event. After a lost dispatch/continuation reply recover IDs and
 outcome before retrying; uncertainty is not permission to create a duplicate.
+
+Replace a recorded reuse policy from the old default with fresh-each-round
+automatically for subsequent dispatches. If provenance is missing, recover the
+user's actual selection from this thread; a recorded resolved value alone is not
+an explicit reuse request. Preserve models/options, limits, consumed attempts,
+findings, and review IDs for recovery. Explicit reuse remains subject to the host
+compatibility rule above.
 
 Approved, cap-exhausted, and dispute-stalled loops stay stopped on a generic resume.
 A stalled dispute needs a user decision or new evidence addressing it. Extending

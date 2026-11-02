@@ -50,16 +50,16 @@ Record requested main-thread/reviewer models/options, reviewer policy, pass limi
 selected base and naming rules, verified workspace/base/setup evidence, and
 existing/unrelated work. Preserve any explicit Linear tracking selection, verified
 issue identity, user status constraints, and start outcome separately from source
-kind; a manually supplied specification does not imply a tracker. Keep reviewer
-identity, observed/configured model selections,
+kind; a manually supplied specification does not imply a tracker. Keep per-round
+reviewer identities, observed/configured model selections,
 implementation reports, validation claims, finding dispositions, and round counters
 in the main thread. They are not part of the reviewer specification and must not be
 smuggled into it as acceptance criteria.
 
 The continuation preserves both sections for the main implementer/coordinator.
-A fresh reviewer receives only the specification and neutral metadata defined in
-the role contract. A reused reviewer may retain its own review history, without
-receiving the main thread's execution context.
+Every round's fresh reviewer receives only the specification and neutral metadata
+defined in the role contract, without prior review history or the main thread's
+execution context.
 
 For source changes, refresh through the adapter or actual document as appropriate.
 Record a revised specification and reconcile active work before dispatch; approval
