@@ -96,25 +96,19 @@ Linear tracker performs no Linear lookup or write. You can explicitly select an
 issue for tracking while supplying the implementation instructions manually.
 
 The main task agent prepares the workspace, implements, validates, manages reviews,
-and makes all corrections itself. By default, one reviewer starts fresh and is
-reused for later rounds in the same task. Its first review receives only the
+and makes all corrections itself. Every round uses a fresh independent reviewer
+by default, including after corrections. Each reviewer receives only the
 specification, genuine user/repository constraints, and neutral workspace/base/access
-metadata. Later rounds may retain that reviewer's own history and findings, without
-inheriting the main agent's conversation or implementation reports. Both roles use
+metadata. Prior findings, verdicts, dispositions, implementation history, and the
+main conversation stay in the main thread. Both roles use
 the prepared worktree, including uncommitted changes, sequentially.
 
-Reviewer reuse requires host permission as well as a continuation mechanism.
-Current T3 instructions require a new delegate for every review/recheck, so the
-executor reports the unsupported default and requests an explicit supported override
-before proceeding. To select the supported alternative at startup, add:
-
-```text
-Use a fresh reviewer each round.
-```
-
-That mode gives every reviewer the same strict fresh-context boundary, including
-after corrections. It still checks other host requirements, including whether the
-reviewer can receive its brief without forced implementation history.
+This matches current T3 instructions requiring a new `delegate_task` for every
+review/recheck; no reviewer-policy override is needed. An explicit reuse request
+still needs its conflict with those instructions resolved before dependent work.
+Other host requirements still apply, including a brief without forced implementation
+history. See the [T3 Code decision](docs/development/WORKFLOW.md#t3-code-decision-2026-11-02)
+for the preferred future workflow and upstream context.
 
 For web tasks, the implementer exercises affected flows in a browser and the reviewer
 verifies them independently. Browser tools/access requirements travel with the task;
@@ -125,7 +119,6 @@ Supply settings in ordinary text alongside either invocation, for example:
 ```text
 $start-linear-issue DEV-123
 Use Astra extra-high for implementation and Sol extra-high for review.
-Use a fresh reviewer each round.
 Do 3 passes maximum.
 ```
 
@@ -143,8 +136,10 @@ rounds when the task is established; "maximum 3 passes" uses three. Each pass in
 implementation or corrections followed by review under the selected policy. A limit
 reached with findings returns them without an extra correction pass. Repeated material
 disputes without new evidence stop for your decision. Resume retains settings,
-reviewer identity/policy, and attempts used; a new maximum is a total cap unless you
-request more passes. It does not silently replace a reviewer or reopen a stopped loop.
+review IDs for recovery, findings/dispositions, and attempts used. An old defaulted
+reuse policy automatically becomes fresh-each-round for subsequent reviews; explicit
+reuse remains subject to host compatibility. A new maximum is a total cap unless you
+request more passes. A generic resume does not reopen a stopped loop.
 
 When continuation is scheduled, the main agent resumes automatically in the same
 thread. An interruption marker can appear at handoff and does not prove success
@@ -163,7 +158,7 @@ You can also authorize delivery at task startup:
 
 ```text
 $start-linear-issue DEV-123
-Use a fresh reviewer each round. Maximum 3 passes.
+Maximum 3 passes.
 After review approval and successful required checks,
 commit the changes, push the task branch, and use file-pr to open a ready PR.
 ```
