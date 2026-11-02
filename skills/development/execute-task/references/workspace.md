@@ -76,4 +76,5 @@ Check task-required setup prerequisites rather than treating a started script as
 completed. Report a blocking failure before dependent changes, preserving setup
 configuration. Verify the active implementation model/options; a required change
 uses the orchestration contract's same-thread continuation, not another worktree.
-Resume the recorded reviewer policy/identity and loop state without resetting budget.
+Resume settings and loop state through the orchestration contract's reviewer-policy
+resume rule, retaining review IDs for recovery and the remaining budget.

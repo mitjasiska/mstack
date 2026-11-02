@@ -63,20 +63,16 @@ implementation evidence is not reviewer input. The executor owns any authorized
 
 ## Reviewer
 
-On the first review, start fresh with only the specification, acceptance criteria,
+On every round, start fresh with only the specification, acceptance criteria,
 user/repository constraints, repository instruction pointers, and neutral
-workspace/baseline/snapshot metadata.
-On a permitted reuse, retain your own review history/findings and independently
-recheck them against the full current change. In fresh-each-round mode, every round
-uses the first-review boundary. Neither mode permits importing implementation
-reports, claimed tests, another reviewer's findings, implementer objections, the
+workspace/baseline/snapshot metadata. Exclude implementation
+reports, claimed tests, previous review findings, implementer objections, the
 main conversation, or source discussion containing that execution history.
 For tracker-backed tasks use the supplied specification snapshot; ask the main
 agent for missing specification facts instead of fetching issue comments.
 If the brief is contaminated with execution history, return that boundary problem
-before reviewing. Reuse mode needs explicit recovery/replacement or a policy change;
-fresh mode can use a new context within the remaining cap. Never treat contamination
-as permission to discard a consumed attempt.
+before reviewing. The main agent can dispatch a new context within the remaining
+cap. Never treat contamination as permission to discard a consumed attempt.
 
 Review without editing task files. Independently inspect the full current task
 diff, relevant surrounding code, and tests against the specification and repository

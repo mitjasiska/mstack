@@ -52,7 +52,8 @@ The executor prepares or resumes the worktree, sets the thread title, and queues
 continuation in that same main task thread. Linear metadata selects the canonical
 identifier as title and identifier/title branch naming; direct tasks use a task
 title and branch slug. Continuation preserves the specification snapshot, task
-identity, base, user constraints, models, reviewer policy/identity, limit, and loop state.
+identity, base, user constraints, models, resolved reviewer policy, review IDs, limit,
+and loop state.
 Resume retains the actual attached branch despite title changes and recovers failed
 continuation after inspecting workspace state. Keep this source checkout separate
 from task worktrees.
@@ -68,18 +69,16 @@ when the linked PR merges, rather than by implementation completion.
 
 The main task agent following `execute-task` implements, validates, coordinates
 review, evaluates findings, and makes every correction itself. It delegates only
-review, sequentially in the same worktree. The default is one initially fresh
-reviewer reused throughout the task. The first review receives only the specification,
+review, sequentially in the same worktree. Every round uses a fresh independent
+reviewer by default. Each review receives only the specification,
 genuine user/repository constraints, and neutral workspace/base/access metadata.
-Later reviews may retain that reviewer's own history and findings; implementation
-reports and the main conversation stay in the main thread.
+Prior findings, implementation reports, and the main conversation stay in the main thread.
 
-Users can request "use a fresh reviewer each round" at startup; each round then
-keeps the strict fresh-context boundary. Reuse requires host permission and capability.
-Current T3 instructions require new delegates for every review/recheck, so execution
-reports the unsupported default and requests an explicit supported override before
-proceeding. Other host constraints, including forced implementation history in a
-reviewer brief, still need checking.
+Model-only requests and explicit "use a fresh reviewer each round" requests proceed
+without reviewer-policy confirmation. This matches current T3 instructions requiring
+new delegates for every review/recheck. An explicit reuse request still needs its
+conflict with T3 resolved; other host constraints, including forced implementation
+history in a reviewer brief, still need checking.
 
 For web tasks, the implementer exercises affected flows in a browser and the
 reviewer independently verifies them. Carry browser requirements and access/setup
@@ -91,8 +90,9 @@ approval. The user can set the limit and each role's provider, model, and option
 the role defaults are Codex Astra for implementation and Codex Sol for review,
 both at extra-high reasoning. Implementation selection belongs to the main thread;
 configuration changes require a verified subsequent run, not a claim that the active
-model changed retroactively. Resume preserves settings, reviewer identity/policy,
-and attempts used. Optional suggestions are nonblocking. A stalled material dispute
+model changed retroactively. Resume preserves model settings, review IDs for recovery,
+and attempts used; an old defaulted reuse policy automatically becomes fresh-each-round
+for subsequent reviews. Optional suggestions are nonblocking. A stalled material dispute
 goes to the user; exhausting the limit leaves the latest reviewed changes and open
 findings without an extra unreviewed correction pass.
 

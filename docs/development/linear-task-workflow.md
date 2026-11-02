@@ -11,9 +11,9 @@ validation, and reporting remain owned by each target repository. The
   executor's pending start transition for a selected issue. Untracked direct tasks
   and reviewers need no Linear access; specification snapshots avoid full refetches.
 - Execution needs T3 thread/worktree tools, a target Git repository with a committed
-  base, main-thread model selection, and delegation supporting the requested reviewer
-  policy, context boundary, and models/options. Reviewer reuse is host-dependent;
-  current T3 instructions require an explicit fresh-each-round override.
+  base, main-thread model selection, and delegation supporting independent review
+  and the requested models/options. Fresh reviewers each round are the default,
+  matching current T3 instructions without a policy confirmation or override.
 - The installed executor and all references must remain readable after session
   restart and by the reviewer. Install `execute-task` independently; add the Linear
   adapter when needed. Editing this checkout does not migrate installed skills.
@@ -110,8 +110,10 @@ review per round, counting the first review. Models default to Codex Astra
 (`gpt-6-astra`) for implementation and Codex Sol (`gpt-6.1-sol`) for review, both
 extra-high. User choices such as "maximum 3 passes" or "maximum 8 passes" override
 the cap. Resolve actual availability/options through host capabilities; report
-unsupported choices without substitution. Preserve settings, reviewer policy/identity,
-and counts across resumes. Failed/interrupted dispatched reviews consume their attempt.
+unsupported choices without substitution. Preserve model settings, review IDs for
+recovery, and counts across resumes. Automatically replace an old defaulted reuse
+policy with fresh-each-round for subsequent dispatches under the orchestration
+contract's resume rule. Failed/interrupted dispatched reviews consume their attempt.
 
 Implementation selection belongs to the main thread. Read its actual run/session
 selection and configured selection before implementation or corrections. Configure
@@ -121,27 +123,23 @@ turn for a new workspace. An attached workspace uses a queued continuation of th
 same main thread, retaining workspace and ledger. If activation cannot be verified,
 report the limitation without claiming that model ran or delegating implementation.
 
-The default is one reviewer per task, initially fresh and then reused. Users may
-select "use a fresh reviewer each round" at startup. Every fresh review receives
-only the task specification, acceptance criteria, genuine user/repository constraints,
-repository instruction pointers, and neutral task/workspace/base/snapshot metadata.
+The default is a fresh independent reviewer each round. Model-only requests and
+explicit fresh-each-round requests proceed without reviewer-policy confirmation.
+Every review receives only the task specification, acceptance criteria, genuine
+user/repository constraints, repository instruction pointers, and neutral
+task/workspace/base/snapshot metadata.
 It reads code/diffs and establishes evidence independently, without implementation
 summaries, approaches, rationales, claimed checks, previous findings, objections,
-or inherited main-thread history. A reused reviewer may retain its own history and
-findings; new input still respects that boundary. Reuse does not authorize adding
-the main conversation, reports, or disposition ledger. Fresh-each-round mode renews
-the strict boundary every round. Do not link reviewers to execution ledgers or
+or inherited main-thread history. Renew this boundary every round, including after
+corrections or model changes. Do not link reviewers to execution ledgers or
 fetch issue discussion as a substitute for a specification brief.
 
-Reviewer reuse requires both a permitted lifecycle and mechanical support. Current
-T3 instructions mandate a new `delegate_task` for each review/recheck, so the preferred
-default is unsupported there. Report that incompatibility before workspace changes
-or dispatch and request an explicit supported override. Do not silently use fresh
-reviewers, relabel reviews, or route T3 reviewer rechecks through `t3_thread_send`.
-The latter tool's main-thread continuation use is separate. On a compatible host,
-retain the reviewer identity and verify its settings before reuse. A lost/contaminated
-reviewer or unsupported model change needs explicit recovery/replacement or a policy
-decision, preserving attempts; it never silently creates a replacement.
+Current T3 instructions mandate a new `delegate_task` for each review/recheck,
+matching the default. An explicit reuse request still conflicts with those rules;
+resolve that explicit conflict before dependent work without silently substituting
+a policy or routing reviewer rechecks through `t3_thread_send`. The latter tool's
+main-thread continuation use is separate. Model availability, permissions, readiness,
+and other material blockers still require resolution.
 
 For web tasks, the specification explicitly requests browser exercise of affected
 flows by the implementer and independent browser verification by the reviewer.
@@ -269,31 +267,32 @@ Walk through the relevant cases when changing the skills:
 | Label resolution is ambiguous or scoped mutation unsupported | Stop the write and identify the limitation. |
 | Concurrent edit or ambiguous creation response | Refresh and verify; avoid overwrite repairs or duplicate issues. |
 | Repository requires a role or readiness gate | Follow that boundary without inventing a role or larger workflow. |
-| No orchestration options supplied | Resolve five rounds, Astra extra-high in the main thread, Sol extra-high review, and one initially fresh reusable reviewer; verify host support before proceeding. |
+| No orchestration options supplied | Resolve five rounds, Astra extra-high in the main thread, Sol extra-high review, and a fresh independent reviewer each round without a policy question; verify other host requirements. |
+| User requests only Astra Extra High implementation and Sol 6.1 Extra High review | Preserve those models/options, use five rounds and fresh reviewers each round, and proceed without requesting a reviewer-policy override. |
 | User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
 | User supplies per-role models/options and a limit | Verify support, apply implementation selection to the main thread, and retain reviewer selection and limit across continuation. |
-| Requested model or reviewer lifecycle is unavailable | Report the unsupported requirement before workspace preparation or dispatch; request an explicit supported override without substitution. |
+| Requested model/options or an explicitly requested reviewer policy is unavailable | Report the unsupported requirement before workspace preparation or dispatch; resolve that explicit conflict without substitution. |
 | Reviewer model differs from implementer | Resolve reviewer selection independently; unspecified reviewer selection remains Sol extra-high. |
 | Main thread already runs the resolved implementation model/options | Verify the active run and configuration; implement and correct directly in that thread. |
 | Startup needs a different implementation model | Configure the main thread, verify readback, and carry the selection into worktree continuation; verify the new run before implementation. |
-| User changes implementation settings in an attached worktree | Configure supported settings on the same main thread and queue its continuation; retain workspace, reviewer identity, findings, and attempts. |
+| User changes implementation settings in an attached worktree | Configure supported settings on the same main thread and queue its continuation; retain workspace, review IDs for recovery, findings, and attempts. |
 | Configuration changed while this run still uses the old model | Report the distinction and defer dependent implementation until the subsequent run is verified; never claim retroactive activation. |
 | Main-thread selection or activation cannot be verified | Report the unsupported/uncertain state and request the supported host action; do not delegate implementation or repeatedly queue turns. |
 | First review approves | Stop after one round when acceptance and required checks are satisfied; no extra reviewer or correction. |
-| Review requires corrections with budget remaining | Main agent evaluates and makes required corrections itself, validates, then requests review under the retained policy. |
+| Review requires corrections with budget remaining | Main agent evaluates and makes required corrections itself, validates, then dispatches a fresh reviewer with only specification and neutral metadata; preserve models/options and consumed attempts. |
 | Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
 | Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
 | Review fails or is interrupted after dispatch | Retain the consumed attempt; report the failure without resetting the cap. |
-| Default reuse on a compatible host | Start one fresh reviewer, then continue the same identity with its own review history and neutral current input; no main conversation is inherited. |
-| Default or explicit reuse under current T3 instructions | Before workspace changes or dispatch report the unsupported policy and request an explicit supported override; no fresh substitution, role disguise, or reviewer-resume route. |
-| User says "use a fresh reviewer each round" at startup | Record the override; on T3 use a new review delegate each round with only specification and neutral metadata. Check all other host constraints. |
-| User changes reviewer model/options under reuse | Verify supported reconfiguration preserves reviewer identity/history; otherwise request a supported decision before more review, without resetting attempts. |
+| User explicitly requests reviewer reuse under current T3 instructions | Report and resolve that explicit conflict before dependent work; no silent substitution or reviewer-resume route. |
+| User says "use a fresh reviewer each round" at startup | Record the explicit choice without confirmation; on T3 use a new review delegate each round with only specification and neutral metadata. Check all other host constraints. |
+| User changes reviewer model/options | Verify support and apply the selection to subsequent fresh reviewers without resetting attempts. |
 | Host requires the parent to fix review findings itself | Main implementer/coordinator already does so; retain checks for other host incompatibilities. |
 | Reviewer receives a shared uncommitted worktree | Inspect staged, unstaged, and relevant untracked changes; avoid a fresh child worktree that would omit them. |
 | Shared reviewer lacks a separate T3 worktree attachment | Verify actual Git/path/branch against main-thread evidence; do not attempt another handoff. |
 | Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require another review within the remaining cap under the selected policy. |
 | Resume while review runs or after a lost dispatch/continuation reply | Recover task/run IDs and outcome before retry; reuse live work and completion events rather than duplicating work. |
-| Reusable reviewer becomes inaccessible | Preserve work and report the blocker until the user chooses supported recovery/replacement or policy change; retain counts. |
+| Continuation/resume carries resolved models/options and consumed attempts | Preserve settings, limit, findings, and review IDs for recovery; use fresh reviewers for subsequent rounds without a policy question or budget reset. |
+| Continuation/resume records reuse from the old default | Automatically use fresh reviewers for subsequent rounds, preserving models/options, limit, consumed attempts, findings, and recovery IDs. Recover missing choice provenance from the thread; a resolved value alone is not an explicit reuse request. |
 | Generic resume after approval or cap exhaustion | Report the existing outcome; extend only on an explicit request. |
 | User stops the loop or reduces agents | Cancel obsolete live delegates; preserve work and start no replacements. |
 | Direct instructions, a local document/research, or agreed conversation supplies an untracked task | Build the common specification and execution context; no Linear access or issue identifier is required. |
@@ -314,11 +313,11 @@ Walk through the relevant cases when changing the skills:
 | Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |
 | Direct task title changes on resume | Recover the stable task key and recorded branch association; preserve its workspace and budget. |
 | Fresh reviewer is about to start | Supply only specification, constraints, repository rules, and neutral workspace/base/snapshot metadata; no reports, claimed tests, previous findings, or inherited history. |
-| Reviewer is assigned browser validation | Supply flows, environment/access requirements, and instruction pointers without implementer browser observations/results; it exercises the flows independently, retaining only its own history in reuse mode. |
+| Reviewer is assigned browser validation | Supply flows, environment/access requirements, and instruction pointers without implementer browser observations/results; each fresh reviewer exercises the flows independently. |
 | Host cannot provide a fresh reviewer context or requires execution history in it | Report the incompatibility before dispatch rather than claiming an independent review. |
-| Reviewer receives a contaminated brief | Return the boundary problem. Reuse mode needs explicit recovery/replacement or policy change; fresh mode may dispatch a new context. Preserve consumed attempts in either case. |
+| Reviewer receives a contaminated brief | Return the boundary problem; the main agent may dispatch a new context within the remaining cap. Preserve consumed attempts. |
 | Latest review is clean but a previously confirmed defect remains unresolved | Main agent reconciles retained evidence; the older defect is not silently discarded or injected into a fresh reviewer's brief. |
-| A reviewer reports the same defect under a different local label/location | Main agent maps it to the existing stable finding ID and updates evidence/disposition; fresh reviewers receive no history and reused reviewers retain only their own. |
+| A reviewer reports the same defect under a different local label/location | Main agent maps it to the existing stable finding ID and updates evidence/disposition; fresh reviewers receive no history. |
 | Implementer claims a finding is fixed | Keep it accepted or disputed until the correction is verified against the current snapshot; record verification evidence before marking fixed. |
 | Review approves with only optional suggestions | Finish when acceptance and required checks are satisfied; declining suggestions causes no correction or extra round. |
 | A suggested correction includes unrelated refactoring | Require the smallest sufficient correction or evidence that the broader change is necessary for correctness. |
