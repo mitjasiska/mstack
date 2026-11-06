@@ -1,8 +1,8 @@
 # Task execution and Linear workflow
 
 The development skills separate issue authoring, Linear retrieval, source-neutral
-execution, and requested PR delivery. Project mappings, role authority, architecture,
-validation, and reporting remain owned by each target repository. The
+execution, branch reconciliation, and requested PR delivery. Project mappings,
+role authority, architecture, validation, and reporting remain owned by each target repository. The
 [development workflow overview](WORKFLOW.md) places these skills in the wider process.
 
 ## Requirements and boundaries
@@ -219,6 +219,43 @@ are reread before retry. Publication stops short of monitoring, merging, or Line
 writes unless the user separately requested them. The executor supplies the execution
 handoff; `file-pr` owns publication.
 
+## Existing branch reconciliation
+
+[reconcile-branch](../../skills/development/reconcile-branch/SKILL.md) accepts a
+selected branch or PR independently of task execution. It requires no Linear
+identifier, task-shaped name, creation provenance, or installed executor. A PR's
+actual base is authoritative; a bare branch needs reliable target context or a
+focused clarification. Publication upstream and integration target are distinct.
+
+The caller establishes repository/source/target identity, intent, authorization,
+and exclusive workspace ownership, then dispatches a fresh worker using the
+bundled [agent contract](../../skills/development/reconcile-branch/references/agents.md).
+The worker defaults to Codex GPT-6.1 Sol Extra High; caller overrides and effective
+runtime settings are verified without substitution. Independent reviewer selection
+remains separate and existing policy/budget is preserved. Standalone review uses
+fresh Sol Extra High reviewers and at most five attempts. The worker owns review
+coordination and makes corrections itself; only review is delegated from that role.
+Recovery retains settings, observations, ownership, IDs, and consumed attempts.
+
+Reconciliation compares required source outcomes and relevant landed requirements,
+including behavior spanning non-overlapping files. It supports no history update,
+rebase, and merging the target into the source. Instructions/policy select the
+strategy; otherwise published or uncertain history is preserved, while unpublished
+work may be rebased. Superseded intent and material requirement conflicts return a
+decision instead of silently dropping work or expanding scope. Validation concerns
+the combined result against a pinned target; meaningful adaptations get independent
+review. A result identifies the exact branch/head and uncommitted content, target
+commit, strategy, validation/review evidence, and remaining decisions. Changed target
+or source observations require reassessment or a qualified stop.
+
+Branch mutation, commit, and publication authority are carried without expansion.
+Authorized publication of a rebase uses an explicit lease against the observed
+source head; failed leases trigger reassessment of concurrent work. Reconciliation
+does not authorize PR merge/closure, retargeting, comments, tracker writes, or
+monitoring. A future merge workflow can invoke it with a bounded request and use
+its completion outcome; automatic detection, ordering, and retries are outside
+this capability. `file-pr` remains a publication step.
+
 ## Issue authoring format
 
 [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md) is an
@@ -356,9 +393,46 @@ Walk through the relevant cases when changing the skills:
 | User requests a draft PR | Honor draft mode while retaining any explicit approval/check conditions; draft text preparation and draft publication are distinct. |
 | File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
 
+### Reconciliation cases
+
+Walk these through against the standalone skill and its bundled agent contract.
+These are static verification cases, not permission to mutate example branches.
+
+| Case | Required result |
+| --- | --- |
+| Untracked manual branch, no PR/task/executor history | Accept the branch; recover intent and establish its target without requiring Linear or task-worktree provenance. No upstream alone does not establish unpublished history. |
+| PR targets a non-main branch or comes from a fork | Record actual head/base repository and ref identities; reconcile against the actual PR base, preserving its target. |
+| Bare branch has only a publication upstream or ambiguous target | Distinguish publication destination from integration target; ask a focused question before dependent mutations. |
+| Target already included, behavior remains compatible | Select no update; inspect conceptual compatibility, run meaningful required validation, and record unchanged source/target evidence. |
+| Caller requests no history update while target is absent | Preserve source history; validate a disposable combined result or report combined behavior unverified, rather than claiming compatibility from source-only tests. |
+| Unpublished source needs an update | Permit rebase onto pinned target within authorization; retain original state and compare pre/post intent and commit series. |
+| Published or publication-uncertain source needs an update | Default to merging the target and preserve existing source history; respect commit authority. |
+| Explicit rebase/merge/no-update strategy or repository policy | Honor it; resolve conflicting instructions and missing authority instead of silently selecting another strategy. Explicit published rebase does not authorize a push. |
+| Git combines cleanly but different files now duplicate ownership or violate an invariant | Detect conceptual incompatibility, make scoped adaptations, validate combined behavior, and obtain independent review of meaningful changes. |
+| Landed changes supersede the source goal | Return concrete evidence and a decision; do not rebase needlessly, drop required behavior, or close the PR automatically. |
+| Dirty/in-use checkout, ongoing Git operation, or active writer | Preserve user work; resolve ownership or a supported safe checkout before writes. No automatic stash/reset/forced checkout. |
+| Selected branch was created manually or by another tool | Use actual Git/host state, without routing it through executor creation/handoff checks. |
+| T3 isolated worker would start at a different commit or omit requested uncommitted content | Resolve a supported selected checkout before dispatch; do not silently reconcile the caller's unrelated commit or manufacture a child checkout in a prompt/shell. |
+| Worker produces an isolated result while original source advances | Preserve both; transfer only after verifying the original source and ownership, otherwise report the result location and blocker. |
+| Remote source diverged, advanced during work, or explicit push lease fails | Inspect concurrent work before a new decision; do not overwrite it or merely refresh the lease and retry. |
+| Target commit or PR base moves during reconciliation/review | Record old/new observations, invalidate an unqualified current-compatibility claim, and reassess within the existing bound or return target moved. |
+| Default worker selection | Resolve Codex gpt-6.1-sol/xhigh and verify effective runtime; executor defaults and existing reviewer selection remain unchanged. |
+| Caller selects another supported provider/model/options | Dispatch fresh with that exact selection and retain it through retries/resumes; verify actual configuration before edits. |
+| Requested/default model, provider, option, or fresh-context mechanism is unavailable | Report the unsupported selection before dependent work; no silent substitution or inline execution. |
+| Worker matches the caller's current model | Still start a fresh context with authoritative intent and neutral branch/base metadata; configuration changes alone do not create a new active model. |
+| Meaningful reconciliation adaptations require review | Worker delegates only review, supplies uncontaminated intent/metadata, and makes corrections itself. Include uncommitted files and required combined/browser validation. |
+| Worker model overridden, caller already has review settings/budget | Preserve independent reviewer selection and remaining budget; no new nested allowance or default reset. |
+| Lost dispatch/operation reply or resume while worker/reviewer is live | Recover IDs and actual state; keep one writer and reuse completion events instead of duplicate work or polling. |
+| Resume after interruption with custom settings | Preserve original observations, effective/requested configuration, authority, findings, attempts, and ownership; inspect completed Git operations before retry. |
+| Stop, review limit, unresolved decision, or generic resume of terminal result | Preserve/report the explicit outcome without extra agents or unreviewed corrections; reopening needs the relevant decision/evidence or explicit extension. |
+| Commit/push permission is absent, or publication conditions are unmet | Prepare the scoped result/proposal and report the missing step; retain uncommitted changes and do not expand authorization. |
+| Authorized rebase publication succeeds | Use an observed-head lease, verify remote head, follow immediate T3 PR linking, and report exact evidence without merging/closing/retargeting or tracker/comment writes. |
+
 Structural checks and static walkthroughs do not prove installed discovery, setup
 completion, model activation, reviewer lifecycle, Linear mutations, automatic
 continuation, or PR publication. Live
 Linear issue checks require a user-designated issue and target repository; live PR
 publication checks need an explicitly authorized change/branch and repository.
-Documentation examples authorize neither.
+Documentation examples authorize neither. Live reconciliation/dispatch checks need
+a separately user-designated target repository and branch/PR; an issue authoring
+this capability does not itself designate a live reconciliation target.

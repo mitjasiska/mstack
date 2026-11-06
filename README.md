@@ -22,6 +22,9 @@ tasks, skills, and pull requests fit together.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
+- [reconcile-branch](skills/development/reconcile-branch/SKILL.md): reconcile an
+  existing branch or PR with its intended target, including conceptual conflicts,
+  using a fresh worker and independent review of meaningful adaptations.
 
 See [the workflow contract](docs/development/linear-task-workflow.md) for
 dependencies and verification cases.
@@ -175,6 +178,31 @@ an implementer report is optional. It follows repository conventions, with a typ
 title and `Summary`, optional `Tracking`, and `Validation` as fallbacks. Existing
 commits are preserved, and unknown checks/review remain unverified.
 
+To reconcile existing work after its target changes:
+
+```text
+$reconcile-branch Reconcile branch upload-retries with release/next.
+Use Astra Extra High for reconciliation; keep the existing reviewer settings.
+```
+
+You can select a PR instead; its actual base determines the target. Manual branches
+and branches created by other tools need no linked task, Linear access, or executor
+history. The skill recovers intent, examines landed behavior, and selects no update,
+rebase, or merge according to your instructions and repository policy. By default,
+it preserves published history and permits rebasing unpublished work. A clean Git
+operation alone does not establish compatibility.
+
+The reconciliation worker starts fresh and defaults to Codex GPT-6.1 Sol
+(`gpt-6.1-sol`) Extra High (`xhigh`). Provider, model, reasoning, and supported
+options are selectable; reviewer settings remain independent. Existing review
+policy/budget carries through; standalone defaults are fresh Sol Extra High
+reviewers with at most five attempts. The skill preserves user changes and active
+workspace ownership, and reports the exact source/target commits, adaptations,
+checks, review, and remaining decisions. Commit and publication authority are
+carried without expansion; merging/closing PRs, retargeting, tracker updates,
+comments, and monitoring are separate operations. A future merge coordinator can
+invoke this capability without making `file-pr` an integration loop.
+
 ## Installation
 
 Use the same interactive `skills` installer as
@@ -199,6 +227,9 @@ input. The source executor was renamed from `execute-linear-issue`; an existing
 installed copy is not migrated or replaced by editing this checkout.
 Install `file-pr` separately for PR delivery. It needs Git and an authenticated
 forge tool or CLI; Linear and the execution skills are optional for standalone use.
+Install `reconcile-branch` independently for existing branches/PRs. It needs Git
+and a host supporting fresh agents with the selected settings, plus forge access
+for PR input. Its agent contract is bundled; it does not require `execute-task`.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
 T3 and delegation tools are required for execution; Linear is needed for the
@@ -246,7 +277,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr', 'reconcile-branch')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }
