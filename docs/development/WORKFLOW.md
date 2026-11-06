@@ -34,8 +34,10 @@ distinct from assumptions and proposed changes.
 
 For Linear work, turn an actionable outcome into one cohesive issue, or refine an
 existing issue, using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
-human specification states the outcome and acceptance conditions; separate agent
-guidance carries execution context and constraints. Resolve material scope or
+human specification states the outcome and acceptance conditions; for agent work,
+separate guidance carries execution context and constraints. Human validation uses
+`Manual Testing`, a checklist, and recorded results without agent instructions;
+it stays outside the agent implementation workflow. Resolve material scope or
 architecture decisions before dependent implementation. Direct instructions,
 documents, research findings, or agreed conversation can also supply a task;
 they need a clear outcome, acceptance criteria, and constraints without a tracker.

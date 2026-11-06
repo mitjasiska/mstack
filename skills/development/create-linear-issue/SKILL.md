@@ -1,6 +1,6 @@
 ---
 name: create-linear-issue
-description: Create or refine a Linear development issue with a human specification, separate agent guidance, and conservative target and label updates. Supports draft-only requests.
+description: Create or refine a Linear development issue with a human specification, agent guidance when applicable, and conservative target and label updates. Supports draft-only requests.
 ---
 
 # Create Linear Issue
@@ -50,8 +50,11 @@ Use a concise title and these human-facing sections:
 - `Done when`: required, practical and verifiable acceptance conditions.
 - `Boundaries`: optional exclusions that prevent adjacent work.
 
-Keep the specification focused on the outcome. Keep task-specific implementation
-guidance in one collapsed `Agent instructions` block without duplicating the
+For human-performed validation, follow the reference's Manual testing branch:
+retain the checklist and result requirements and omit agent guidance.
+
+For agent-executed work, keep the specification focused on the outcome. Keep
+task-specific implementation guidance in one collapsed `Agent instructions` block without duplicating the
 human specification. Include repository context, material constraints, meaningful
 validation, classification, and the execution stop condition.
 
@@ -61,7 +64,7 @@ requirements. Distinguish focused agent-local validation from broad merge-time
 regression; never imply that unrun checks or unverified CI have passed. TDD is
 optional unless the user or repository requires it.
 
-For web tasks, include affected browser flows in the specification's validation
+For agent-executed web tasks, include affected browser flows in the specification's validation
 requirements. Require the main implementer to exercise them in a browser and the
 reviewer to verify them independently. Carry required browser tools/access and applicable
 repository/host browser instructions in the agent guidance. Preserve explicit user
@@ -91,9 +94,10 @@ reviewed independently; obtain a decision if splitting materially changes scope.
    collection. Create no teams, projects, labels, or extra issues.
 4. Re-read the resulting issue. Verify the exact title and description, original
    team/project IDs for refinement or resolved IDs for creation, intended workflow
-   labels, preservation of unrelated labels, and the collapsed agent block's
-   representation. A Markdown readback can verify the API delimiters but does not
-   by itself prove visual rendering; disclose that limitation when applicable.
+   labels, preservation of unrelated labels, and the applicable agent-guidance
+   format. Manual testing needs no agent block. A Markdown readback can verify the
+   API delimiters but does not by itself prove visual rendering; disclose that
+   limitation when applicable.
 5. Report the verified canonical identifier, exact title, direct link, concise
    change, and any validation limits. Preserve the identifier's case and keep the
    verified issue identity in the conversation for a later "Start this issue"
@@ -106,7 +110,7 @@ response is lost or ambiguous, inspect the current issue or search the exact tar
 and proposed issue before retrying. Avoid duplicate issues or repeated mutations.
 
 This skill does not start task execution, change issue status/assignment, post
-comments, or publish code. The default execution stop condition it writes is:
+comments, or publish code. For agent work, the default execution stop condition is:
 finish implementation and relevant validation, report outstanding checks, and
 leave changes uncommitted for user review. A commit requires user authorization;
 a push requires separate authorization.
