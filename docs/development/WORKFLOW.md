@@ -139,6 +139,25 @@ does not authorize PR publication or merging. By default the executor stops at t
 uncommitted review boundary. An existing delivery request continues through
 `file-pr` once its conditions are satisfied; that skill owns publication.
 
+When an existing branch or PR needs compatibility with a changed target, use
+[reconcile-branch](../../skills/development/reconcile-branch/SKILL.md). It accepts
+ordinary branches without task metadata or executor provenance, uses a PR's actual
+base, and reconstructs both the source intent and relevant landed requirements.
+It checks conceptual interactions as well as Git conflicts. Explicit strategy and
+repository policy govern; otherwise preserve published history, permit rebasing
+unpublished work, and avoid a history update when unnecessary.
+
+Reconciliation runs in a fresh selectable worker, defaulting to Codex GPT-6.1 Sol
+Extra High. Its worker owns adaptations, validation, and corrections; meaningful
+adaptations receive independent review with separately selected reviewer settings.
+Existing review policy and budget carry through. These defaults do not change the
+executor's role selections. The result records the exact reconciled content and
+validated target commit; target movement qualifies or invalidates current
+compatibility. Existing commit/publication authority is preserved, with observed-head
+leases for authorized publication of rewritten history. Automatic detection, merge
+ordering, monitoring, and retries belong to a future caller; reconciliation neither
+merges the PR nor turns `file-pr` into an integration loop.
+
 ### 6. Keep useful knowledge and procedures current
 
 When the work establishes something worth retaining, record verified framework
