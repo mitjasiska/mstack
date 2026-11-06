@@ -5,7 +5,20 @@ These are this skill's authoring conventions. If the target repository requires
 another canonical authoring workflow, follow that workflow and identify material
 differences instead of mixing incompatible policies.
 
-## Classification
+## Manual testing
+
+Use the exact `Manual Testing` label for human-performed validation of existing
+behavior. Keep the scope, test checklist, completion criteria, and requirements
+to record passed, failed, or not-run results with relevant evidence. State that
+the work is outside the agent implementation queue and omit `Agent instructions`.
+No agent classification metadata or commit/PR change type is required.
+
+Writing or repairing automated tests remains agent-executed implementation work.
+Use `Research` only for an actual investigation or decision outcome; it does not
+mean human-only execution. Replace a temporary Research classification only when
+the requested refinement authorizes that change, preserving unrelated labels.
+
+## Agent-work classification
 
 Track three independent facts in the agent guidance:
 
@@ -29,11 +42,22 @@ Ask about material ambiguity or use `null`; avoid a nearest-looking category.
 
 ## Conservative label handling
 
-The six workflow-label names are `Feature`, `Bug`, `Chore`, `Docs`, `Refactor`, and
-`Research`. Before any creation or refinement under this convention, all six must
-resolve uniquely in the complete active catalog applicable to the selected team,
+For agent-executed work, the six workflow-label names are `Feature`, `Bug`, `Chore`,
+`Docs`, `Refactor`, and `Research`. Before creation or refinement under that branch,
+all six must resolve uniquely in the complete active catalog applicable to the selected team,
 including names not intended for the current issue.
 Missing or ambiguous names stop the write; preserve the existing label catalog.
+
+For manual testing, resolve `Manual Testing` and any other labels implicated by
+the requested change. Its absence does not block unrelated agent-work issues.
+The manual-testing workflow-label set also includes `Manual Testing`; use its
+current team-applicable ID rather than creating or guessing a substitute.
+
+When the user explicitly converts a manual-testing issue into agent work, include
+`Manual Testing` in that refinement's workflow-label set and remove its existing
+label ID. Apply the agent-work classification and guidance, preserve unrelated
+labels, and verify that `Manual Testing` is absent. Otherwise preserve the label
+and human-testing scope.
 
 At most one primary label applies. `Research` can apply alone or beside one primary
 label. Record intended labels separately from the existing issue's labels.
@@ -41,9 +65,9 @@ label. Record intended labels separately from the existing issue's labels.
 For refinement:
 
 - Preserve every unrelated label ID, including opaque archived or unlisted IDs.
-- Compute additions/removals only within the six-label workflow set.
-- Conflicting existing workflow labels stop preparation unless the target
-  repository's configuration explicitly permits workflow-label replacement.
+- Compute additions/removals only within the applicable workflow-label set.
+- Conflicting existing workflow labels stop preparation unless the explicit
+  conversion above or target repository configuration permits their replacement.
 - Even when replacement is permitted, remove only conflicting workflow labels.
 - Apply scoped label operations. A fresh read does not make replacing all labels
   safe against concurrent edits.
@@ -63,8 +87,8 @@ fence. `>>>` followed by a space is an interactive editor shortcut, not a second
 API block format. See
 [Linear's collapsible-section documentation](https://linear.app/developers/graphql#adding-collapsible-sections-in-markdown).
 
-Use one block titled exactly `Agent instructions`. Its contents address the agent
-executing the issue. Keep acceptance conditions in the human `Done when` section.
+For agent-executed work, use one block titled exactly `Agent instructions`. Its
+contents address the agent executing the issue. Keep acceptance conditions in the human `Done when` section.
 Include only useful context, constraints, validation, classification, and the stop
 condition. Avoid turning a repository-specific technology stack or workflow role
 into a rule for every project.

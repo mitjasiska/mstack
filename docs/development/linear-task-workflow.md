@@ -34,6 +34,13 @@ team, source title/target/state and fetch provenance. Specification decisions ar
 from implementation suggestions, claimed checks, and execution history. It then
 follows `execute-task` with this content in the same thread; a URL alone is insufficient.
 
+Issues labeled `Manual Testing` are human-performed validation. The adapter reads
+labels and stops before thread/workspace changes or invoking the executor. The
+executor also checks this boundary when an issue is selected directly for tracking,
+before workspace preparation or resuming implementation, including when status
+writes are excluded or a prior start was verified. Preserve status and require an
+explicitly revised scope before agent implementation.
+
 `execute-task` also accepts direct instructions, referenced documents/research, or
 agreed conversation. Its bundled [task-brief contract](../../skills/development/execute-task/references/task-brief.md)
 normalizes those inputs into an outcome, acceptance criteria, scope/exclusions,
@@ -44,7 +51,7 @@ or asking for information already available. Execution history remains separate.
 The Linear adapter owns source specification refreshes. The executor and reviewer
 consume the captured specification. The main agent additionally owns the conditional
 [Linear start transition](../../skills/development/execute-task/references/linear-start.md),
-including narrowly scoped identity, team, and status reads. A changed source is
+including narrowly scoped identity, team, label, and status reads. A changed source is
 reconciled with active work and invalidates approval of the old specification.
 
 The start transition runs after workspace/base, active-model, readiness, and required
@@ -218,11 +225,15 @@ handoff; `file-pr` owns publication.
 instruction-only skill. Its format and label rules are bundled inside the skill
 for complete installation; it has no bundled renderer or project registry.
 
-The skill uses a human specification, collapsed agent guidance,
+The skill uses a human specification and, for agent-executed work, collapsed agent guidance,
 classification, meaningful validation, scoped label updates, fresh reads, and
 post-write verification. Targets come from the user and the target repository.
 A repository-required canonical authoring workflow takes precedence over the
 personal format where they differ.
+
+Manual testing uses `Manual Testing`, a test checklist, and recorded results and
+evidence without an `Agent instructions` block or publication change type.
+`Research` describes an investigation or decision, independently of who executes it.
 
 Relevant knowledge-base context can come from local working files, including
 uncommitted notes, or connected sources. The issue includes the essential context
@@ -239,6 +250,13 @@ Walk through the relevant cases when changing the skills:
 | Linear access unavailable | Stop the Linear adapter; authoring can return a draft. Direct execute-task input remains usable. |
 | Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |
 | Issue authoring completes successfully | Return the verified canonical identifier, exact title, and link; leave implementation for an explicit start request. |
+| Human validation of existing behavior | Use `Manual Testing`; retain the checklist and evidence requirements; omit agent instructions and publication metadata. |
+| Writing or repairing automated tests | Use the ordinary agent-work classification and agent instructions. |
+| Manual Testing label is absent | Stop manual-testing label writes; unrelated agent-work issues need no Manual Testing label. |
+| User explicitly converts a Manual Testing issue into agent work | Include Manual Testing in that refinement's workflow-label set, remove its existing label ID, apply agent-work classification and guidance, and verify its absence while preserving unrelated labels. |
+| User refines a Manual Testing issue without requesting conversion | Preserve its label and human-testing scope; keep it outside agent execution. |
+| Selected issue carries Manual Testing | Adapter stops before thread/workspace changes or executor invocation; a direct tracked executor stops before status changes or implementation, including after a verified start or when status writes are excluded. |
+| Research issue is selected | Research alone does not imply human execution; follow its actual specification and readiness requirements. |
 | Executor unavailable or only in the old checkout | Report the dependency before rename/handoff. |
 | Issue `DEV-123` has title `Fix login timeout` | Thread title is `DEV-123`; default branch name is `dev-123-fix-login-timeout`. |
 | Already attached to the expected task | Verify task/source identity, retain branch/base, set its expected title, and resume with the specification and existing loop state; skip handoff. |
