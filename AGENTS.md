@@ -3,6 +3,14 @@
 This repository contains the user's skills for multiple projects and tools. Keep
 tool dependencies inside the skills that need them.
 
+## Linear task target
+
+For issues authored for this repository, use this default when the user does not
+specify a different target:
+
+- Team: Development (key: `DEV`)
+- Project: [Skills](https://linear.app/mitjasiska/project/skills-8f0583e1bbde)
+
 ## Authoring
 
 - For development workflow planning or development skill responsibilities, read
