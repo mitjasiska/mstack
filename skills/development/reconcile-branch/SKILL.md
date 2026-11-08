@@ -143,7 +143,9 @@ Return an explicit outcome: **compatible**, **decision needed**, **blocked**,
 source branch and final HEAD, any uncommitted content identity, target ref and
 exact validated commit, strategy, meaningful adaptations, validation/review
 evidence, effective worker/reviewer settings, publication state, and remaining
-decisions. `compatible` requires the necessary combined checks and review; qualify
+decisions. Return result/log provenance and content/specification/target context so
+an authorized caller using installed `merge-pr` can assess applicability without
+duplicating checks. `compatible` requires the necessary combined checks and review; qualify
 it to the recorded snapshot and observation time. Report superseded work as a
 decision with evidence. Resume preserves this outcome and the dispatch ledger.
 

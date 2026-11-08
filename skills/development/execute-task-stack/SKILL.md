@@ -43,14 +43,13 @@ creates another queue or item.
    continuations. Let `execute-task` own the loop and `file-pr` own requested
    commit/push/PR creation or reuse. The coordinator verifies their evidence;
    it does not implement, conduct a competing review loop, or publish the task itself.
-4. For a delivered PR, follow [integration](references/integration.md): verify
-   current head/base, review and validation evidence, required forge gates, and
-   mergeability. When gates are pending, checkpoint, watch, and yield according
-   to the host. Failed gates or material decisions block downstream work.
-5. Merge only within the recorded authority and repository policy. Reobserve
-   the forge and fetched target, including after an uncertain mutation reply.
-   Record `merged` only with verified integration evidence. Then remove obsolete
-   watches, checkpoint the next position, and process that item automatically.
+4. For a delivered PR, follow [integration](references/integration.md) with the
+   installed `merge-pr` skill. It owns common readiness, evidence reuse, merge,
+   monitoring, and integration proof. The coordinator retains checkpoints, runtime
+   capability gates, and bounded owner handoffs for any coverage/compatibility gap.
+5. Consume its verified integration result before recording `merged`. Pending
+   gates or queue acceptance keep dependents queued; failures block them. Remove
+   obsolete watches, checkpoint the next position, and process that item automatically.
 
 For execution-only requests, the first item can reach a reviewed uncommitted
 proposal. Prepare its concrete publication/merge proposal before asking for

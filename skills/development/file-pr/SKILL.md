@@ -139,4 +139,6 @@ Prepare the exact commit message and PR title/body before any needed approval.
 Stop after publication/verification. PR creation does not authorize merging,
 monitoring, Linear updates, labels/assignments, or follow-up comments. Continue
 those operations only when separately requested; otherwise report pending CI
-without waiting for it.
+without waiting for it. For a separately requested merge, hand the PR identity,
+published content/base, applicable validation/review evidence, and existing authority
+to installed `merge-pr`; publication alone does not trigger that workflow.

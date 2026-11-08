@@ -25,6 +25,9 @@ tasks, skills, and pull requests fit together.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
+- [merge-pr](skills/development/merge-pr/SKILL.md): assess and merge an existing PR,
+  reusing applicable validation evidence and current CI; verify the landed result
+  in the intended target and report pending gates or precise owner gaps.
 - [reconcile-branch](skills/development/reconcile-branch/SKILL.md): reconcile an
   existing branch or PR with its intended target, including conceptual conflicts,
   using a fresh worker and independent review of meaningful adaptations.
@@ -181,6 +184,23 @@ an implementer report is optional. It follows repository conventions, with a typ
 title and `Summary`, optional `Tracking`, and `Validation` as fallbacks. Existing
 commits are preserved, and unknown checks/review remain unverified.
 
+To merge an existing PR independently of task execution or Linear:
+
+```text
+$merge-pr Merge PR #123 into its existing base after required gates pass.
+Reuse the recorded implementation/reviewer validation evidence and current CI.
+```
+
+Replace the example with the selected PR number or URL. `merge-pr` checks actual
+head/base, evidence applicability, repository rules, and authorization, then handles
+the guarded merge, supported monitoring, and forge/Git integration proof. It does
+not start duplicate local suites or another review loop just because merging was
+requested. Changed content/context or missing required evidence returns a precise
+gap to implementation/reconciliation while preserving valid results. Required CI,
+review, and manual acceptance remain gates where policy requires them; no extra
+human approval is invented. Auto-merge/queue acceptance stays pending until the
+landed result is verified. Missing event support is reported explicitly.
+
 To reconcile existing work after its target changes:
 
 ```text
@@ -222,8 +242,9 @@ Replace the example tasks with your selections. The skill accepts any positive
 queue length, Linear or direct briefs, queue defaults, and per-task role overrides;
 see its [full input example](skills/development/execute-task-stack/references/intake.md).
 Only one item is active through integration. Each task keeps its normal executor
-and publication workflow; the coordinator advances only after a fresh forge read
-and fetched integration ref prove the merge. The next worktree starts from that
+and publication workflow; the coordinator follows shared `merge-pr` for integration
+and retains ordering, checkpoints, budgets, and bounded owner repairs. It advances
+only after a fresh forge read and fetched integration ref prove the merge. The next worktree starts from that
 freshly observed target. Execution-only requests stop at the first reviewed proposal
 until publication/merge authority is supplied. Existing scoped authority carries
 through continuation, including pause/resume and bounded reconciliation.
@@ -262,7 +283,11 @@ forge tool or CLI; Linear and the execution skills are optional for standalone u
 Install `reconcile-branch` independently for existing branches/PRs. It needs Git
 and a host supporting fresh agents with the selected settings, plus forge access
 for PR input. Its agent contract is bundled; it does not require `execute-task`.
-Install `execute-task-stack` with `execute-task`, `file-pr`, and `reconcile-branch`,
+Install `merge-pr` independently for existing PRs. It needs Git and authenticated
+forge access, plus supported host events for pending monitoring. It requires no
+Linear or executor installation; owner repairs may need separately installed
+`reconcile-branch` or publication through `file-pr`.
+Install `execute-task-stack` with `execute-task`, `file-pr`, `merge-pr`, and `reconcile-branch`,
 plus `start-linear-issue` for Linear items. Its own references are bundled; the
 coordinator verifies these installed dependencies and the host's asynchronous
 completion/merge capabilities before execution.
@@ -313,7 +338,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'reconcile-branch')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'merge-pr', 'reconcile-branch')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }

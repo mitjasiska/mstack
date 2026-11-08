@@ -142,9 +142,19 @@ Its default commit/PR title shares a concise typed action and optional issue ID,
 with `Summary`, optional `Tracking`, and `Validation` in the PR body. Target repository
 conventions take precedence, without rewriting existing commits just for consistency.
 
-Use T3 Code to review the PR and carry out an explicitly requested merge, following
-the repository's checks and review requirements. Completing implementation alone
-does not authorize PR publication or merging. By default the executor stops at the
+Use [merge-pr](../../skills/development/merge-pr/SKILL.md) for an explicitly requested
+merge of an existing PR, independently or from the stack coordinator. It owns
+readiness, authorized merge/queue submission, supported monitoring, and integration
+proof. It inspects recorded implementation/reviewer checks, required review/manual
+acceptance, and current CI for applicability to actual content, specification, and
+relevant target. Equivalent content remains evidenced across commit/SHA changes;
+required current forge checks still apply. Merging alone starts no duplicate local
+suites, new review loop, or CI rerun. A specific coverage gap returns to its owner
+for justified corrections or focused revalidation, retaining still-valid evidence
+and existing budgets. Explicit user/repository validation requirements remain binding.
+
+Completing implementation alone does not authorize PR publication or merging.
+By default the executor stops at the
 uncommitted review boundary. An existing delivery request continues through
 `file-pr` once its conditions are satisfied; that skill owns publication.
 
@@ -164,14 +174,14 @@ executor's role selections. The result records the exact reconciled content and
 validated target commit; target movement qualifies or invalidates current
 compatibility. Existing commit/publication authority is preserved, with observed-head
 leases for authorized publication of rewritten history. `execute-task-stack` owns
-queue ordering, monitoring, merge readiness, and bounded recovery. Reconciliation
+queue ordering, checkpoints, budgets, and bounded recovery; it follows shared
+`merge-pr` for merge readiness, monitoring, and integration proof. Reconciliation
 neither merges the PR nor turns `file-pr` into an integration loop.
 
-The coordinator carries the user's scoped publication/merge authority, verifies
-current head/base, required checks/reviews and approval evidence, and merges under
-repository policy. Only a fresh forge merge observation plus a fetched target
-containing the landed result releases the next task, including squash/rebase merges.
-Target movement uses `reconcile-branch` from the owning task thread with its role
+The coordinator carries the user's scoped publication/merge authority into
+`merge-pr` under repository policy. Only its fresh forge merge observation plus a
+fetched target containing the landed result releases the next task, including
+squash/rebase merges. Relevant target movement uses `reconcile-branch` from the owning task thread with its role
 settings and remaining review budget. Failed gates, unresolved decisions, and
 exhausted limits stop downstream execution. Execution-only requests reach a
 concrete reviewed proposal before any request for missing publication authority.

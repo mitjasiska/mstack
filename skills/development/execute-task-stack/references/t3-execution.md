@@ -62,7 +62,8 @@ The launch message carries:
 - Authorized delivery through `file-pr` after the required approval/checks, with
   the intended PR base and existing permissions. Return a delivery record identifying
   final snapshot/head, review verdict/evidence and consumed attempts, required
-  validation, unresolved findings, PR identity/head/base/linking outcome or concrete
+  validation results with content/specification/target context and accessible log
+  provenance, required manual acceptance, unresolved findings, PR identity/head/base/linking outcome or concrete
   unpublished proposal, effective models, and any pending work/blocker.
 
 Keep the coordinator's checkpoint as a single-writer record; task threads return

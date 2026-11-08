@@ -37,7 +37,7 @@ actions; ask only about material gaps:
 
 ## Reuse the existing contracts
 
-Locate readable installed copies of `execute-task`, `file-pr`, `reconcile-branch`,
+Locate readable installed copies of `execute-task`, `file-pr`, `merge-pr`, `reconcile-branch`,
 and, for Linear sources, `start-linear-issue`. Read their entrypoints and relevant
 bundled contracts. These are explicit dependencies, not relative links into a
 source checkout. Report a missing dependency without installing/replacing it.

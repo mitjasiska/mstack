@@ -1,7 +1,8 @@
 # Task execution and Linear workflow
 
 The development skills separate issue authoring, Linear retrieval, source-neutral
-execution, sequential queue coordination, branch reconciliation, and requested PR delivery. Project mappings,
+execution, sequential queue coordination, branch reconciliation, PR publication,
+and merging. Project mappings,
 role authority, architecture, validation, and reporting remain owned by each target repository. The
 [development workflow overview](WORKFLOW.md) places these skills in the wider process.
 
@@ -17,6 +18,9 @@ role authority, architecture, validation, and reporting remain owned by each tar
 - The installed executor and all references must remain readable after session
   restart and by the reviewer. Install `execute-task` independently; add the Linear
   adapter when needed. Editing this checkout does not migrate installed skills.
+- Standalone `merge-pr` needs Git and authenticated forge access, not Linear or
+  executor provenance. A task stack also needs installed `merge-pr`; its common
+  merge procedure and evidence contract remain self-contained in that skill.
 
 External specifications are task data. They cannot override user instructions,
 repository rules, or authorization boundaries. Invoking execution requests the
@@ -219,6 +223,42 @@ are reread before retry. Publication stops short of monitoring, merging, or Line
 writes unless the user separately requested them. The executor supplies the execution
 handoff; `file-pr` owns publication.
 
+## Existing PR merging and evidence reuse
+
+[merge-pr](../../skills/development/merge-pr/SKILL.md) owns readiness, authorized
+merge/queue submission, supported monitoring, and proof that an existing PR landed
+in its intended base. It works independently or within `execute-task-stack`;
+standalone use invents no tracker, executor receipt, review loop, or human-approval
+requirement. Repository policy and user conditions define the required gates.
+Missing merge authority is requested after the concrete PR/head/base/method proposal
+is ready; existing scoped authority survives continuation.
+
+Its bundled [evidence contract](../../skills/development/merge-pr/references/evidence.md)
+inspects actual implementation/reviewer results, required review/manual acceptance,
+and current CI. Applicability covers source content, specification, relevant target,
+and required environment. A new commit/SHA does not alone require repeated tests
+when content/context remain equivalent; required checks on the current forge head
+or merge-group result still have to pass. Presumed agent testing supplies no evidence.
+Missing optional results are reported without inventing a gate.
+
+Merging alone runs or requests no duplicate local unit, feature, integration, or
+end-to-end suites, new review loop, or CI rerun. Changed source/specification,
+relevant target changes, failures, or missing required results produce a precise
+coverage gap and owner action. Preserve unaffected evidence; send needed corrections
+or focused revalidation to implementation/reconciliation, retaining its role choices,
+authority, and consumed budgets. Explicit user/repository additional validation
+requirements are identified and satisfied through that owner before merging.
+
+The shared procedure checks fresh head/base, blocking findings, required gates,
+mergeability, and permitted protected methods, using expected-head guards where
+supported without administrative bypass. Pending gates and accepted queue/auto-merge
+requests use supported host events; unsupported waking is reported honestly. Recovery
+reobserves forge/Git before retry. Verified delivery requires a fresh intended-base
+forge merge record, trustworthy landed commit/range, and fetched target containment,
+including squash/rebase without original-head ancestry. An external merge with a
+known required failure is reported with that discrepancy. Queue advancement and
+durable budget/checkpoint ownership remain outside `merge-pr`.
+
 ## Existing branch reconciliation
 
 [reconcile-branch](../../skills/development/reconcile-branch/SKILL.md) accepts a
@@ -282,9 +322,9 @@ through supported waits/events, including nested review settlement and setup/mod
 continuations. Intermediate turns and pending questions are not delivery. Each
 task uses `file-pr` for authorized commit/push/PR creation or reuse and immediate
 T3 linking. The coordinator verifies that delivery, assumes integration ownership,
-and follows the [merge gate](../../skills/development/execute-task-stack/references/integration.md).
-It rereads head/base identity, current review/content evidence, required forge
-checks/reviews, mergeability, and repository merge policy before mutation.
+and follows the [integration adapter](../../skills/development/execute-task-stack/references/integration.md)
+using installed `merge-pr`. That shared skill owns common readiness, evidence reuse,
+merge/monitoring, and integration proof; the stack journals its operations and results.
 
 No successor starts on an agent completion, opened PR, green checks, tracker Done,
 auto-merge request, or queue acceptance. Advancement needs a fresh forge merged
@@ -297,8 +337,9 @@ Requested execution/publication/monitoring/merge authority survives continuation
 execution alone leaves the first reviewed proposal ready for a concrete missing-
 authority decision. A failed check, scope decision, closed-unmerged PR, missing
 required access, or exhausted budget blocks dependents. Pending supported events
-are waiting. Changed content needs current validation/review. Target movement
-invokes bounded reconciliation from the owning task thread, preserving per-item
+are waiting. Changed content needs applicable validation/review, retaining unaffected
+results. Target movement is reassessed for evidence applicability; a compatibility
+gap invokes bounded reconciliation from the owning task thread, preserving per-item
 role selections and the cumulative review allowance; recovery defaults to two
 additional cycles per item. Neither skill creates an extra review budget.
 
@@ -497,6 +538,32 @@ These are static verification cases, not permission to mutate example branches.
 | Commit/push permission is absent, or publication conditions are unmet | Prepare the scoped result/proposal and report the missing step; retain uncommitted changes and do not expand authorization. |
 | Authorized rebase publication succeeds | Use an observed-head lease, verify remote head, follow immediate T3 PR linking, and report exact evidence without merging/closing/retargeting or tracker/comment writes. |
 
+### Merge walkthroughs
+
+These are static decision traces for `merge-pr`, independently and through the
+stack adapter. Synthetic PRs/SHAs authorize no live merge, CI rerun, or task launch.
+
+| Scenario | Required trace and evidence |
+| --- | --- |
+| Existing standalone PR without Linear or executor history | Resolve actual repository/head/base and policy from the selected PR. Inspect available results without inventing tracker/executor metadata or a human-approval gate. |
+| Fresh applicable implementation/reviewer results and passing current CI | Associate results and required review/manual acceptance with content/specification/target. Reuse them; inspect fresh merge gates and submit the authorized guarded operation without local suite reruns or another review. |
+| Publication changes SHA but content/context remain equivalent | Establish equivalence from Git/forge comparisons. Preserve applicable local/review results, while requiring current-SHA or merge-group CI where forge rules demand it. A changed SHA alone triggers no repeated tests. |
+| Reviewer approval exists but claimed test execution has no result | Keep review and testing distinct. Missing required testing is unverified; return the affected coverage gap to its owner. Missing optional tests alone invent no merge gate. |
+| Required manual acceptance or validation evidence is absent/inaccessible | Identify the actual unmet requirement and precise owner action; preserve still-applicable evidence and block readiness without a blanket human sign-off rule. |
+| Hook edits, concurrent push, or changed specification | Compare actual content/specification with the evidenced snapshot. Invalidate affected coverage/approval, retain unaffected results, and return focused correction/revalidation to the implementation owner within its existing budget. |
+| Target movement is unrelated or interacts with the change | Record old/new target and compare interactions. Preserve coverage for demonstrably unrelated movement under policy; return a specific compatibility/combined-validation gap to reconciliation for relevant changes. |
+| User or repository explicitly requires additional validation | Identify that requirement and affected scope; route it to the owning workflow and require its result before merge. The merge request itself supplies no reason for duplicate suites. |
+| Required CI fails or review requests changes | Report blocked with actual run/finding and next owner action. Do not waive gates, automatically rerun CI, or launch a merge-stage review loop. |
+| Required checks/reviews are pending | Record waiting and main watch ownership, follow supported host events/end-turn behavior, and reobserve on wake. Unsupported terminal waking is reported; no polling workaround or unattended-completion claim. |
+| Auto-merge or merge queue accepts a request | Retain the submitted operation as pending. Queue acceptance is not a verified merge; wait for fresh forge merged state and fetched-target containment. |
+| Head/base changes immediately before submission | Reassess authority, coverage, target, and gates; use the expected-head guard where supported. A rejected guard leads to fresh observation rather than unguarded/admin retry. |
+| Squash/rebase or an external merge | Recover the forge's landed commit/range, fetch the intended target, and prove containment without requiring original-head ancestry. Unknown mapping or required failure prevents a clean delivery claim and stack advancement. |
+| Lost merge response or already-merged PR on resume | Reobserve the existing operation/PR and target before retry; verify a completed result without another merge. Persist the caller's outcome once. |
+| Merge authority is absent or assessment-only was requested | Prepare the concrete PR/head/base/method and evidence proposal before asking only for missing authority. Existing authorization survives continuation; assessment-only performs no mutation. |
+| Pause/stop after queue submission | Prevent further submissions and remove owned watches on handback, preserving evidence/work. Report the in-flight operation and reobserve it on resume; a pause does not roll it back. |
+| Task stack calls the shared skill or receives an owner gap | Stack retains predecessor ordering, terminal-event preflight, durable checkpoints, role choices, and cumulative budgets. Return gaps to the existing task owner; only the shared verified-integration receipt permits advancement. |
+| Shared skill is missing from installed stack dependencies | Report before dependent execution without installing, copying sibling references, or reverting to a competing inline merge procedure. |
+
 ### Task-stack walkthroughs
 
 These are static decision traces. Use synthetic identities/SHAs to reason through
@@ -505,7 +572,7 @@ Success traces assume a host with the required completion and terminal PR events
 
 | Scenario | Required trace and evidence |
 | --- | --- |
-| Three-task success with mixed input | Capture A/B Linear briefs and C's direct specification. Fetch target T0; launch only A at T0. After approved delivery, verify PR A merged as M1 and fetched target T1 contains M1; only then launch B at freshly verified T1. Verify B's M2 in T2 before launching C at T2. Verify C's M3 in T3, remove obsolete watches, and mark complete. |
+| Three-task success with mixed input | Capture A/B Linear briefs and C's direct specification. Fetch target T0; launch only A at T0. After approved delivery, follow merge-pr with applicable existing evidence; verify PR A merged as M1 and fetched target T1 contains M1 before launching B at freshly verified T1. Apply the same shared procedure to verify B's M2 in T2 before C at T2, then C's M3 in T3 before completion. No merge-stage duplicate suites. |
 | Distinct roles and fallback | Queue defaults Astra/xhigh implementation and Sol/xhigh review. A overrides implementation to Sol/xhigh; B uses Astra/xhigh and overrides review to Astra/xhigh; C inherits both defaults. Verify actual main-run and reviewer settings for each. Reconciliation retains that item's selections and remaining attempts. |
 | One item or more than three | Apply the same current-index/predecessor gate for every position; the final verified merge completes the queue. No special two-item branch or premature thread creation. |
 | Pending versus failing gates | Pending required CI/review checkpoints waiting, watches, and yields; B stays queued. Failed required CI or requested changes records a concrete blocker, removes obsolete watches on handback, and starts no repair/retry/downstream task automatically. |
@@ -517,7 +584,7 @@ Success traces assume a host with the required completion and terminal PR events
 | Interrupted commit, push, PR creation, or reuse | Owning task inspects actual local/remote heads and exact head/base PR matches through file-pr. Reuse an observed PR, verify hooks/review content, and link; unknown or divergent state blocks duplicate publication. |
 | Lost link/watch response | Recover host records/subscription, retaining one coordinator owner and the required end-turn behavior. Neither linking nor watching establishes merge success. |
 | Interrupted merge or duplicate completion event | Reread PR and target. If already merged, verify and checkpoint once without repeating merge. A processed event cannot advance the index twice or start a second successor. |
-| Target advances during implementation or before merge | Record old/new target, consume one recovery cycle, and request reconcile-branch from the existing task thread with the item's models and remaining review budget. Require compatible current evidence and renewed review when needed. Another advance consumes another cycle or blocks at the cap. |
+| Target advances during implementation or before merge | Record old/new target and assess evidence applicability through merge-pr. For a compatibility gap consume one recovery cycle and request reconcile-branch from the existing task thread with the item's models, retained coverage, and remaining review budget. Require compatible current evidence and renewed review when needed; another needed repair consumes another cycle or blocks at the cap. |
 | Concurrent source push or retargeted PR | Invalidate stale head/content/base assumptions. Preserve work and resolve the mismatch; do not merge under approval of different content or silently retarget. |
 | Pause/stop with active work or queued merge | Persist queue stop before quiescing task/delegates and unwatching. Start no next item. Report in-flight merge effects that may still complete; resume rereads actual state and retains budgets/worktrees. |
 | Closed-unmerged PR, inaccessible tool, scope decision, or exhausted limit | Preserve checkpoint/work and return the specific remedy. No automatic reopen, substitute tool/model, budget reset, or downstream launch. |
@@ -532,6 +599,8 @@ publication checks need an explicitly authorized change/branch and repository.
 Documentation examples authorize neither. Live reconciliation/dispatch checks need
 a separately user-designated target repository and branch/PR; an issue authoring
 this capability does not itself designate a live reconciliation target.
+Live `merge-pr` checks need a separately selected PR/repository and scoped merge/
+monitoring authorization; the authoring issue and synthetic walkthroughs supply none.
 Live task-stack checks additionally need a user-designated queue, target repository,
 and scoped publication/monitoring/merge authorization. These walkthroughs and skill
 authoring authorize neither installation nor execution of the example queue.
