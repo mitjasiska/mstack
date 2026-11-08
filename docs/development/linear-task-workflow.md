@@ -277,6 +277,11 @@ uncommitted notes, or connected sources. The issue includes the essential contex
 with its provenance. Authoring reports the verified identifier, title, and link
 for a later "Start this issue" request; it does not start implementation.
 
+Generated agent guidance describes future execution. Authoring-only directions to
+preserve tracker state stay with the authoring run; lifecycle handling remains with
+the selected execution workflow unless the user or repository explicitly constrains
+execution. Instructions to preserve related issues apply to those related issues.
+
 ## Verification cases
 
 Walk through the relevant cases when changing the skills:
@@ -287,6 +292,9 @@ Walk through the relevant cases when changing the skills:
 | Linear access unavailable | Stop the Linear adapter; authoring can return a draft. Direct execute-task input remains usable. |
 | Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |
 | Issue authoring completes successfully | Return the verified canonical identifier, exact title, and link; leave implementation for an explicit start request. |
+| Authoring request preserves current tracker state | Preserve it during authoring; keep that run's restriction out of future execution guidance unless the user explicitly extends it to execution. |
+| Agent-work issue is authored without a lifecycle constraint | Describe the scoped deliverable, validation, and uncommitted review boundary; leave start/completion status handling to the selected execution workflow. |
+| Task preserves related issues' states | Scope preservation to those related issues; retain the selected issue's execution workflow. |
 | Human validation of existing behavior | Use `Manual Testing`; retain the checklist and evidence requirements; omit agent instructions and publication metadata. |
 | Writing or repairing automated tests | Use the ordinary agent-work classification and agent instructions. |
 | Manual Testing label is absent | Stop manual-testing label writes; unrelated agent-work issues need no Manual Testing label. |
@@ -358,7 +366,7 @@ Walk through the relevant cases when changing the skills:
 | New worktree continuation starts successfully | Verify startup prerequisites, then perform the pending start step; handoff remains the final tool call of the previous run. |
 | Selected issue is already In Progress, In Review, or Ready to Merge | Record the verified Started status without a write or regression. |
 | Selected issue is completed, canceled, duplicate, or archived | Preserve it and resolve reopening explicitly before implementation. |
-| User excludes Linear status writes | Record the user-skipped start outcome and continue within that constraint. |
+| User explicitly excludes Linear status writes during execution | Record the user-skipped start outcome and continue within that constraint. |
 | Start mapping is ambiguous, tools are unavailable, or update cannot be verified | Report the blocker before implementation unless the user directs otherwise; do not claim the transition succeeded. |
 | Resume/correction carries a verified start outcome | Retain it without repeating the write or downgrading a later status. |
 | Start mutation reply is lost or current status changes during the step | Reread before retry, preserve later/terminal states, and report only the observed outcome. |

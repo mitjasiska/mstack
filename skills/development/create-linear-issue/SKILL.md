@@ -56,7 +56,7 @@ retain the checklist and result requirements and omit agent guidance.
 For agent-executed work, keep the specification focused on the outcome. Keep
 task-specific implementation guidance in one collapsed `Agent instructions` block without duplicating the
 human specification. Include repository context, material constraints, meaningful
-validation, classification, and the execution stop condition.
+validation, classification, and [execution boundaries](references/issue-format.md#execution-boundaries).
 
 Prefer relevant unit/integration checks and inexpensive formatting, linting, or
 type checks. Preserve useful regression coverage and explicit repository
@@ -95,9 +95,9 @@ reviewed independently; obtain a decision if splitting materially changes scope.
 4. Re-read the resulting issue. Verify the exact title and description, original
    team/project IDs for refinement or resolved IDs for creation, intended workflow
    labels, preservation of unrelated labels, and the applicable agent-guidance
-   format. Manual testing needs no agent block. A Markdown readback can verify the
-   API delimiters but does not by itself prove visual rendering; disclose that
-   limitation when applicable.
+   format and execution boundaries. Manual testing needs no agent block. A Markdown
+   readback can verify the API delimiters but does not by itself prove visual
+   rendering; disclose that limitation when applicable.
 5. Report the verified canonical identifier, exact title, direct link, concise
    change, and any validation limits. Preserve the identifier's case and keep the
    verified issue identity in the conversation for a later "Start this issue"
@@ -109,8 +109,6 @@ Fresh reads reduce stale-state risk; they are not an atomic lock. If a write's
 response is lost or ambiguous, inspect the current issue or search the exact target
 and proposed issue before retrying. Avoid duplicate issues or repeated mutations.
 
-This skill does not start task execution, change issue status/assignment, post
-comments, or publish code. For agent work, the default execution stop condition is:
-finish implementation and relevant validation, report outstanding checks, and
-leave changes uncommitted for user review. A commit requires user authorization;
-a push requires separate authorization.
+During issue authoring, perform only the requested issue-content and label changes.
+Leave task execution, lifecycle transitions, assignment, comments, and code publication
+to their owning workflows and user requests.

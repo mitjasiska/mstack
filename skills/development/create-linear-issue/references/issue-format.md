@@ -79,6 +79,21 @@ If a repository-owned renderer supplies these rules, validate with that renderer
 and its authoritative configuration. This instruction-only skill has no bundled
 renderer or project registry. Report the checks actually performed.
 
+## Execution boundaries
+
+Write `Agent instructions` for the future executing agent. Keep the current
+authoring run's permissions separate: directions to preserve tracker state while
+creating or refining an issue apply to authoring. Carry them into the future task
+only when the user explicitly makes them execution constraints.
+
+The default execution stop condition is to finish the scoped deliverable and relevant
+validation, report outstanding checks, and leave changes uncommitted for user review.
+A commit requires user authorization; a push requires separate authorization.
+Leave lifecycle transitions to the selected execution workflow, including its
+conditional start transition and completion owner. Add lifecycle restrictions only
+when the user or target repository explicitly requires them for execution. Scope
+related-issue preservation to those related issues.
+
 ## Collapsed agent guidance
 
 Linear's API Markdown uses `+++ Agent instructions` to open the block and `+++`
