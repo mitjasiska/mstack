@@ -60,6 +60,15 @@ Resume retains the actual attached branch despite title changes and recovers fai
 continuation after inspecting workspace state. Keep this source checkout separate
 from task worktrees.
 
+For an ordered queue, use
+[execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) in a
+coordinator thread. It resolves Linear or direct task briefs and launches each
+item in its own top-level T3 thread with a worktree bound to a freshly fetched,
+pinned integration commit. The task's executor verifies that attachment and owns
+implementation/review. Per-task role overrides inherit queue defaults and then
+executor defaults. Later items have no task thread until the preceding merge is
+verified; the queue supports any positive length in one repository/target branch.
+
 ### 4. Implement and validate
 
 Immediately before first implementation, after startup checks pass, the executor
@@ -154,9 +163,26 @@ Existing review policy and budget carry through. These defaults do not change th
 executor's role selections. The result records the exact reconciled content and
 validated target commit; target movement qualifies or invalidates current
 compatibility. Existing commit/publication authority is preserved, with observed-head
-leases for authorized publication of rewritten history. Automatic detection, merge
-ordering, monitoring, and retries belong to a future caller; reconciliation neither
-merges the PR nor turns `file-pr` into an integration loop.
+leases for authorized publication of rewritten history. `execute-task-stack` owns
+queue ordering, monitoring, merge readiness, and bounded recovery. Reconciliation
+neither merges the PR nor turns `file-pr` into an integration loop.
+
+The coordinator carries the user's scoped publication/merge authority, verifies
+current head/base, required checks/reviews and approval evidence, and merges under
+repository policy. Only a fresh forge merge observation plus a fetched target
+containing the landed result releases the next task, including squash/rebase merges.
+Target movement uses `reconcile-branch` from the owning task thread with its role
+settings and remaining review budget. Failed gates, unresolved decisions, and
+exhausted limits stop downstream execution. Execution-only requests reach a
+concrete reviewed proposal before any request for missing publication authority.
+
+A durable checkpoint outside tracked content records order, settings, authority,
+thread/worktree/PR identities, budgets, and mutation outcomes. Resume reobserves
+actual state; pause/stop quiesces work and removes obsolete watches without deleting
+it. Unattended progress needs supported completion and terminal PR events. The
+current T3 merge-wake limitation is an explicit preflight blocker for that scope;
+see [runtime requirements](../../skills/development/execute-task-stack/references/t3-execution.md).
+Static authoring/verification does not establish live queue execution.
 
 ### 6. Keep useful knowledge and procedures current
 

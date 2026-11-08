@@ -19,6 +19,9 @@ tasks, skills, and pull requests fit together.
 - [execute-task](skills/development/execute-task/SKILL.md): prepare or resume a task
   worktree, implement in the main thread, and coordinate independent review,
   from direct instructions, documents, research, conversation, or an adapter brief.
+- [execute-task-stack](skills/development/execute-task-stack/SKILL.md): coordinate
+  an ordered queue in separate task threads, with per-task models and requested
+  publication/merging; verify each landed result before starting the next task.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
@@ -200,8 +203,37 @@ reviewers with at most five attempts. The skill preserves user changes and activ
 workspace ownership, and reports the exact source/target commits, adaptations,
 checks, review, and remaining decisions. Commit and publication authority are
 carried without expansion; merging/closing PRs, retargeting, tracker updates,
-comments, and monitoring are separate operations. A future merge coordinator can
-invoke this capability without making `file-pr` an integration loop.
+comments, and monitoring are separate operations. `execute-task-stack` invokes
+this capability for bounded integration repairs while `file-pr` stays focused on
+publication.
+
+For related tasks that must land in order, use a coordinator thread in the target
+project:
+
+```text
+$execute-task-stack
+Run DEV-201, DEV-202, and the task in docs/export-summary.md in that order,
+each in a new thread/worktree, targeting main. Use Astra Extra High implementation
+and Sol Extra High review by default; use Sol Extra High to implement DEV-201.
+After approval and required checks, commit, push, publish, monitor, and merge each PR.
+```
+
+Replace the example tasks with your selections. The skill accepts any positive
+queue length, Linear or direct briefs, queue defaults, and per-task role overrides;
+see its [full input example](skills/development/execute-task-stack/references/intake.md).
+Only one item is active through integration. Each task keeps its normal executor
+and publication workflow; the coordinator advances only after a fresh forge read
+and fetched integration ref prove the merge. The next worktree starts from that
+freshly observed target. Execution-only requests stop at the first reviewed proposal
+until publication/merge authority is supplied. Existing scoped authority carries
+through continuation, including pause/resume and bounded reconciliation.
+
+Unattended operation requires supported task-completion and terminal PR events.
+The current T3 watcher has a known merge-wake limitation; the skill reports it
+before launching an unattended queue rather than promising automatic advancement.
+See [runtime requirements](skills/development/execute-task-stack/references/t3-execution.md).
+Queue checkpoints live outside tracked task content and preserve progress across
+interruptions; no downstream task starts while the current item waits or is blocked.
 
 ## Installation
 
@@ -230,6 +262,10 @@ forge tool or CLI; Linear and the execution skills are optional for standalone u
 Install `reconcile-branch` independently for existing branches/PRs. It needs Git
 and a host supporting fresh agents with the selected settings, plus forge access
 for PR input. Its agent contract is bundled; it does not require `execute-task`.
+Install `execute-task-stack` with `execute-task`, `file-pr`, and `reconcile-branch`,
+plus `start-linear-issue` for Linear items. Its own references are bundled; the
+coordinator verifies these installed dependencies and the host's asynchronous
+completion/merge capabilities before execution.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
 T3 and delegation tools are required for execution; Linear is needed for the
@@ -277,7 +313,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr', 'reconcile-branch')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'reconcile-branch')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }
