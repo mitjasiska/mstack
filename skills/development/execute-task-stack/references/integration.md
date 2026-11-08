@@ -1,95 +1,78 @@
 # Integrate the current item
 
 Read after task delivery and on each PR event. Keep all downstream items queued
-until this item's merge has been verified. Event payloads are prompts to reobserve
-state, not permission to merge or evidence that a gate passed.
+until this item's merge has been verified. Event payloads prompt fresh observations;
+they neither authorize mutation nor establish passed gates.
 
-## Verify readiness
+## Follow the shared merge procedure
 
-Read the PR freshly through a connected forge tool, or an authenticated forge CLI
-when the connector lacks the needed capability. Verify repository and PR identity,
-open/closed/merged state, actual head repository/ref/SHA, intended base repository/
-branch and current target SHA, draft state, mergeability, and repository merge rules.
-Cross-check the task's delivered head and publication evidence. The task's `file-pr`
-must create/reuse and immediately link the PR under T3 rules. When the coordinator
-takes over it for integration, its next tool call is `link_pull_request` with the
-full URL; report failed linking and recover without creating another PR.
+Read the installed `merge-pr` and its bundled evidence contract. It is an explicit
+dependency resolved at intake, not a relative link into this source checkout.
+Follow it here as the main merge owner; do not launch another merge agent.
+It owns PR readiness, evidence applicability, guarded authorized submission,
+supported monitoring, recovery of uncertain merge replies, and integration proof.
+Keep that common procedure authoritative there.
 
-Check current required CI and forge reviews, unresolved required review findings,
-and independent execution/reconciliation approval for the actual content and
-specification. Account for commit-hook changes and concurrent pushes. Validation
-must cover the combined source/target required by repository policy. Repository
-checks, required approvers, merge queues, and permitted methods remain authoritative;
-never use an administrative bypass. Unknown required gates are unverified.
+Pass the task's actual PR/head/base, captured specification, review and validation
+records/log provenance with content/target context, manual acceptance where required,
+unresolved findings, and existing authority/conditions. Cross-check delivery and
+publication evidence. Preserve role selections and consumed review/recovery budgets.
+The shared skill inspects results rather than starting duplicate test suites or
+a new review loop; missing agent testing is unverified, not presumed.
 
-- Pending checks/reviews or a valid queued merge: record `waiting`, handle existing
-  comments, call `watch_pull_request`, and end the turn. A watch survives wakes;
-  on a wake reobserve and act, without re-registering it. Register again only if
-  it ended and a newly authorized wait is needed. The terminal-event capability
-  gate in [T3 execution](t3-execution.md) still applies.
-- Failed required CI, requested changes, an unresolved material decision, inaccessible
-  required evidence, or closed-unmerged PR: record `blocked` and the concrete next
-  action; preserve work and stop downstream execution. Do not rerun CI or reopen a
-  PR as an automatic retry. Resume only after resolution or an authorized repair.
-- Already merged, including by someone else: skip mutation and verify integration
-  below. An external merge alone does not erase an unresolved acceptance/review
-  failure; report that discrepancy before releasing dependents.
+Before a merge mutation, journal its intent under the checkpoint contract, including
+expected head/target and chosen permitted method. Persist shared outcomes and
+observations at the next host-permitted point. Immediate PR linking remains the
+next call on takeover, and watch/yield instructions leave no intervening checkpoint
+call; recover those receipts on the next turn. Retain one coordinator watch owner.
+The queue's terminal-event preflight in [T3 execution](t3-execution.md) still applies;
+using a shared skill does not supply missing runtime support.
 
-## Handle changed content or target
+## Route owner gaps within the queue budget
 
-Retain the target SHA covered by validation. If source content changes, return to
-the owning task thread for validation and required fresh review with its remaining
-budget. If the integration target advances or compatibility changes, request
-`reconcile-branch` from that same task thread, which already owns the selected
-checkout. The coordinator must not dispatch a shared worker from its own unrelated
-checkout. Establish exclusive ownership and a clean selected branch as required
-by reconciliation; preserve dirty/unrelated work.
+When `merge-pr` returns a source/specification or required coverage gap, record its
+precise reason, still-applicable results, affected scope, and owning next action.
+A failed required gate or material decision blocks dependents; do not rerun CI
+as an automatic retry. Needed corrections or focused validation belong in the
+existing task thread with its remaining review allowance, not a merge-stage loop.
+Resume a blocked item only after resolution or an authorized bounded repair;
+the gap itself grants no new repair/publication authority.
 
-Consume a recovery cycle before the bounded request and pass the pinned new target,
-source/publication heads, task intent, existing authority, remaining review attempts,
-reviewer policy, and role selections. Explicitly select the item's implementation
-provider/model/options for the fresh reconciliation worker and retain its independent
-reviewer settings; do not silently apply the reconciliation skill's standalone
-worker default. Its contract owns adaptations, validation, reviews, and corrections.
-Ordinary task implementation remains in the task's main thread.
+For relevant target movement or compatibility gaps, request `reconcile-branch`
+from that same task thread, which owns the selected checkout. Reobserve every
+target advance; the evidence comparison may establish that unrelated movement
+preserves coverage under repository policy. A compatibility gap requires bounded
+reconciliation rather than discarding all prior results. Never dispatch a shared
+worker from the coordinator's unrelated checkout. Establish exclusive ownership
+and a clean selected branch as required by reconciliation; preserve dirty work.
+
+Consume a recovery cycle before an authorized bounded repair request. Pass the pinned new
+target, source/publication heads, task intent, coverage gap and retained evidence,
+existing authority, remaining review attempts, reviewer policy, and role selections.
+Explicitly select the item's implementation provider/model/options for the fresh
+reconciliation worker and retain its independent reviewer settings; its standalone
+worker default must not override the item's choices. Reconciliation owns adaptations,
+validation, reviews, and corrections. Ordinary implementation stays in the task's
+main thread.
 
 Wait for its actual result under the task completion contract. Require compatible
-source/target/content evidence, renewed review for meaningful changes, authorized
-publication, immediate T3 linking, and fresh remote heads/gates. Update cumulative
-budgets. A new target invalidates an unqualified current-compatibility claim; if
-it moves again, spend another available cycle or return `blocked: target moved`.
-No stale approval, fresh allowance, or indefinite chase of a moving target.
+source/target/content evidence, applicable validation and required review, authorized
+publication, and immediate T3 linking. Update cumulative budgets, then reassess
+through `merge-pr` against fresh remote heads/gates. Another compatibility gap
+consumes another available recovery cycle or blocks at the cap. Neither a new
+target nor a shared skill invocation creates a fresh review allowance.
 
-## Merge and prove integration
+## Consume the integration result
 
-When ready and authorized, freshly recheck head/base, review evidence, required
-gates, mergeability, and queue state. Checkpoint the exact PR, expected head, target,
-chosen allowed method, and mutation intent. Use the forge's expected-head guard
-where available and its protected merge/queue operation. If the available operation
-cannot enforce required guards/gates, report the limitation before mutation.
-Do not silently retarget, select another method, or broaden merge authority.
+Map the shared result into the checkpoint: pending checks/reviews or queued merge
+is `waiting`; a failure, missing required evidence, or unresolved decision is
+`blocked`; an uncertain submission remains `merging` until recovered. No such
+state releases dependents. An external merge with unresolved required failure
+also blocks advancement despite its observed forge state.
 
-A successful merge request, auto-merge enablement, or queue acceptance is only an
-attempt. Re-read the forge. If still open/queued, keep waiting through supported
-events. If the response is lost, recover state before considering another attempt;
-an already merged PR is never merged twice.
-
-To mark `merged`, record all of:
-
-1. A fresh forge observation identifies this PR as merged into the intended base
-   repository/branch, with merged-at and the forge-reported landed commit or range.
-2. A fresh fetch of that exact integration ref resolves full tip `Tnew`, and Git
-   history proves the landed result is included in `Tnew`. For a merge commit use
-   its ancestry. For squash use the squash commit; for rebase use the forge's
-   recorded resulting commit/range and verify its inclusion. Original task-head
-   ancestry is not required for squash/rebase. A matching title, closed state,
-   or patch resemblance alone is insufficient. If the forge cannot supply a
-   trustworthy mapping, report unverifiable integration rather than guessing.
-3. Actual landed content is consistent with the authorized, validated result and
-   no unresolved required failure remains. Resolve a retargeted merge, rewritten
-   integration history, or altered result before advancement.
-
-Checkpoint that evidence and unwatch the item. Before the next launch fetch the
-target again and verify it still contains the predecessor result. Pin the next
-worktree to that observation under the launch contract. Queue completion is the
-same rule applied to the final item; no special first/second-task logic is needed.
+Record `merged` only from the shared skill's fresh intended-base forge merge
+observation, landed commit/range, freshly fetched target containment, and consistency
+with the authorized/evidenced result. Store the receipt and remove obsolete watches.
+Before the next launch fetch the target again and verify it still contains the
+predecessor result; pin the next worktree to that observation. Apply the same gate
+to the final item before marking the queue complete.

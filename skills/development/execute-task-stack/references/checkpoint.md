@@ -22,7 +22,7 @@ revision; on conflicting writers or unknown versions stop and recover ownership.
 | Settings | Requested and resolved implementation/reviewer providers/models/options and provenance; observed active selections; review policy/cap/attempts; recovery cap/cycles used; unresolved findings and dispositions. |
 | Authority | User request text/source, authorized actions and conditions, target/method constraints, later changes/revocations. |
 | Work | Exact launch payload and stable request ID, intended and observed thread/run/worktree identities, returned links, creation SHA and fetched source/time, current phase and writer, delegate/review IDs and pending continuations. |
-| Delivery/integration | PR URL and head/base repository/ref/SHA, reviewed content/specification identity, validation target/evidence, required CI/review state, watch owner/state, merge method/attempt/result and landed commit/range, fetched target and containment evidence. |
+| Delivery/integration | PR URL and head/base repository/ref/SHA, reviewed content/specification identity, validation target and result/log provenance, applicability/equivalence comparisons, retained coverage and owner gaps, current required CI/review/manual acceptance state, merge-pr outcome, watch owner/state, merge method/attempt/result and landed commit/range, fetched target and containment evidence. |
 | Operations | Intent/result journal for each launch, send, publication, link/watch, reconciliation, and merge; stable request IDs where supported, expected state, response or unknown outcome, consumed attempts, processed event/run IDs, blocker and next action. |
 
 Before an external mutation, persist its intent, identity, expected state, and
