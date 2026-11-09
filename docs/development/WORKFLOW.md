@@ -34,11 +34,18 @@ distinct from assumptions and proposed changes.
 
 For Linear work, turn an actionable outcome into one cohesive issue, or refine an
 existing issue, using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
-human specification states the outcome and acceptance conditions; for agent work,
-separate guidance carries execution context and constraints. Human validation uses
-`Manual Testing`, a checklist, and recorded results without agent instructions;
-it stays outside the agent implementation workflow. Resolve material scope or
-architecture decisions before dependent implementation. Direct instructions,
+human specification states the outcome and acceptance conditions. Agent execution
+is the default, including meaningful tests, documentation, and required verification;
+separate guidance carries execution context and constraints. Explicit human testing
+uses `Manual Testing`, a checklist, and recorded results without agent instructions
+and stays outside the agent implementation workflow. Required mixed agent/human
+work needs an informed choice before saving: separate scopes (recommended), or a
+combined issue with owners, handoff, prerequisites, and delivery/acceptance gates.
+Pending required human results can block unattended PR creation or merging.
+Agent-runnable UI checks and real-data studies stay agent work; missing tools,
+data, or access remain blockers. See the skill's bundled
+[ownership rules](../../skills/development/create-linear-issue/references/issue-format.md#execution-ownership).
+Resolve material scope or architecture decisions before dependent implementation. Direct instructions,
 documents, research findings, or agreed conversation can also supply a task;
 they need a clear outcome, acceptance criteria, and constraints without a tracker.
 

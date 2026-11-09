@@ -1,9 +1,48 @@
 # Issue format and classification
 
-Read this reference when preparing a description or changing workflow labels.
+Read this reference when resolving execution ownership, preparing a description,
+or changing workflow labels.
 These are this skill's authoring conventions. If the target repository requires
 another canonical authoring workflow, follow that workflow and identify material
 differences instead of mixing incompatible policies.
+
+## Execution ownership
+
+Ordinary feature, bug-fix, and research requests use the agent-work branch without
+an execution-owner question. A human-readable specification plus `Agent instructions`
+describes one agent task; it does not imply human-performed work.
+
+Determine ownership from who can actually perform each required action or produce
+its acceptance evidence. Browser/native UI checks, automated tests, and real-data
+studies remain agent work when suitable tools, data, and access exist. Record missing
+prerequisites as blockers and retain required validation; lack of access alone neither
+makes work human-only nor makes it optional. Explicitly requested human testing
+uses the Manual testing branch below.
+
+When required scope or completion criteria combine agent delivery with human
+operation, observation, or acceptance, resolve the mix before saving a new issue
+or refinement:
+
+1. Present the concrete agent and human scopes, proposed owners, prerequisites,
+   and handoff. Explain which outstanding human results can block unattended PR
+   creation and/or merging under the applicable gates. Automatic end-to-end
+   completion cannot be promised while required human results remain pending.
+2. Ask whether to separate the work (recommended) or deliberately keep one combined
+   issue. Wait for the decision; reuse an explicit informed decision already given
+   for the same scope and gates. Material changes to either need a new decision.
+3. If separated, give each task its own understandable outcome, acceptance evidence,
+   and relevant dependencies. Preserve required human gates across those dependencies
+   unless the user explicitly revises them within applicable policy. Create only the
+   issues the user authorized; keep additional proposals as drafts until authorized.
+
+For a confirmed combined issue, retain the human requirements in the specification.
+Name the agent and human owners, their handoff and prerequisites, and which results
+gate implementation, publication, merge, or later product acceptance. Distinguish
+later acceptance only when the agreed scope and applicable gates permit it; preserve
+required acceptance, blocked verdicts, and consumed review budgets. Use agent-work
+classification and agent guidance for its agent portion. Reserve `Manual Testing`
+for the separate human-testing branch, since that label excludes an issue from the
+agent queue; existing labeled issues still require the explicit conversion below.
 
 ## Manual testing
 

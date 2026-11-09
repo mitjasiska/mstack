@@ -374,6 +374,19 @@ Manual testing uses `Manual Testing`, a test checklist, and recorded results and
 evidence without an `Agent instructions` block or publication change type.
 `Research` describes an investigation or decision, independently of who executes it.
 
+Agent execution is the authoring default, including meaningful tests, documentation,
+and required verification. Classify UI checks and real-data studies by available
+capability; missing tools, data, or access remain blockers rather than optional
+checks or automatic human ownership. A human-readable specification is not itself
+human work. For required mixed agent/human scope, the bundled
+[ownership rules](../../skills/development/create-linear-issue/references/issue-format.md#execution-ownership)
+require an informed split-or-combine decision before creation or refinement is saved.
+Separation preserves independent scopes/dependencies and needs authorization for
+additional issues. A confirmed combined issue retains human requirements, owners,
+handoff, prerequisites, and implementation/publication/merge/later-acceptance gates;
+pending human results can block unattended PR creation and/or merging. Authoring
+does not waive the executor, reviewer, publication, or merge gates.
+
 Relevant knowledge-base context can come from local working files, including
 uncommitted notes, or connected sources. The issue includes the essential context
 with its provenance. Authoring reports the verified identifier, title, and link
@@ -397,7 +410,7 @@ Walk through the relevant cases when changing the skills:
 | Authoring request preserves current tracker state | Preserve it during authoring; keep that run's restriction out of future execution guidance unless the user explicitly extends it to execution. |
 | Agent-work issue is authored without a lifecycle constraint | Describe the scoped deliverable, validation, and uncommitted review boundary; leave start/completion status handling to the selected execution workflow. |
 | Task preserves related issues' states | Scope preservation to those related issues; retain the selected issue's execution workflow. |
-| Human validation of existing behavior | Use `Manual Testing`; retain the checklist and evidence requirements; omit agent instructions and publication metadata. |
+| Explicit request for a person to validate existing behavior | Use `Manual Testing`; retain the checklist and evidence requirements; omit agent instructions and publication metadata. |
 | Writing or repairing automated tests | Use the ordinary agent-work classification and agent instructions. |
 | Manual Testing label is absent | Stop manual-testing label writes; unrelated agent-work issues need no Manual Testing label. |
 | User explicitly converts a Manual Testing issue into agent work | Include Manual Testing in that refinement's workflow-label set, remove its existing label ID, apply agent-work classification and guidance, and verify its absence while preserving unrelated labels. |
@@ -502,6 +515,27 @@ Walk through the relevant cases when changing the skills:
 | A repository supplies its own title convention or PR template | Follow it instead of the fallback format, while preserving truthful scope and validation claims. |
 | User requests a draft PR | Honor draft mode while retaining any explicit approval/check conditions; draft text preparation and draft publication are distinct. |
 | File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
+
+### Authoring ownership walkthroughs
+
+Walk these realistic requests through the authoring skill and its bundled reference.
+These are static decision traces, not live Linear writes or execution of the example
+work. Assume a resolved target and label catalog except where stated.
+
+| Request / condition | Required trace and evidence |
+| --- | --- |
+| "Create an issue to add upload retry, with tests and usage docs"; or "Fix duplicate retries" | Draft one agent task with meaningful required tests/docs/verification and agent guidance. Ask no routine owner question; save only the requested issue. |
+| "Investigate retry latency against the supplied production export"; tools/data/access are available | Retain the analysis and evidence as required agent research. Research and real data alone trigger neither Manual Testing nor mixed-scope confirmation. |
+| "Create a manual task for me to test the existing upload flow" | Produce a Manual Testing task outside the agent queue, with setup, practical steps, expected outcomes, and passed/failed/not-run evidence requirements; no Agent instructions or publication metadata. |
+| "Implement retry; the owner must then observe the native app and sign off before merge" | Before creation, show concrete agent implementation/validation and owner observation/acceptance scopes, prerequisites, handoff, and merge gate. Explain that pending required human results prevent promising unattended end-to-end completion and may also block PR creation under applicable review/publication gates. Ask separate (recommended) or combined; save neither choice before the answer. |
+| "Refine this agent issue to require the owner's live-session acceptance" | Apply the same confirmation before saving the refinement; existing issue authority alone is not an informed ownership decision. Retain required agent validation and the human criteria in the proposal. |
+| User chooses separation for the retry/owner request, authorizing only the agent issue | Give both proposals independent outcomes, evidence, and the dependency on the implemented result. Preserve the owner's before-merge gate across that dependency unless explicitly revised within applicable policy. Save only the authorized agent scope; retain the human proposal as a draft and disclose the pending handoff. Create the human issue only after authorization, using Manual Testing for that branch. |
+| User deliberately chooses one combined retry/owner issue after the explanation | Retain the owner's required native observation and sign-off, name both owners, prerequisites and handoff, and mark results that gate implementation, publication, merge, or later acceptance. Use agent guidance/classification without Manual Testing on a new combined issue. Pending required evidence remains a blocker under the applicable gates, even if source inspection finds no defect. |
+| User already explicitly chose the same combined scopes and gates with the delivery limitation explained | Reuse that informed decision, including across a refinement; do not repeat the question. Reconfirm a materially changed owner scope or gate. A bare earlier "keep one issue" without that explanation is insufficient. |
+| Browser/native automation and a replay dataset can verify the requested behavior | Keep those checks as required agent validation; a UI or native app alone does not imply human work. A specification written for human readers with Agent instructions remains an ordinary agent issue. |
+| Required replay data, native automation tools, or service access are missing | Identify the specific missing prerequisites and blocked evidence. Preserve the required validation in the agent task; do not silently switch it to human work, waive it, or claim it ran. Ask about mixed ownership only if required human work is actually part of the proposed scope. |
+| A new combined issue is requested but the Manual Testing label is absent | Apply the agent classification/catalog rules; the absent human-only label does not block the combined issue. A separate human-testing issue still needs its exact label. Existing Manual Testing issues retain their label/scope until explicit conversion is authorized. |
+| A confirmed combined issue has pending human results or an existing blocked review | Keep the agreed gates and outstanding evidence visible. Neither the authoring decision nor separation of future work approves a blocked snapshot, waives acceptance, resets review budgets, or authorizes publication of existing work. |
 
 ### Reconciliation cases
 
