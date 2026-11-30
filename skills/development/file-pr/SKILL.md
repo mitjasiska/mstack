@@ -103,8 +103,14 @@ label lookup, or formatter script:
 Keep metadata proportional to the change. This format adds no required commit
 trailers or publication machinery beyond the target repository's requirements.
 
+Before choosing draft or ready, compare the review and acceptance checks required
+by the task specification, repository, or reviewer with applicable results. Carry
+each required check without an applicable pass into the unresolved items, even
+when the review verdict is approved.
+
 When review items remain, include `## Unresolved review items` in the PR body
-even when using a template. State what remains, whether it blocks merge and why,
+even when using a template. Use `- [ ] **Required before merge**` for each
+unresolved required check. State what remains, whether it blocks merge and why,
 and what evidence resolves it. Give the environment, fixture, and expected result
 where relevant. On reuse, update the same section and preserve earlier items
 and their resolution evidence.
