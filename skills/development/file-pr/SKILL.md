@@ -103,8 +103,16 @@ label lookup, or formatter script:
 Keep metadata proportional to the change. This format adds no required commit
 trailers or publication machinery beyond the target repository's requirements.
 
-Use the user's draft/ready choice, then repository policy; otherwise open a ready
-PR when the applicable publication conditions are satisfied. Draft mode does not
+When review items remain, include `## Unresolved review items` in the PR body
+even when using a template. State what remains, whether it blocks merge and why,
+and what evidence resolves it. Give the environment, fixture, and expected result
+where relevant. On reuse, update the same section and preserve earlier items
+and their resolution evidence.
+
+If a required item remains and publication conditions are satisfied, open a draft
+or update the matching PR as a draft, converting it first if ready. With no required
+item open, use the user's draft/ready choice, then repository policy. The default
+for a new PR is ready once publication conditions are satisfied. Draft mode does not
 waive an earlier requirement to wait for approval/checks. Model/harness attribution
 is optional unless requested or required by the repository. If included, use verified
 identities, distinguish implementer/reviewer roles, and omit unknown details.

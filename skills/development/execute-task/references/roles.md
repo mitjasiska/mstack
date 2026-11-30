@@ -92,6 +92,12 @@ avoid unsupported preferences. Use `approved` when only optional suggestions rem
 and required verification is satisfied; reserve `changes required` for demonstrated
 required fixes. Missing material context or required verification is `blocked`.
 
+Finish the checks available on the inspected snapshot. For each unresolved finding
+or check, state what remains, whether it blocks merge and why, and what evidence
+would resolve it. Include the environment, fixture, and expected result when relevant.
+A manual check is optional unless the task or repository requires it or you give a
+concrete reason it must pass before merge.
+
 Return the inspected snapshot identity, verdict, required/optional findings, validation
 performed, and unverified requirements. Return to the main task agent without fixing
 code or starting another agent. Approval covers only the inspected snapshot and

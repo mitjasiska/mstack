@@ -59,7 +59,7 @@ The launch message carries:
   worktree, verifying T3/Git/base/setup and actual active model/options before edits.
   The launch receipt establishes the task association for direct tasks as well as
   issues; preserve it through the executor's same-thread continuations.
-- Authorized delivery through `file-pr` after the required approval/checks, with
+- Authorized delivery through `file-pr` once any pre-publication conditions pass, with
   the intended PR base and existing permissions. Return a delivery record identifying
   final snapshot/head, review verdict/evidence and consumed attempts, required
   validation results with content/specification/target context and accessible log

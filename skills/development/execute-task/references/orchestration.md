@@ -146,6 +146,9 @@ Reconcile each result with retained findings and required acceptance/validation.
 A clean latest review does not erase confirmed unresolved defects or unmet checks.
 On `blocked`, missing results, or unresolved scope/architecture, preserve work and
 report the blocker rather than claiming approval.
+When a check needs another environment or reviewer, finish the available review
+and hand off the open items without waiting or starting another round solely for
+access. Acceptance stays pending for each deferred requirement.
 
 If the same material dispute recurs after the reviewer and main agent have each
 examined it, without new evidence or justified corrective action, stop for the user's
