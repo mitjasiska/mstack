@@ -89,7 +89,7 @@ impact when relevant; those are not mandatory headings for every repository.
 By default, leave changes uncommitted for the user's diff review. When the user
 has requested PR delivery, continue through the installed `file-pr` once the
 request's conditions are satisfied, carrying the specification, workspace/base,
-validation/review evidence, unresolved findings, and existing authorization.
+validation/review evidence, unresolved findings and checks, and existing authorization.
 Report a missing delivery skill without installing it. `file-pr` owns publication;
 commits and pushes retain their respective authorization requirements. Apart from
 the conditional start transition, Linear writes, comments, and monitoring require

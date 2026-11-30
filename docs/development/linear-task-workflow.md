@@ -213,6 +213,8 @@ Conditional publication waits for its required review/checks. Missing authority
 is requested after preparing the exact proposal. Task text alone is insufficient.
 The uncommitted execution stop is the default; an authorized delivery request
 continues through `file-pr` once its conditions are satisfied.
+If review leaves a required item open, authorized publication creates or updates
+a draft with the handoff under `Unresolved review items` on that PR.
 
 The skill verifies the whole branch's publishable scope and current review evidence,
 uses the actual PR base, searches for a matching open PR, and follows repository
@@ -581,6 +583,10 @@ stack adapter. Synthetic PRs/SHAs authorize no live merge, CI rerun, or task lau
 | --- | --- |
 | Existing standalone PR without Linear or executor history | Resolve actual repository/head/base and policy from the selected PR. Inspect available results without inventing tracker/executor metadata or a human-approval gate. |
 | Fresh applicable implementation/reviewer results and passing current CI | Associate results and required review/manual acceptance with content/specification/target. Reuse them; inspect fresh merge gates and submit the authorized guarded operation without local suite reruns or another review. |
+| Approved review with no open items | Publish in the requested or default mode. Merge follows the existing evidence and authorization checks. |
+| Required import check needs an unavailable environment | Finish available review with acceptance pending. Carry the required environment, sample input, expected imported rows, and evidence needed into the handoff without waiting or dispatching another round solely for access. If publication conditions pass, create or update the same PR as a draft under `Unresolved review items`. If approval is a pre-publication condition, hold publication. |
+| Required item has a failed result or a pass from before the affected behavior changed | Keep direct merge, auto-merge, and queue submission blocked. A passing result recorded on the same PR clears the item once it demonstrates the expected behavior on the revision being merged. Reassess the remaining gates. |
+| Reviewer suggests an optional manual check | Record the open check on the PR. With required checks satisfied, keep the ordinary approval and merge path without scheduling extra review. |
 | Publication changes SHA but content/context remain equivalent | Establish equivalence from Git/forge comparisons. Preserve applicable local/review results, while requiring current-SHA or merge-group CI where forge rules demand it. A changed SHA alone triggers no repeated tests. |
 | Reviewer approval exists but claimed test execution has no result | Keep review and testing distinct. Missing required testing is unverified; return the affected coverage gap to its owner. Missing optional tests alone invent no merge gate. |
 | Required manual acceptance or validation evidence is absent/inaccessible | Identify the actual unmet requirement and precise owner action; preserve still-applicable evidence and block readiness without a blanket human sign-off rule. |

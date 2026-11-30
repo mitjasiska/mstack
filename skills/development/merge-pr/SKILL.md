@@ -47,8 +47,15 @@ and relevant target. Read actual implementation/reviewer results, required manua
 acceptance, and current CI; an approval or presumed agent testing is not a test log.
 Use the bundled evidence contract to distinguish applicable, unverified, failed,
 and invalidated results. A new commit/SHA alone does not invalidate equivalent
-content. Independent review and manual acceptance are gates only where required
-by the request, repository, or owning workflow.
+content. Preserve independent review requirements from the request, repository,
+or owning workflow. Manual checks are optional unless the task or repository
+requires them or the reviewer records a concrete reason they must pass before merge.
+
+Read `Unresolved review items` and later evidence on the same PR. Before direct
+merge, enabling auto-merge, or queue submission, verify that evidence recorded
+or linked there resolves every required item and applies to the revision being
+merged. An open required finding or a missing, failed, or stale required result
+blocks submission. Optional items may remain open.
 
 Return a precise gap to the owner when corrections or focused revalidation are
 needed: requirement/affected scope, evidence and invalidation reason, still-valid

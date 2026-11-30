@@ -148,6 +148,9 @@ available task, validation, and review evidence; an implementer report is option
 Its default commit/PR title shares a concise typed action and optional issue ID,
 with `Summary`, optional `Tracking`, and `Validation` in the PR body. Target repository
 conventions take precedence, without rewriting existing commits just for consistency.
+When review items remain, the PR body carries them under `Unresolved review items`.
+A required item keeps authorized publication in draft and blocks merge until the
+same PR records applicable evidence that resolves it.
 
 Use [merge-pr](../../skills/development/merge-pr/SKILL.md) for an explicitly requested
 merge of an existing PR, independently or from the stack coordinator. It owns
