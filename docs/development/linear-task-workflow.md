@@ -592,6 +592,10 @@ These are static verification cases, not permission to mutate example branches.
 | The remaining check exposes a defect | Prepare or resume the PR worktree at the verified head. Make the scoped correction, recheck affected behavior, and push to the original PR branch within authority. |
 | An incoming contributor PR lacks applicable review | Assess the current diff, task or explicit scope, and repository checks. Report readiness if it passes. When the branch cannot be written, return actionable findings or locally prepared corrections for the contributor. |
 | Required host or fixture is unavailable | Report the precise prerequisite and preserve applicable evidence. Keep the check pending. |
+| Read-only contributor assessment or review with no repository reviewer workflow | Use the evidence contract with read access. If independent review is needed, use the installed reviewer contract. Return a review-only verdict and findings even when there are defects. |
+| Required review remains and the existing review budget is exhausted | Recover the limit and consumed attempts before dispatch. Report the open items and owner decision. |
+| A correction is needed and the T3 thread has an unrelated worktree | Preserve the attachment. Report the verified PR head and finding, and resume from a matching or unattached thread in the target project. |
+| A commit hook changes reviewed content | Stop before push and reassess affected evidence and review. Once publication is valid, push to the existing PR branch, link it immediately in T3, and verify the new head. |
 
 ### Merge walkthroughs
 
