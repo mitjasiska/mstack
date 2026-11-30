@@ -25,6 +25,8 @@ tasks, skills, and pull requests fit together.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
+- [resolve-pr](skills/development/resolve-pr/SKILL.md): continue a PR by completing
+  missing required checks and fixing confirmed defects on its existing branch.
 - [merge-pr](skills/development/merge-pr/SKILL.md): assess and merge an existing PR,
   reusing applicable validation evidence and current CI; verify the landed result
   in the intended target and report pending gates or precise owner gaps.
@@ -184,6 +186,10 @@ an implementer report is optional. It follows repository conventions, with a typ
 title and `Summary`, optional `Tracking`, and `Validation` as fallbacks. Existing
 commits are preserved, and unknown checks/review remain unverified.
 
+To continue work on an existing PR, say `Resolve this PR` in its linked thread
+or use `$resolve-pr Resolve PR #123`. Install `merge-pr` alongside it for evidence
+assessment and `execute-task` for corrective implementation and review.
+
 To merge an existing PR independently of task execution or Linear:
 
 ```text
@@ -338,7 +344,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'merge-pr', 'reconcile-branch')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'resolve-pr', 'merge-pr', 'reconcile-branch')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }
