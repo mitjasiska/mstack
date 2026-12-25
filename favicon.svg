@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <title>siska.dev R2-C</title>
+  <!-- Same optical silhouette as favicon-a.svg. Only the signal changes:
+       one paired forehead scan, traced to INTENT y98, replaces side violet. -->
+  <style>
+    svg { color: #222226; }
+    .signal { stroke: #7c3aed; }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #fafafa; }
+      .signal { stroke: #a78bfa; }
+    }
+  </style>
+  <g stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M8 4h5 M19 4h5 M4 10h3v4 M28 10h-3v4 M7 19h2 M23 19h2 M7 24v1h4 M25 24v1h-4 M12 30h1 M19 30h1"/>
+    <path class="signal" d="M12 10h1 M19 10h1"/>
+  </g>
+</svg>

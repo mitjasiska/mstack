@@ -1,4 +1,4 @@
-# mstack
+# <img src="favicon.svg" width="28" height="28" alt=""> mstack
 
 Personal skills for development and recurring work. Each skill contains its own
 instructions, references, and tool requirements.
