@@ -1,4 +1,4 @@
-# skills
+# mstack
 
 Personal skills for development and recurring work. Each skill contains its own
 instructions, references, and tool requirements.
@@ -241,7 +241,7 @@ Use the same interactive `skills` installer as
 Run this yourself in a terminal on each machine:
 
 ```sh
-npx skills@latest add mitjasiska/skills --global
+npx skills@latest add mitjasiska/mstack --global
 ```
 
 The installer lets you choose the skills, target agents, and whether to symlink
@@ -251,7 +251,7 @@ or copy the installed files. Use the arrow keys to move, **Space** to select, an
 `--global` makes the selected skills available across projects for your user on
 that machine. Omit it to install only in the project where you run the command.
 Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
-private `mitjasiska/skills` repository.
+private `mitjasiska/mstack` repository.
 
 Install `execute-task` for direct execution and add `start-linear-issue` for Linear
 input. The source executor was renamed from `execute-linear-issue`; an existing
@@ -304,7 +304,7 @@ Preview the available skills without installing. `--list` exits after discovery,
 so it does not open the installation selection screens:
 
 ```sh
-npx skills@latest add mitjasiska/skills --list
+npx skills@latest add mitjasiska/mstack --list
 ```
 
 To install from this local checkout, including uncommitted changes:
@@ -313,8 +313,8 @@ To install from this local checkout, including uncommitted changes:
 npx skills@latest add . --global
 ```
 
-`mitjasiska/skills` reads GitHub; `.` reads the current folder. GitHub installs use
-pushed content. Cloning the source repository alone does not install its skills.
+`mitjasiska/mstack` reads GitHub and `.` reads the current folder. GitHub installs
+use pushed content. Cloning the source repository alone does not install its skills.
 
 Check for updates, then update installed global skills:
 
