@@ -15,10 +15,10 @@ tasks, skills, and pull requests fit together.
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
 - [start-linear-issue](skills/development/start-linear-issue/SKILL.md): fetch a full
-  Linear task specification and pass it to the generic executor in the same thread.
-- [execute-task](skills/development/execute-task/SKILL.md): prepare or resume a task
-  worktree, implement in the main thread, and coordinate independent review,
-  from direct instructions, documents, research, conversation, or an adapter brief.
+  Linear task specification and pass it to the single-task executor.
+- [execute-task](skills/development/execute-task/SKILL.md): run or resume a single
+  mstack task in a visible T3 thread with an isolated worktree, one implementer
+  and independent review.
 - [execute-task-stack](skills/development/execute-task-stack/SKILL.md): coordinate
   an ordered queue in separate task threads, with per-task models and requested
   publication/merging; verify each landed result before starting the next task.
@@ -66,98 +66,69 @@ asks for clarification or returns a clearly labeled draft before writing to Line
 
 Draft-only requests are supported. Creating an issue does not start implementation.
 
-To execute an issue, open one ordinary thread in the target code project with
-**Local/current checkout** selected:
+### Start a single task with mstack
+
+After [setup](#mstack-setup), ask in the target T3 Code project. For a selected
+Linear issue, replace the example identifier.
 
 ```text
 $start-linear-issue DEV-123
+Run the mstack Workflow in a new task thread with implementation and review delegates.
 ```
 
-Replace the example identifier with the selected issue. The starter fetches its
-full specification and relevant context, then follows `execute-task`. The executor
-names the thread with the canonical identifier, such as `DEV-123`, and creates a
-branch such as `dev-123-fix-login-timeout` before handing off to the worktree. An
-already matching attachment keeps its branch even if the title changes. The
-executor verifies the selected base/setup and consumes the supplied snapshot.
-Immediately before first implementation, its main agent moves the selected issue
-to In Progress and verifies the result, preserving an already Started status.
-The reviewer needs no Linear access; Done remains with Linear's GitHub merge automation.
-
-Outside Linear, invoke the executor directly in the target project, for example:
+For direct work, give the outcome or refer to a document or agreement.
 
 ```text
-$execute-task
+$execute-task Run the mstack Workflow in a new task thread with delegates.
 Add a retry button for failed uploads. Retry only the failed file and preserve
 successful uploads. Maximum 3 passes.
 ```
 
-Or reference existing task material:
+The default is a separate ordinary task thread and worktree. The planner keeps
+its title, checkout and availability. The examples include explicit permission
+for hosts that require it. To reuse the invoking thread for one start, say
+`$execute-task Run the mstack Workflow with delegates in this thread. Implement
+what we just agreed.` The executor captures essential local drafts before
+handing an unattached thread off to a task worktree. Repeat starts and resumes use the existing
+task wherever it lives. Conversation length never changes routing.
 
-```text
-$execute-task Implement the proposal in docs/upload-retries.md. Maximum 8 passes.
-```
+Direct work needs no Linear access. You can explicitly select a tracker while
+supplying your own specification. For tracked work the task thread takes the
+canonical identifier as its title. After startup checks and immediately before
+implementation, its orchestrator verifies the issue is eligible and moves it to
+In Progress, preserving a Started status or your instruction to skip the write.
+Linear's GitHub merge automation owns Done.
 
-`$execute-task Implement what we just agreed` uses the available conversation.
-The executor reads referenced sources and forms the same task brief for every
-input: outcome, acceptance criteria, scope, constraints, dependencies, and source
-provenance. It resolves material gaps without requiring a tracker or asking you
-to repeat available information. Local/uncommitted research needed after handoff
-is captured in the brief before changing worktrees. A direct task without a selected
-Linear tracker performs no Linear lookup or write. You can explicitly select an
-issue for tracking while supplying the implementation instructions manually.
+### Steer and resume
 
-The main task agent prepares the workspace, implements, validates, manages reviews,
-and makes all corrections itself. Every round uses a fresh independent reviewer
-by default, including after corrections. Each reviewer receives only the
-specification, genuine user/repository constraints, and neutral workspace/base/access
-metadata. Prior findings, verdicts, dispositions, implementation history, and the
-main conversation stay in the main thread. Both roles use
-the prepared worktree, including uncommitted changes, sequentially.
+Use the task thread for progress and decisions. For example, say “Show the
+current step, review count and blockers”, “Pause after this operation”, “Stop
+now”, “Keep the API unchanged”, “Maximum 3 reviews total” or “Allow 2 more”.
+The orchestrator distinguishes queued instructions from confirmed effects. A
+running operation can finish before a message arrives. Pausing preserves its
+result. Stopping cancels unnecessary workers and preserves partial work.
 
-This matches current T3 instructions requiring a new `delegate_task` for every
-review/recheck; no reviewer-policy override is needed. An explicit reuse request
-still needs its conflict with those instructions resolved before dependent work.
-Other host requirements still apply, including a brief without forced implementation
-history. See the [T3 Code decision](docs/development/WORKFLOW.md#t3-code-decision-2026-11-02)
-for the preferred future workflow and upstream context.
+One implementer makes changes and validates them. The orchestrator evaluates
+findings and returns corrections to the same worker, handling small fixes
+itself where T3 requires. A fresh reviewer checks each snapshot in the shared
+worktree. For web work both roles exercise the required browser flows. Defaults
+are Astra extra-high for implementation and Sol extra-high for review. Specify
+role models, reasoning or per-round review choices in the request. Unsupported
+choices are reported before dependent work.
 
-For web tasks, the implementer exercises affected flows in a browser and the reviewer
-verifies them independently. Browser tools/access requirements travel with the task;
-unverified required behavior blocks approval even when code inspection or tests pass.
+The default limit is five reviews per task. A dispatched attempt counts even if interrupted.
+Approval with all required checks ends the loop. A repeated material dispute
+without progress, blocker or exhausted budget holds the task with open findings
+and no extra correction. Use `$execute-task Resume this task` in the task thread
+after interruption or pause. Repeat the Linear starter for a source refresh.
+A dispute needs a decision or new evidence and an exhausted budget needs an
+explicit extension. A generic resume preserves completed and stopped outcomes.
 
-Supply settings in ordinary text alongside either invocation, for example:
+See the [workflow contract](docs/development/linear-task-workflow.md#single-task-routing)
+for checkpoints and recovery and the [validation record](docs/development/mstack-validation.md)
+for test coverage and limitations.
 
-```text
-$start-linear-issue DEV-123
-Use Astra extra-high for implementation and Sol extra-high for review.
-Do 3 passes maximum.
-```
-
-The role defaults are Codex Astra (`gpt-6-astra`) for implementation and Codex Sol
-(`gpt-6.1-sol`) for review, both at extra-high reasoning. You can override either
-role's provider/model/options or specify a reviewer model per round. Implementation
-selection applies to the main task thread. A configuration change takes effect for
-subsequent work only after the resumed run's selection is verified; it does not
-change the already-running model. Unsupported selections or reviewer reconfiguration
-are reported without substitution.
-
-The default cap is five review rounds, stopping early on approval, including approval
-with only optional suggestions. "Start the task, maximum 8 passes" uses eight total
-rounds when the task is established; "maximum 3 passes" uses three. Each pass includes
-implementation or corrections followed by review under the selected policy. A limit
-reached with findings returns them without an extra correction pass. Repeated material
-disputes without new evidence stop for your decision. Resume retains settings,
-review IDs for recovery, findings/dispositions, and attempts used. An old defaulted
-reuse policy automatically becomes fresh-each-round for subsequent reviews; explicit
-reuse remains subject to host compatibility. A new maximum is a total cap unless you
-request more passes. A generic resume does not reopen a stopped loop.
-
-When continuation is scheduled, the main agent resumes automatically in the same
-thread. An interruption marker can appear at handoff and does not prove success
-or failure. If no continuation starts, use `$execute-task Resume this task` in that
-thread, or repeat `$start-linear-issue` to refresh its source. Recovery checks and
-reuses the matching attachment. A worktree can exist
-even when continuation scheduling failed.
+### Delivery
 
 To publish completed work, invoke the standalone delivery skill:
 
@@ -169,7 +140,7 @@ You can also authorize delivery at task startup:
 
 ```text
 $start-linear-issue DEV-123
-Maximum 3 passes.
+Run the mstack Workflow in a new task thread with delegates. Maximum 3 passes.
 After review approval and successful required checks,
 commit the changes, push the task branch, and use file-pr to open a ready PR.
 ```
@@ -247,8 +218,9 @@ After approval and required checks, commit, push, publish, monitor, and merge ea
 Replace the example tasks with your selections. The skill accepts any positive
 queue length, Linear or direct briefs, queue defaults, and per-task role overrides;
 see its [full input example](skills/development/execute-task-stack/references/intake.md).
-Only one item is active through integration. Each task keeps its normal executor
-and publication workflow; the coordinator follows shared `merge-pr` for integration
+Only one item is active through integration. Stack items retain their existing
+main-thread implementation and publication route outside mstack. The coordinator
+follows shared `merge-pr` for integration
 and retains ordering, checkpoints, budgets, and bounded owner repairs. It advances
 only after a fresh forge read and fetched integration ref prove the merge. The next worktree starts from that
 freshly observed target. Execution-only requests stop at the first reviewed proposal
@@ -302,6 +274,28 @@ restart the agent session in T3 Code and confirm the skills appear in its picker
 T3 and delegation tools are required for execution; Linear is needed for the
 adapter/authoring workflows and a selected issue's pending start transition.
 Untracked direct tasks and reviewers need no Linear access.
+
+### mstack setup
+
+Single-task execution needs the T3 CLI and server on the same environment,
+Workflows support, and permission to delegate in the task worktree. The skill
+installer only supplies the source definition. An authorized operator must also
+make the [workflow](skills/development/execute-task/workflows/mstack-implementation.ts)
+available to the server.
+
+1. Inspect existing runs, enabled state, definition names and versions. Preserve
+   existing definitions and unfinished runs. Enable **Settings → Labs → Workflows**
+   only when authorized.
+2. Load the bundled `mstack-implementation.ts` through the Workflows editor or
+   place the reviewed file in the server's workflows directory (normally
+   `~/.t3/workflows`, subject to `T3CODE_HOME` and `T3CODE_WORKFLOWS`). Verify
+   registration without errors and confirm `t3 workflow list --json` succeeds.
+   Keep the installed skill and active definition in sync. Preserve registered
+   versions needed by existing runs.
+3. Start through a skill. It verifies the destination before starting the run.
+   The workflow continues that existing thread. A disabled or missing workflow
+   blocks new mstack work. Stack coordination and standalone PR skills keep their
+   own entry points.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>

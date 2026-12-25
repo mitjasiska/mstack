@@ -29,7 +29,7 @@ stable thread-recorded key without inventing a tracker identity. Preserve that k
 and its workspace association across title changes and resumes.
 
 For web tasks, explicitly request browser inspection and exercise of the affected
-flows by the main implementer and independent browser verification by the reviewer.
+flows by the implementer and independent browser verification by the reviewer.
 Include those flows, required browser tools/access, the app environment to exercise,
 and applicable repository/host browser instruction pointers. Preserve explicit user
 validation constraints. Code inspection and mocked tests alone do not establish
@@ -39,27 +39,26 @@ The specification describes required behavior and authoritative decisions, not a
 preferred implementation narrative. Genuine user/repository architecture constraints
 belong here. Separate optional design suggestions, previous implementation reports,
 claimed check results, reviewer findings, and implementer objections as execution
-context for the main task agent. Source comments may contain both; retain
+context for the orchestrator. Source comments may contain both; retain
 actual specification decisions with provenance while excluding implementation
 discussion from the reviewer brief. Resolve conflicting or unclear authority before
 affected implementation, without asking the user to repeat available context.
 
 ## Execution context
 
-Record requested main-thread/reviewer models/options, reviewer policy, pass limit,
+Record requested implementer/reviewer models/options, reviewer policy, pass limit,
 selected base and naming rules, verified workspace/base/setup evidence, and
 existing/unrelated work. Preserve any explicit Linear tracking selection, verified
 issue identity, user status constraints, and start outcome separately from source
 kind; a manually supplied specification does not imply a tracker. Keep per-round
 reviewer identities, observed/configured model selections,
 implementation reports, validation claims, finding dispositions, and round counters
-in the main thread. They are not part of the reviewer specification and must not be
+in the task thread. They are not part of the reviewer specification and must not be
 smuggled into it as acceptance criteria.
 
-The continuation preserves both sections for the main implementer/coordinator.
-Every round's fresh reviewer receives only the specification and neutral metadata
-defined in the role contract, without prior review history or the main thread's
-execution context.
+The orchestrator receives both sections. Send the implementer the applicable
+instructions and evidence. Each reviewer receives the bounded independent
+[review brief](roles.md#reviewer), including any host-required recheck context.
 
 For source changes, refresh through the adapter or actual document as appropriate.
 Record a revised specification and reconcile active work before dispatch; approval

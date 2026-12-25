@@ -1,0 +1,186 @@
+// Run with Node 24 and a prepared T3 v0.1.17 source tree (see mstack-validation.md).
+import assert from "node:assert/strict"
+import { createRequire } from "node:module"
+import { resolve } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+
+if (!process.argv[2]) throw new Error("Usage: node tests/mstack.mjs <T3 source root>")
+const grader = resolve(process.argv[2], "evals/workflow-authoring/grade.ts")
+const { grade } = await import(pathToFileURL(grader))
+const Effect = await import(pathToFileURL(createRequire(grader).resolve("effect/Effect")))
+const workflow = "mstack-implementation"
+const source = fileURLToPath(new URL("../skills/development/execute-task/workflows/" + workflow + ".ts", import.meta.url))
+const input = {
+  project: "project", task: "task", threadId: "visible", tree: "/work", branch: "task",
+  base: "ab".repeat(20), executor: "/skills/execute-task/SKILL.md", brief: "message-1",
+}
+
+function scenario(name, replies, expected, options = {}) {
+  const turns = []
+  const effects = new Map()
+  let interrupted = false
+  let late = false
+  return {
+    name,
+    agent({ origin: { runId, step }, thread, launch }) {
+      assert.equal(thread, input.threadId)
+      assert.equal(launch, undefined)
+      if (step.startsWith("finish-")) {
+        return { output: { result: options.finish ?? "reported",
+          control: options.finishControl ?? "continue", decision: "handback" } }
+      }
+      const dispatch = runId + "/" + step
+      if (!effects.has(dispatch)) {
+        const review = step.startsWith("review-")
+        const reply = replies[effects.size]
+        assert.ok(reply, "unexpected work " + step)
+        turns.push(review ? "R" : "I")
+        effects.set(dispatch, {
+          dispatch, result: review ? "approved" : "ready", control: "continue",
+          child: review ? "reader-" + step : "writer", taskId: "task-" + step,
+          decision: "receipt-" + step, snapshot: "diff", limit: options.limit ?? 5,
+          open: [], disputed: [], progress: [], resolved: [], ...reply,
+        })
+      }
+      if (step === options.interrupt && !interrupted) {
+        interrupted = true
+        return { ending: "stopped", detail: "interrupted" }
+      }
+      if (step === options.late && !late) {
+        late = true
+        return {} // Original request never accepted the result. Reuse it on correction.
+      }
+      return { output: effects.get(dispatch) }
+    },
+    check: Effect.fn(function* (world) {
+      const payload = { ...input, limit: options.limit, used: options.used }
+      const start = (engine, key = "task") => engine.start(workflow, payload, { idempotencyKey: key })
+      const reach = (engine, id, released) => engine.waitFor(id, run =>
+        ["completed", "stopped", "paused"].includes(run.status) ||
+        (run.status === "waiting" && run.detail !== released && run.detail?.startsWith("resume-"))
+      ).pipe(Effect.timeout("8 seconds"))
+      const id = yield* world.server(Effect.fn(function* (engine) {
+        const { runId } = yield* start(engine)
+        const run = yield* reach(engine, runId)
+        if (options.interrupt) assert.equal(run.status, "paused")
+        if (options.release) assert.equal(run.status, "waiting")
+        return runId
+      }))
+      // Reload the actual workflow module and journal against the same temporary database.
+      yield* world.server(Effect.fn(function* (engine) {
+        assert.equal((yield* start(engine)).runId, id)
+        if (options.interrupt) yield* engine.resume(id)
+        let released
+        if (options.release) {
+          const [{ value: before }] = yield* engine.stored("mstack/v1/")
+          assert.equal(before.hold || before.control, options.release)
+          released = before.dispatch
+          const address = { runId: id, wait: before.dispatch }
+          const data = { decision: "user-2", limit: options.newLimit ?? before.limit,
+            resume: options.resume ?? before.control !== "continue" }
+          yield* engine.signal(address, data, { id: "release" })
+          yield* engine.signal(address, data, { id: "release" })
+        }
+        const run = yield* reach(engine, id, released)
+        const [{ value: state } = {}] = yield* engine.stored("mstack/v1/")
+        const held = expected.hold || expected.control
+        assert.equal(run.status, expected.status ?? (held ? "waiting" : "completed"), run.detail)
+        assert.equal(turns.join(""), expected.turns)
+        if (expected.used !== undefined) {
+          assert.equal(state.used, expected.used)
+          assert.equal(state.limit, expected.limit ?? options.limit ?? 5)
+          assert.equal(state.hold, expected.hold ?? "")
+          assert.equal(state.control, expected.control ?? "continue")
+          assert.equal(state.phase, expected.phase ?? "approved")
+          if (expected.open) assert.deepEqual(state.open, expected.open)
+        }
+        if (options.conflict) {
+          const other = yield* start(engine, "wrong-key")
+          assert.equal((yield* reach(engine, other.runId)).status, "stopped")
+          assert.equal((yield* engine.stored("mstack/v1/"))[0].value.run, id)
+        }
+      }))
+      const finish = options.finish || (!expected.phase && !expected.status)
+      assert.equal(world.turns.length, replies.length + Number(!!options.interrupt) +
+        Number(!!options.late) + Number(!!finish))
+      return []
+    }),
+  }
+}
+const changes = { result: "changes", open: ["F1"] }
+const fixed = { resolved: ["F1"] }
+const dispute = { ...changes, disputed: ["F1"] }
+const stopped = { status: "stopped" }
+const scenarios = [
+  scenario("approval and conflicting start", [{}, {}], { turns: "IR", used: 1 }, { conflict: true }),
+  scenario("correction", [{}, changes, {}, fixed], { turns: "IRIR", used: 2 }),
+  scenario("small parent correction", [{}, changes, { child: "visible" }, fixed], { turns: "IRIR", used: 2 }),
+  scenario("no progress", [{}, dispute, {}, dispute],
+    { turns: "IRIR", used: 2, phase: "implement", hold: "dispute", open: ["F1"] }),
+  scenario("new evidence", [{}, dispute, {}, { ...dispute, progress: ["F1"] }, {}, fixed],
+    { turns: "IRIRIR", used: 3 }),
+  scenario("last attempt", [{}, changes],
+    { turns: "IR", used: 1, phase: "implement", hold: "limit", open: ["F1"] }, { limit: 1 }),
+  scenario("explicit extension", [{}, changes, { limit: 3 }, { limit: 3, ...fixed }],
+    { turns: "IRIR", used: 2, limit: 3 }, { limit: 1, newLimit: 3, release: "limit" }),
+  scenario("reduce mid-review", [{}, { ...changes, limit: 1 }],
+    { turns: "IR", used: 1, limit: 1, phase: "implement", hold: "limit" }),
+  scenario("pause with completed work", [{ control: "pause" }, {}],
+    { turns: "IR", used: 1 }, { release: "pause" }),
+  scenario("stop before dispatch", [{ control: "stop", result: "incomplete", child: "", taskId: "" }],
+    { turns: "I", used: 0, phase: "implement", control: "stop" }),
+  scenario("stale and stopped", [{}, { snapshot: "other", control: "stop" }],
+    { turns: "IR", used: 1, phase: "implement", control: "stop", hold: "stale" },
+    { release: "stale", resume: false }),
+  scenario("contradictory approval and stopped", [{}, { open: ["F1"], control: "stop" }],
+    { turns: "IR", used: 1, phase: "review", control: "stop", hold: "blocked", open: ["F1"] }),
+  scenario("pause during repeated dispute", [{}, dispute, {}, { ...dispute, control: "pause" }],
+    { turns: "IRIR", used: 2, phase: "implement", control: "pause", hold: "dispute", open: ["F1"] }),
+  scenario("review blocked after dispatch", [{}, { result: "blocked" }],
+    { turns: "IR", used: 1, phase: "review", hold: "blocked" }),
+  scenario("interrupted review", [{}, {}], { turns: "IR", used: 1 }, { interrupt: "review-2" }),
+  scenario("late child result", [{}, {}], { turns: "IR", used: 1 }, { late: "review-2" }),
+  scenario("forgotten finding", [{}, changes, {}, { resolved: [] }],
+    { turns: "IRIR", used: 2, phase: "review", hold: "blocked", open: ["F1"] }),
+  scenario("stale approval", [{}, { snapshot: "other" }],
+    { turns: "IR", used: 1, phase: "implement", hold: "stale" }),
+  scenario("snapshot changed before dispatch", [{}, { result: "stale", taskId: "", child: "", snapshot: "changed" }],
+    { turns: "IR", used: 0, phase: "implement", hold: "stale" }),
+  scenario("approval with required items", [{}, { open: ["F1"] }],
+    { turns: "IR", used: 1, phase: "review", hold: "blocked", open: ["F1"] }),
+  scenario("pause after last review", [{}, { control: "pause" }],
+    { turns: "IR", used: 1 }, { limit: 1, release: "pause" }),
+  scenario("stale at delivery", [{}, {}],
+    { turns: "IR", used: 1, phase: "implement", hold: "stale" }, { finish: "stale" }),
+  scenario("delivery blocked and stopped", [{}, {}],
+    { turns: "IR", used: 1, phase: "finish", control: "stop", hold: "blocked" },
+    { finish: "blocked", finishControl: "stop" }),
+  scenario("budget carried", [], { turns: "", used: 5, phase: "implement", hold: "limit" }, { used: 5 }),
+  scenario("invalid cap", [], { turns: "", ...stopped }, { limit: 0 }),
+  scenario("wrong request", [{ dispatch: "other" }], { turns: "I", ...stopped }),
+  scenario("second writer", [{}, changes, { child: "other" }], { turns: "IRI", ...stopped }),
+  scenario("writer self-review", [{}, { child: "writer" }], { turns: "IR", ...stopped }),
+  scenario("reviewer reused", [{}, changes, {}, { child: "reader-review-2" }], { turns: "IRIR", ...stopped }),
+  {
+    name: "independent budgets in one store",
+    agent() { throw new Error("No work allowed at either cap") },
+    check: Effect.fn(function* (world) {
+      yield* world.server(Effect.fn(function* (engine) {
+        for (const [task, limit] of [["a", 1], ["b", 8]]) {
+          const { runId } = yield* engine.start(workflow,
+            { ...input, threadId: task, task, limit, used: limit }, { idempotencyKey: task })
+          assert.equal((yield* world.reaches(engine, runId, "waiting")).value.detail, "resume-1")
+        }
+        const rows = yield* engine.stored("mstack/v1/")
+        assert.deepEqual(rows.map(({ value: s }) => [s.task, s.used, s.limit, s.hold]),
+          [["a", 1, 1, "limit"], ["b", 8, 8, "limit"]])
+        assert.equal(world.turns.length, 0)
+      }))
+      return []
+    }),
+  },
+]
+const problems = await grade(source, { id: workflow, source, task: "mstack", scenarios })
+for (const problem of problems) console.error(problem)
+if (problems.length) process.exitCode = 1
+else console.log("Passed", scenarios.length, "T3 workflow scenarios with simulated agent replies")
