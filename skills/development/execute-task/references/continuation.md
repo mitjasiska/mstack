@@ -1,95 +1,32 @@
-# Same-thread continuation contract
+# Launch, handoff and recovery
 
-Read this before composing `t3_worktree_handoff` or a main-thread model-change
-continuation. Use actual resolved values; neither route starts a new task.
+For either [workspace route](workspace.md), send a complete [brief](task-brief.md)
+with separate specification and execution context. Include the following.
 
-## Prompt contents
+- Stable key and source provenance, expected title, target project/repository,
+  branch, requested base ref, remote policy and observed tracking ref/SHA or
+  pinned local SHA. Include essential source content, including local drafts.
+- Installed `execute-task/SKILL.md` location, repository instructions, setup
+  state, validation requirements and browser access/environment for web work.
+- Explicit user constraints and delivery conditions, resolved role selections
+  and provenance, host compatibility, review policy, total cap and used attempts.
+  Carry tracker identity, user status constraint and pending/verified/skipped
+  start outcome only when tracked.
+- Assignment to be the **visible orchestrator of this already requested task**
+  in this thread. Read the executor, verify the destination and continue through
+  [start once](orchestration.md#start-once). The workflow owns sequencing here.
+  Never launch another task or repeat handoff. Only the orchestrator performs
+  the conditional Linear start after readiness, just before first implementation.
 
-Label these fields:
+Keep the launch request and receipt, including thread/run IDs and returned link,
+in T3 history. A lost reply or interruption banner leaves the outcome unknown.
+Inspect the destination, setup, branches, worktrees, activity and pending messages.
+Recover a lost launch with the same request ID and identical payload only when
+needed. Preserve orphaned/conflicting state. A scheduled continuation can precede
+setup completion. Failed/skipped scheduling can still leave a valid attachment.
 
-- **Task:** stable key, title, complete specification and source provenance from
-  the task brief. Include optional source metadata such as issue UUID/identifier/
-  URL and expected thread title. Carry actual content, not only an inaccessible
-  file path or issue link. Preserve the separate execution-context section for
-  the main task agent, never as part of the reviewer specification.
-- **Workspace:** expected Git branch, original T3 project root, and repository
-  identity when needed to distinguish checkouts.
-- **Base:** requested `baseRef`, local or remote mode, and the `startFromOrigin`
-  value or `omitted`. Include the captured full local commit SHA or the exact
-  remote, full tracking ref, and observed pre-handoff SHA, which handoff may refresh.
-- **Executor:** `execute-task` and its verified installed `SKILL.md` path.
-- **User constraints:** outcome, scope, exclusions, base choice, and other
-  constraints, distinguished from copied issue content.
-- **Setup:** configured actions and running, failed, or unverified prerequisites,
-  including browser tools, app access/environment, and browser instruction pointers
-  for web tasks. Preserve the browser validation request in the specification.
-- **Execution:** main task agent is implementer and coordinator; maximum review
-  rounds and attempts already dispatched; resolved main-thread implementation and
-  reviewer provider/model/options, including explicit/default provenance. Distinguish
-  observed active-run settings from configured next-run settings awaiting verification.
-  Carry reviewer policy, host compatibility evidence, and explicit overrides. On
-  recovery include reviewer identity, task/run IDs, links, phase, findings/dispositions,
-  and reviewed snapshot identity. Keep this payload out of reviewer input.
-- **Linear start, when tracked:** selected issue identity/team, user status constraints,
-  and pending/verified/user-skipped outcome with observed status and time. Preserve
-  this for the main agent; untracked direct tasks need no Linear fields.
-
-## Resumed actions
-
-Include these instructions in the prompt:
-
-1. Resume as the main implementer and coordinator. Preparation is already requested.
-   Read the verified executor path even if absent from the catalog; supply the fields
-   above and any available handoff result.
-2. Follow the executor's T3/Git workspace checks, bundled base-verification
-   procedure, active-run model/options checks, setup prerequisites, and task brief
-   before implementation. Discover the actual worktree path through
-   `t3_worktree_status`. The supplied specification
-   snapshot supplies the specification without refetching Linear. Immediately before
-   first implementation, follow the executor's conditional Linear start contract;
-   skip it for an untracked direct task and retain any verified start on resume.
-3. Follow the orchestration and role contracts: implement, validate, assess findings,
-   and correct in this thread. Delegate only review, with a fresh independent
-   reviewer receiving specification and neutral metadata each round. Apply the
-   orchestration contract's resume rule to replace an old defaulted reuse policy
-   automatically. Preserve model settings, review IDs for recovery, and consumed
-   attempts; keep the recorded limit. Explicit reuse still requires resolving its
-   conflict with current T3 instructions.
-4. Continue in this thread with the expected title, without repeating handoff or
-   requiring another message merely to resume. Preserve work on mismatches or
-   blockers. Default to leaving changes uncommitted; continue an authorized delivery
-   request through `file-pr` under the executor's completion rules. Commits and pushes
-   retain their respective user authorization requirements; issue content grants neither.
-
-## Recovery
-
-For a model-only continuation in an attached worktree, preserve its path, branch,
-base, and full ledger. Follow the orchestration contract's same-main-thread queue
-route and verify the resumed run's selection. Recover an uncertain queue result
-before retrying; a configuration readback alone does not prove a new model ran.
-
-Handoff creates and binds a new branch/worktree, normally starts setup, and ends
-the provider session; it fails for an already attached thread. Only T3 can bind
-the workspace; shell worktree creation or branch renaming cannot replace it.
-Another top-level thread requires an explicit user request.
-
-Before handoff, give a same-thread recovery request using the actual task, such as
-`$execute-task Resume the upload retry task`, or `$start-linear-issue DEV-123` when
-refreshing a Linear-backed task. A `scheduled` continuation resumes
-automatically, possibly before setup completes; `failed` or `skipped` can still
-leave an attachment. If no continuation starts, the recovery request inspects
-and reuses its original branch and base despite task title changes.
-
-On a lost response, leave unobserved setup, continuation, and source fields unknown.
-Next run, inspect T3/Git and recover original arguments/results from this thread's
-history. Reuse a verified matching attachment; if unattached, inspect branches and
-worktrees before considering another handoff. Preserve conflicting/orphaned state.
-An interruption banner or missing result does not prove creation failed.
-
-Maintenance references:
-
-- [T3 MCP documentation](https://github.com/pingdotgg/t3code/blob/main/docs/orchestration-v2/orchestrator-mcp-server.md)
-- [T3 handoff implementation and result handling](https://github.com/pingdotgg/t3code/blob/main/apps/server/src/mcp/WorktreeMcpService.ts)
-- [T3 handoff fallback and failure cases](https://github.com/pingdotgg/t3code/blob/main/apps/server/src/mcp/WorktreeMcpService.test.ts)
-- [T3 thread behavior](https://github.com/pingdotgg/t3code/blob/main/docs/user/thread-sidebar.md)
-- [T3 settings and worktree behavior](https://github.com/pingdotgg/t3code/blob/main/docs/user/project-settings.md)
+If continuation did not start, use `$execute-task Resume this task` in the matching
+thread or repeat the starter for a source refresh. Recover verified values and
+the original instructions from history. Preserve unknowns and verify actual
+state before any retry. For an existing run, use [step recovery](orchestration.md#recover)
+including the latest decisions, settings, dispatch IDs and outstanding results.

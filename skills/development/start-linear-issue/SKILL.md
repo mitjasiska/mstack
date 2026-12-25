@@ -1,14 +1,14 @@
 ---
 name: start-linear-issue
-description: Fetch a selected Linear issue's full specification and execution context, then pass a task brief to execute-task in the current T3 Code thread. Use for starting or resuming work from Linear.
+description: Fetch a selected Linear issue's full specification and execution context, then pass a task brief to execute-task for a visible mstack task in T3 Code. Use for starting or resuming work from Linear.
 ---
 
 # Start Linear Issue
 
-This is the Linear adapter. Fetch the task here, then follow the installed
-`execute-task` in this same agent and thread. That executor owns workspace
-preparation, thread naming, continuation, main-thread implementation/corrections,
-and review coordination.
+Fetch one issue and pass its snapshot to the installed `execute-task`. It owns
+thread and workspace routing, the workflow, implementation and review. Preserve
+an explicit “in this thread” only for this start. By default a new task opens
+in its own visible thread and worktree.
 
 ## Fetch the selected issue
 
@@ -46,7 +46,7 @@ canonical identifier, URL, team, source title, current target/state, and fetch o
 Use the UUID as stable task identity and the identifier as expected thread title.
 
 Keep implementation suggestions, prior reports, claimed check results, review
-history, and objections separate as execution context for the main task agent.
+history, and objections separate as execution context for the orchestrator.
 Comments that establish actual specification decisions belong in the specification
 with their provenance; implementation narrative does not. If the
 distinction changes scope and is unclear, resolve it before dependent implementation.
@@ -54,17 +54,18 @@ distinction changes scope and is unclear, resolve it before dependent implementa
 Carry the user's implementation/reviewer models/options, reviewer policy, pass
 limit, base choice, exclusions, and other constraints unchanged, including browser
 validation and neutral tools/access/setup instructions. For a resume retain verified
-branch/workspace/base, observed/configured main-thread selection, reviewer identity,
-round counts, and findings/dispositions from this thread. A refreshed title does
-not create a new task or reset execution. Reconcile a changed
-specification with active work before dispatching another pass.
+branch/workspace/base, role selections, worker identities, round counts and
+finding dispositions from the existing task thread and workflow. A title change
+preserves the task and budget. Reconcile a changed specification with active
+work before dispatching another pass.
 
-Follow `execute-task` here with that brief and context. It applies Linear naming
-from the source metadata and resumes or prepares the worktree. The executor owns
+Follow `execute-task` with that brief and context. Route by project and UUID.
+Reuse an existing owner across refreshes and repeated starts. Apply Linear naming
+from the source metadata and resume or prepare the worktree. The executor owns
 moving the selected issue to In Progress immediately before first implementation,
 after its startup checks, under its bundled Linear start contract. Pass any user
 status constraint and retain the start outcome on resume; fetching an issue alone
 does not change its status. Source specification refreshes belong here; the executor
-and reviewer consume the snapshot, with only the main agent performing the conditional
+and reviewer consume the snapshot, with only the orchestrator performing the conditional
 status reads/write. Other Linear writes, commits, pushes, and PR publication retain
 their separate authorization requirements.

@@ -57,17 +57,15 @@ research, or agreed context. For Linear work,
 [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) fetches
 the full issue and passes the same task brief to the executor.
 
-The executor prepares or resumes the worktree, sets the thread title, and queues
-continuation in that same main task thread. Linear metadata selects the canonical
-identifier as title and identifier/title branch naming; direct tasks use a task
-title and branch slug. Continuation preserves the specification snapshot, task
-identity, base, user constraints, models, resolved reviewer policy, review IDs, limit,
-and loop state.
-Resume retains the actual attached branch despite title changes and recovers failed
-continuation after inspecting workspace state. Keep this source checkout separate
-from task worktrees.
+A new single task starts in its own ordinary visible thread and isolated
+worktree. The planning conversation remains available. “In this thread” reuses
+the invoking thread for that start. A repeat uses the same task owner and
+original base. The Linear UUID or a stable direct key associates the task with
+the project. The [executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
+continues the task conversation and records its active operation and decisions
+in T3. See [runtime setup](../../README.md#mstack-setup).
 
-For an ordered queue, use
+For an ordered queue outside mstack, use
 [execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) in a
 coordinator thread. It resolves Linear or direct task briefs and launches each
 item in its own top-level T3 thread with a worktree bound to a freshly fetched,
@@ -85,49 +83,21 @@ The start outcome and user constraints survive continuation and resume; existing
 Started statuses are preserved. Done remains owned by Linear's GitHub automation
 when the linked PR merges, rather than by implementation completion.
 
-The main task agent following `execute-task` implements, validates, coordinates
-review, evaluates findings, and makes every correction itself. It delegates only
-review, sequentially in the same worktree. Every round uses a fresh independent
-reviewer by default. Each review receives only the specification,
-genuine user/repository constraints, and neutral workspace/base/access metadata.
-Prior findings, implementation reports, and the main conversation stay in the main thread.
+In a single task, the visible orchestrator assigns implementation and validation
+to one persistent delegate. Each round a fresh independent reviewer checks the
+same worktree with the writer idle. For web tasks both roles exercise affected
+flows in a browser. The orchestrator weighs evidence, gives the implementer
+actionable corrections, and handles small fixes itself when required by T3.
+Rechecks carry the original brief and any host-required findings and objections.
+Reviewers establish their own evidence.
 
-Model-only requests and explicit "use a fresh reviewer each round" requests proceed
-without reviewer-policy confirmation. This matches current T3 instructions requiring
-new delegates for every review/recheck. An explicit reuse request still needs its
-conflict with T3 resolved; other host constraints, including forced implementation
-history in a reviewer brief, still need checking.
-
-For web tasks, the implementer exercises affected flows in a browser and the
-reviewer independently verifies them. Carry browser requirements and access/setup
-context through handoffs; report unavailable access and unverified behavior honestly.
-Code inspection and mocked tests do not establish browser behavior.
-
-The default is at most five implementer/reviewer rounds, stopping early on
-approval. The user can set the limit and each role's provider, model, and options;
-the role defaults are Codex Astra for implementation and Codex Sol for review,
-both at extra-high reasoning. Implementation selection belongs to the main thread;
-configuration changes require a verified subsequent run, not a claim that the active
-model changed retroactively. Resume preserves model settings, review IDs for recovery,
-and attempts used; an old defaulted reuse policy automatically becomes fresh-each-round
-for subsequent reviews. Optional suggestions are nonblocking. A stalled material dispute
-goes to the user; exhausting the limit leaves the latest reviewed changes and open
-findings without an extra unreviewed correction pass.
-
-Leave the resulting diff ready for review. The
-[Linear/T3 workflow contract](linear-task-workflow.md) contains the detailed
-handoff requirements and verification cases.
-
-#### T3 Code decision (2026-11-02)
-
-T3's injected instructions require a new reviewer for every review/recheck, although
-its runtime supports continuing child conversations. This is the conflict with
-user-defined workflows described in [discussion #26084](https://github.com/pingdotgg/t3code/discussions/26084).
-The user prefers the original independent reviewer to verify corrections, retaining
-its own findings and context. For now, accept fresh reviewers in official T3 Code V2
-with reusable skills and wait for upstream support through official updates. No
-fork, guidance-rewriting proxy, or custom controller is planned; no ETA or delivery
-commitment has been verified.
+The task thread accepts progress queries, scope changes, pauses and decisions.
+A checkpoint and the thread history identify outstanding work after interruption.
+The review limit defaults to five per task. Stop early on valid approval or
+hold for blockers, repeated material disputes without progress or exhaustion.
+Retain all consumed attempts and open findings. Every change needs review before
+approval. See [the workflow contract](linear-task-workflow.md#single-task-routing)
+for roles, controls, handoff and recovery.
 
 ### 5. Review, publish, and merge
 

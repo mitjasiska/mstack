@@ -1,9 +1,10 @@
 # Linear start transition
 
-The main task agent owns this step immediately before first implementation, after
-workspace/base, active-model, readiness, and required setup checks pass. For a new
-worktree it runs in the continuation, never before handoff. Intake, planning,
-workspace creation alone, and review do not start the issue.
+The task orchestrator owns this step immediately before first implementation,
+after workspace, base, active model, readiness and required setup checks.
+For a pending mstack start verify the [read-only readiness assignment](orchestration.md#one-operation-per-turn)
+first. A caller-owned main-thread execution checks the active main model.
+Intake, workspace creation and review alone never start the issue.
 
 ## Determine whether tracking applies
 
@@ -23,8 +24,10 @@ For a selected issue, read its current identity and labels before workspace
 preparation or resuming implementation, even when status writes are excluded or
 a previous start was verified. Verify its identity against this task. If it carries
 `Manual Testing`, preserve its status and report that its checklist requires human
-execution. Stop the agent implementation workflow; conversion to agent work needs
-an explicitly revised scope. Without a selected tracker, skip this lookup.
+execution. Stop the agent implementation workflow. Conversion to agent work needs
+an explicitly revised scope. Also check terminal or archived state and require
+an explicit reopening decision even when a write would be skipped. Without a
+selected tracker, skip this lookup.
 
 Carry the selected issue identity and start outcome in execution context through
 handoffs, corrections, and resumes. Record the verified UUID, team, observed status,

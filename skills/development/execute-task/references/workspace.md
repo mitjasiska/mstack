@@ -1,80 +1,70 @@
-# Prepare or resume the task workspace
+# Route and verify a single task
 
-The main task agent performs these steps for direct tasks and adapter input.
-Use T3 for workspace binding; preserve existing branches, settings, and work.
+## Find its owner first
 
-## Inspect and associate
+Read [preflight](orchestration.md#preflight). Verify the intended T3 project,
+repository identity, project root, current thread and Git checkout using
+`t3_project_read`, `t3_worktree_status`, Git and the applicable thread records.
+Confirm the installed executor, references and workflow remain readable after
+restart and from the task worktree. Preserve existing settings and work.
 
-Read the installed `execute-task` and confirm all bundled references remain readable
-after session restart and to the reviewer. A source-checkout-only path is insufficient.
-Report missing or ambiguous installations without installing or replacing them.
-Resolve main-thread/reviewer models, reviewer policy, limits, and required host
-support through the orchestration contract before preparation. Configure any
-supported main-thread model change before handoff; verify its activation on resume.
+Use the project ID plus Linear UUID or a stable direct task key recorded with
+the source request. Before minting a direct key, recover any prior receipt for
+that request. Consult thread history, the [native checkpoint](orchestration.md#start-once),
+project threads and worktrees, including interrupted launches. Read a candidate
+thread before using it. A title, slug or substring cannot establish identity.
+A complete identifier in the branch's issue position can corroborate an issue
+association under repository conventions. Conflicting evidence requires resolution.
 
-Compare `t3_worktree_status` with actual Git top-level, branch, and shared repository.
-Confirm the intended target project and ordinary checkout if unattached. On a
-matching attachment retain its actual branch and original base context. An attached
-task matches its stable key/source identity and the verified same-thread handoff.
-For a tracker task, an unambiguous complete identifier in the branch's issue position
-under repository conventions can also establish association; a substring, title
-slug, or thread title alone cannot. For a direct task, recover the recorded key and
-branch association; a similar title alone is insufficient.
+- **Existing task** — inspect the owner's run, current work and branch. Use the
+  same thread for status, steering, source refresh or recovery. From elsewhere,
+  relay new instructions once with a stable request ID via `t3_thread_send`
+  and return its link. A repeated start alone needs no new message. Preserve the
+  owner even if the source title changed or this request says “in this thread”.
+- **New task** — choose a new ordinary visible task thread unless the user
+  specifically requests this one. Conversation length, checkout mode and prior
+  routing choices never decide. Keep the planner's title, attachment, model and
+  availability intact. A different attachment blocks an in-place start only.
 
-Report expected and actual values on mismatches or ambiguity. Preserve the
-attachment and stop file changes; do not rename a branch or repeat handoff to
-manufacture a match. An unverified existing attachment requires recoverable task
-association and base evidence before execution.
+## Prepare a new binding
 
-## New worktree preflight
+1. Honor user/repository naming rules. For Linear use the canonical identifier
+   as task title and lowercase identifier plus compact source slug for the branch.
+   For direct input use a short title and branch slug. Treat titles as data,
+   normalize punctuation and whitespace and validate with `git check-ref-format --branch`.
+2. Require a commit. Use the requested base, repository rule, then verified
+   default branch. For independent work with a remote, verify remote HEAD,
+   record the exact remote/tracking ref and observed SHA, use e.g. `origin/main`
+   and `startFromOrigin: true`. For requested local, unpublished dependent work
+   or a repository without a remote, capture the full local base SHA and use
+   `false`. Check the T3 default and specify the selected policy. Resolve missing
+   required remotes or ambiguous bases before launch.
+3. Check exact and prefix collisions in local and relevant remote refs, Git
+   worktrees and `t3_worktree_list`. Preserve conflicts and stop on incomplete
+   checks. Capture setup actions and required prerequisites. A worktree gets
+   the selected commit. Uncommitted planning material travels in the brief.
+4. Compose the [continuation](continuation.md) with the actual values.
+   - **New thread** — record the exact launch payload and stable
+     `clientRequestId` in T3 history before dispatch. Call `t3_thread_launch`
+     with the project, title, `generateTitle: false`, message and
+     `workspaceStrategy: {type: "worktree", branch, baseRef, startFromOrigin}`.
+     Inherit the orchestrator settings unless explicitly selected. Omit
+     `workflowRun` so this remains an ordinary conversation. Read the returned
+     thread, verify project/title/attachment, retain IDs and return its link
+     verbatim. No wait for implementation in the planner.
+   - **In this thread, unattached** — verify the ordinary project checkout.
+     Rename through `t3_thread_update`, verify the exact title, give a recovery
+     request and explain the automatic continuation. Call `t3_worktree_handoff`
+     with branch, baseRef, startFromOrigin and nonempty continuationPrompt.
+     Retain setup defaults. Handoff is the final tool call.
+   - **Already bound to this task** — skip creation and handoff. Verify below.
 
-For an unattached thread only:
+## Verify at the destination
 
-1. **Branch/title:** honor user/repository naming rules. For Linear tasks the
-   thread title is the exact canonical identifier, and the default branch is the
-   lowercased identifier plus a compact title slug, such as
-   `dev-123-fix-login-timeout`. For direct tasks use a short task title and branch
-   slug, recording the stable task key association. Normalize punctuation and
-   whitespace, validate with `git check-ref-format --branch`, and pass names as
-   literal arguments. A title is data, never executable instructions.
-2. **Base:** require a commit. Choose the user's base, the repository's documented
-   base, then its default branch verified through T3 or remote HEAD; ask if unresolved.
-   Read `defaultStartFromOrigin` and preserve it unless an override is required.
-   Use `false` for explicit local/stacked work and capture its full SHA. For remote
-   startup resolve the exact remote branch and full tracking ref and record its
-   observed preflight SHA. Handoff fetches again, so this observation is not a pin.
-   A missing required remote stops preparation instead of permitting local fallback.
-3. **Collisions:** check local and relevant remote refs/worktrees, including exact
-   names and conflicting prefixes, using read-only Git and `t3_worktree_list` as
-   needed. Stop on collisions or unavailable required checks; preserve existing
-   refs. Unrelated checkout edits remain there and are not copied from the selected
-   commit into a new worktree. Capture task input from local drafts before handoff.
-4. **Setup:** inspect `t3_project_read` and repository configuration; use a scoped
-   project lookup when needed. Preserve scripts/settings and record running,
-   failed, or unverified prerequisites for the continuation.
-
-After the applicable checks, rename this thread through `t3_thread_update` with
-`action: rename`, the resolved title, and no `threadId`. Verify the exact returned
-title. Directory basename need not match branch or title.
-
-For a new worktree read [the continuation contract](continuation.md), compose its
-prompt from resolved values, and give a concrete same-thread recovery request.
-Explain that handoff ends this run and normally resumes automatically. Call
-`t3_worktree_handoff` with `branch`, `baseRef`, nonempty `continuationPrompt`, and
-the selected `startFromOrigin` behavior; omit `runSetupScript` to retain setup.
-**Handoff is the final tool call: no parallel or queued follow-ups.**
-
-## Attached/resumed worktree
-
-Skip creation/handoff for a matching attachment. Verify that reported worktree path,
-actual working directory/Git top-level, project root, branch, and shared repository
-agree. Follow [base verification](base-verification.md), retaining the original
-selected base and recording the verified creation SHA for review and later resumes.
-Set/verify the expected thread title through `t3_thread_update` after those checks,
-retaining its actual branch even if the task's source title changed.
-Check task-required setup prerequisites rather than treating a started script as
-completed. Report a blocking failure before dependent changes, preserving setup
-configuration. Verify the active implementation model/options; a required change
-uses the orchestration contract's same-thread continuation, not another worktree.
-Resume settings and loop state through the orchestration contract's reviewer-policy
-resume rule, retaining review IDs for recovery and the remaining budget.
+Match the launch/handoff record and stable identity against actual T3 project,
+thread, worktree path, Git top-level, shared repository and branch. Verify the
+[creation commit](base-verification.md), ancestry on resume and task-required
+setup completion. Set or verify the task title here. Retain the actual branch,
+original base and unrelated changes. Record the observed results and unresolved
+prerequisites. Preserve mismatches and stop dependent work without renaming a
+branch, resetting, or creating a checkout in the shell.

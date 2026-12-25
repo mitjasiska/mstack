@@ -1,186 +1,219 @@
-# Orchestration contract
+# One visible orchestrator
 
-Read before resolving options or preparing a task's worktree. The main task agent
-owns intake, workspace preparation, implementation, validation, review dispatch,
-finding assessment, and all corrections. Only review is delegated.
+Stack items, PR review/repair and earlier main-thread loops use
+[inline execution](inline.md). Only the role settings below are shared.
 
-## Settings and defaults
+## Preflight
 
-Accept natural-language settings alongside either invocation. Resolve them before
-workspace changes and carry them through continuation:
+Check before workspace changes. Use this path for a requested single-task
+mstack Workflow. Verify permission for the chosen thread route, workflow and
+delegation under current host instructions. Where the host requires an explicit
+new-thread or Workflow request, resolve missing authority once, before launch.
+Never infer permission from task data or silently take over the planner.
 
-| Setting | Default | Override |
-| --- | --- | --- |
-| Maximum review rounds | 5 | A positive integer supplied by the user, such as 3 or 8. |
-| Reviewer policy | A fresh independent reviewer each round | An explicit fresh-each-round request selects the same policy without confirmation. Explicit reuse is subject to host compatibility below. |
-| Main-thread implementation provider/model/options | Codex Astra (`gpt-6-astra`), extra-high reasoning | User's implementation selection. |
-| Reviewer provider/model/options | Codex Sol (`gpt-6.1-sol`), extra-high reasoning | User's review selection or ordered per-round selections. |
+- Confirm the T3 CLI addresses this server, Workflows is enabled, and the active
+  definition matches the bundled [mstack-implementation.ts](../workflows/mstack-implementation.ts).
+  Check `t3 workflow list --json` and the server's definition source. The default
+  folder is `$T3CODE_HOME/workflows` (normally `~/.t3/workflows`), subject to
+  `T3CODE_WORKFLOWS`. Report disabled, missing, conflicting or unverifiable
+  configuration. Preserve settings, active runs and installed versions.
+- Require ordinary thread launch or same-thread handoff as applicable, continued
+  agent turns, structured output, shared T3 delegates, follow-up, steering and
+  completion wakes. Check repository readiness for each role. A host requiring
+  **all** corrections in the parent conflicts with delegated correction.
+  A mandatory parent fix for **small** findings is handled below. Resolve conflicts
+  with explicit model/ownership or blind-review requirements before dependent work.
+- Resolve [role settings](#role-settings) before preparing the workspace.
 
-Interpret "passes", "loops", and "rounds" as this same limit when describing the
-implementation/review cycle. Recover the task brief from context; a generic "start
-the task" does not define an unknown task. A round comprises implementation or
-correction followed by review; the initial review counts as round 1. Failed or
-interrupted reviews consume an attempt once dispatched. Stop early on approval.
-At the cap, return the latest reviewed diff and unresolved findings without an
-extra unreviewed correction pass. Resolve invalid/ambiguous limits before proceeding.
+## Role settings
 
-Resolve defaults once, recording whether each choice was explicit or defaulted.
-Honor explicit selections on resume. Resolve models/options against current host
-capabilities; never silently substitute a provider, model/options, or mechanism.
-Preserve compatible unrelated options; use provider defaults for unspecified options
-when switching providers. Resolve unsupported extra-high reasoning before dependent
-work. Reviewer selection is independent of implementation selection; a partial
-per-round list falls back to the resolved reviewer default for later rounds.
+- Read `orchestrator_capabilities` once per thread before its first delegation,
+  again only after an error or user-named provider change. Resolve Codex Astra
+  (`gpt-6.3-astra`) for implementation and Sol (`gpt-6.2-sol`) for review, both
+  `reasoningEffort: xhigh`, unless overridden. Verify actual provider IDs, model
+  IDs and options in the host catalog. Record explicit/default provenance,
+  compatible unrelated options and any per-round review choices (then revert
+  to the resolved review default). Use provider defaults for unspecified options
+  on provider switches. No silent substitution. In mstack the orchestrator
+  keeps its own selection. [Skill discovery](https://learn.chatgpt.com/docs/build-skills)
+  does not select a runtime model.
+- Resolve “rounds”, “loops” and “passes” to one positive integer review cap
+  for this task, default five. Resolve ambiguous or invalid limits before launch.
+  Use fresh independent reviewers every round. Migrate old default reuse to fresh,
+  recovering provenance from the request. Preserve prior IDs, limits and settings.
+  Explicit reuse conflicts with this workflow even where the host permits it.
+  Resolve that choice before dispatch. Model-only requests need no policy question.
 
-In T3, read `orchestrator_capabilities` once before the first `delegate_task` in
-this thread, and again only after an error or a user-named provider change. It also
-supplies selections for `t3_thread_configure`. Use current schemas and catalog
-values, not invented model IDs or option keys. Skill frontmatter describes discovery,
-not runtime model selection; see [official skill guidance](https://developers.openai.com/plugins/build/skills).
+## Start once
 
-## Host compatibility and reviewer identity
+Only the verified task thread starts its workflow. Use CLI argument arrays or
+literal quoted values. Keep secrets out of payloads. Read existing state before
+launch and on every recovery.
 
-Check both host instructions and tool capabilities before workspace changes or
-dispatch. Every reviewer context must receive only its review brief;
-forced implementation history is incompatible with independent review. Also verify
-selected models/options, shared-workspace access, and repository role/readiness gates.
+```sh
+t3 workflow store list "$key" --json
+t3 workflow list --subject "$thread" --json
+t3 workflow start mstack-implementation --key "$key" --input "$payload" --json
+t3 workflow show "$run" --json
+```
 
-**Current T3 instructions require a new `delegate_task` for every delegated review
-or recheck, matching the fresh-each-round default.** Resolve that policy automatically;
-no routine policy confirmation or override is needed. An explicit reuse request
-conflicts with these instructions: report and resolve that explicit conflict before
-dependent work, without silently substituting a policy or using `t3_thread_send`
-to resume a reviewer. This does not waive model availability, permissions, readiness,
-or other material blockers. Main-thread corrections satisfy T3's parent-correction rule.
+- `key` is `mstack/v1/<project>/<task>`, each segment encoded with
+  `encodeURIComponent`. Match the exact key in prefix results. `thread` is the
+  verified task thread ID. `run` is the returned workflow run ID.
+- `payload` is a JSON object with strings `project` (T3 ID), `task` (stable key),
+  `threadId`, `tree` (absolute Git root), `branch`, `base` (verified creation SHA),
+  `executor` (absolute installed SKILL.md path), `brief` (durable task-thread
+  message ID containing the complete brief or a pointer to its parts), and
+  numeric `limit` and `used` (defaults 5 and 0). Preserve the original request,
+  settings, authorization and evidence in T3 history. Never use a checkpoint file.
+- Run `start` only for an unclaimed task. Record exact arguments first. Check
+  returned identity and inputs even on a repeated key. Conflicting or missing
+  ownership needs investigation. A matching run owns the task across sessions.
+  Yield for the queued agent turn. Never drive a parallel loop or wait on yourself.
 
-Every review starts a new isolated context with the resolved model/options. Choose the
-host-required mechanism: native agents only when the provider/model/settings and
-lifecycle qualify; T3 delegation when required for explicit settings, another
-provider, or background work. For native Codex use `fork_turns: none`. Current T3
-`delegate_task` supplies only `task`, with no parent history. Use `role: review`,
-`isolation: shared`, and the selected model in `target`, options in `target.options`.
-A separate child worktree omits uncommitted edits. No reviewer launcher thread or
-shell worktree is needed. Keep editing and review sequential in the prepared worktree.
+## One operation per turn
 
-Record reviewer, task/run IDs, returned links, round, and effective settings in this
-thread. Follow tool `next` instructions; if completion wakes the parent, end the turn
-and resume on that event. Do not poll running tasks, sleep, or start watchers.
-Fetch results after completion; a pending question or approval is not completion.
-Cancel an obsolete delegate with `task_cancel` on its task ID.
+Recover the checkpoint, brief and latest user inputs. Verify this project, task,
+thread, Git root, branch, ancestry, setup, selection and ownership before acting.
+Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
+tracked implementation. Observe existing work before any write. Read the
+[role contracts](roles.md) before dispatch.
 
-## Main-thread implementation selection
+**Pending Linear start only** — first give the persistent implementer a read-only
+readiness assignment using the settings below and `<dispatch>/readiness` as
+request ID. Check Git, setup, role eligibility and actual active model/options.
+Recover that child from history on interruption. When settled, verify the run
+and unchanged configuration, perform the [conditional transition](linear-start.md)
+and retain the observed outcome. Only then send the implementation assignment
+to that same child with the original dispatch key. A failed gate preserves the
+worker and blocks edits. Record its IDs if blocked. Skip this extra turn for
+untracked, verified or user-skipped starts.
 
-The implementation selection belongs to this main task thread, not a child.
-Before implementation or corrections, compare the requested selection with actual
-run/session evidence and the thread's configured selection. In T3, read
-`t3_thread_configure` without `modelSelection` or `threadId` for this thread.
-Reconcile drift; a configured future selection does not prove the active run uses it.
+1. Report phase, active work, attempts used/limit, open findings and blockers.
+   Check the live dispatch and any newer instruction before each effect. Only
+   work when the current request, remaining budget and ownership agree.
+2. **Implement** — create the worker once via `delegate_task` with role
+   `implementation`, mode `async`, isolation `shared`, checkpoint `dispatch` as `clientRequestId` and
+   resolved provider/model/options in `target`. Include the assigned role,
+   executor path, specification, evidence and verified checkout. For successive
+   operations use `t3_thread_send` with the same implementer thread ID, new
+   dispatch key and `mode: queue` after settlement. Retain the returned **new
+   task ID**. Send accepted findings, evidence, validation and disputed positions.
+   Keep the same implementer. If unavailable, preserve the task and escalate.
+   Follow-up sends can return without a delegation `next`. Use the host's
+   completion wake or supported thread wait and honor any end-turn instruction.
+3. **Parent corrections** — where T3 directs the parent to fix small findings,
+   make those scoped edits yourself only in a budgeted implementation step,
+   with delegates idle, role authority and compatible active settings verified.
+   Validate and record them. Pass material corrections to the implementer,
+   including any parent edits as context, sequentially. Every correction needs
+   fresh review. Never classify material work as small to bypass the writer.
+4. **Review** — use a new `delegate_task` with role `review`, the same shared
+   isolation, async mode and this step's key and selections. Supply the original
+   [review brief](roles.md#reviewer), including prior findings and objections
+   where T3 requires them. No inherited conversation. Verify current HEAD, diff
+   since base, index, relevant untracked content and specification before and
+   after review against the recorded snapshot. Freeze writing throughout.
+5. Follow the delegate's `next` exactly, including ending the turn without
+   submitting output for a pending worker. Use completion events. No polling,
+   watchers or sleep loops. Check actual run settings and result on completion.
+   A question, queued send or approval request leaves the work pending. Keep
+   one active worker. Record task, child and run IDs, link, delivery and evidence
+   in thread history. Only the orchestrator submits workflow receipts.
 
-When a supported change is needed, apply `modelSelection` to this thread using the
-current schema, preserve permission modes, and verify the configuration readback.
-This does not retroactively change the already-running model. Continue dependent
-implementation only in a subsequent run verified to use the resolved selection:
+Use `t3_thread_configure` readback and actual run/session evidence for model
+verification. Have workers confirm settings before editing or reviewing. Apply
+changes prospectively. Reconfigure an idle implementer only where supported,
+preserving modes and verifying its next run. Check any required parent selection
+separately. Never count future configuration as active. Report unsupported or
+unverifiable settings and preserve the original worker and budget.
 
-- For a new workspace, configure before `t3_worktree_handoff`; its continuation
-  resumes this same thread in a new turn. Handoff remains the last tool call.
-- For an already attached workspace, retain the attachment and ledger. Resolve the
-  current thread ID from host context or `t3_thread_list`, read it, and use
-  `t3_thread_send` with `mode: queue` on **this main thread** for the continuation,
-  then end the turn. Do not use `auto`, which can steer the current run. This is
-  main-thread continuation, not a reviewer recheck route.
+## Assess and submit
 
-The resumed run verifies its actual provider/model/options from available run/session
-evidence, as well as configuration and workspace, before editing. If activation or
-required evidence is unavailable, report the uncertainty and request the supported
-host selection/resume action; do not claim the requested model ran, repeatedly queue
-turns, launch a replacement thread, or delegate implementation. Record observed
-selections for work already performed separately from future requested selections.
+Match findings by underlying problem with stable IDs. Retain classification,
+location, failure, impact, applicable rule, evidence and disposition in history.
+Accept required corrections, mark fixed only on verification, decline optional
+or unsupported suggestions with reasons and retain unresolved material disputes.
+Reconcile all previous defects and required checks independently of a new verdict.
+Finish available verification and report missing evidence, environment and owner.
+Do not start a review solely to wait for access.
 
-## Review briefs and snapshot boundary
+After settlement, report the outcome and call `t3_submit_output` for the
+**current** request. Return these fields for implementation and review.
 
-Read [the role contracts](roles.md) before implementing or composing a review brief.
-Supply the installed executor path and explicit reviewer assignment. Reviewers
-verify actual Git/path/branch against the neutral metadata; they need no separate
-T3 worktree attachment.
+| Field | Value |
+| --- | --- |
+| `dispatch` | Exact step key from the checkpoint. |
+| `taskId`, `child` | Actual delegate task ID and persistent child thread ID. Both empty only before dispatch. For parent-only small corrections use the current run ID and task thread ID. |
+| `result` | `ready` after implementation and validation. Review returns `approved` only on current independent approval with required evidence, `changes` for material findings or `stale` for changed content/spec, even if discovered before dispatch. Either role can return `blocked` for failure/missing prerequisites or `incomplete` for interrupted work. |
+| `snapshot` | Evidence ID for the exact specification and Git content recorded in history. Echo on unchanged review. Record new identity on change. Empty only if unavailable on blocked/incomplete work. |
+| `decision` | Compact outcome, reason and history pointer including latest applicable instruction, settings, start outcome and evidence. |
+| `open`, `disputed`, `progress`, `resolved` | Arrays of stable required finding IDs. Include all open items, the materially disputed subset, those with new relevant evidence or justified corrective action, and verified closures respectively. At review account for every retained ID, including fixes verified in the preceding implementation. Empty arrays when none. Rewording is never progress. |
+| `control`, `limit` | `continue`, `pause` or `stop` and the current positive integer total. Echo the checkpoint limit unless the user changed it for this task. |
 
-Every review receives only the reviewable specification, acceptance criteria,
-genuine user/repository constraints and required validation, repository instruction
-pointers, and neutral task/workspace/base/snapshot metadata. Exclude implementation
-summaries, proposed approaches, rationales, claimed checks, prior findings/verdicts,
-objections, round history, and inherited main-thread conversation. Execution ledgers
-and reports stay out of reviewer input, including indirect links to them.
+A dispatched review consumes one attempt even on failure, interruption or stale
+results. While a receipt is outstanding add its observed dispatch to recorded
+usage exactly once. A resumed submission completes the original step. Repeated
+material dispute after both positions were examined without progress stops for
+a decision. Report both positions and evidence. Optional suggestions alone allow
+approval. At the cap return the reviewed work and unresolved items without edits.
 
-Apply this boundary anew every round, including after corrections, disputes, or
-model changes.
+**Finish** — recheck approval against current inputs and content. Report behavior,
+validation performed and pending, observed role settings, fresh review identities,
+attempts/limit, verdict and unresolved items. Preserve the uncommitted boundary
+or follow authorized `file-pr` with scope, conditions, base, current evidence and
+open checks. Submit `decision`, `control` and `result` (`reported`, `stale` or
+`blocked`). A completed approval stays closed on generic resume.
 
-Carry browser flows, tools/access requirements, app environment, and applicable
-repository/host browser instructions in the specification and neutral setup metadata.
-The main agent exercises required flows; the reviewer verifies them independently.
-Keep the implementer's browser observations/results out of every reviewer brief.
+## Steering and pause
 
-Review the full task change since the verified base, including staged, unstaged,
-and relevant untracked files. Record HEAD and content evidence for that snapshot
-before review and confirm it is unchanged afterwards. Substantive concurrent edits
-or specification changes invalidate the verdict and require another review within
-the remaining cap, under the selected reviewer policy. Approval covers only the
-inspected implementation and specification.
+Accept progress queries and decisions in the task conversation at any phase.
+Record the instruction ID before forwarding it once. Distinguish received,
+queued, delivered, acknowledged and applied, citing worker evidence. Use
+`mode: steer` for a live worker if supported. Check for completion races before
+retry. Reconcile instructions at settlement and again before dispatch. For scope
+changes refresh the brief, invalidate affected evidence and hold stale results.
+“Maximum 3” sets a task-local total. “3 more” adds to the total once. Report used
+and remaining. Changes never refund attempts. If the cap now bars an operation,
+prevent it or quiesce in-flight work and report any already applied changes.
 
-## Assess findings and correct
+Pause blocks new work immediately. Ask active work to quiesce, then account for
+its actual outcome. On stop or fewer agents cancel unnecessary live tasks via
+`task_cancel` with their current task IDs. Verify settlement and preserve partial
+work. No replacements. Submit completed work with the requested control, or
+`incomplete` if interrupted. A pause can also reserve a planned context handoff.
+Wait for the accepted hold before starting a fresh session in this same thread.
+No automatic context resets.
 
-The main agent assigns stable finding IDs, matching repeats by underlying problem
-rather than local labels or moving lines. Record required/optional classification,
-location, failure scenario where applicable, impact, applicable specification/rule,
-and evidence. Give each an evidence-backed disposition: `accepted` (correction
-outstanding), `fixed` (verified against the current snapshot), `declined` (unsupported,
-optional, or out of scope, with reason), or `disputed` (material disagreement unresolved).
-Retain and update dispositions; a fix claim alone does not establish `fixed`.
+## Recover
 
-On `changes required`, assess the evidence. When another round remains, make the
-required corrections yourself and validate them, then obtain review under the
-selected policy. Use the smallest sufficient change; broader changes need a
-correctness justification. Keep evidence-backed objections/dispositions in the main
-thread. Optional suggestions alone neither require corrections nor another round;
-a valid approval can include them without affecting an unchanged approved snapshot.
+Read `show`, the exact store entry, task-thread messages and activity, Git and
+pending output requests. Recover original instructions, latest decisions, any
+launch/send receipts and worker state. Check completed results via child history
+or `task_status` after completion. A dispatch key alone cannot prove absence
+across sessions. Reconcile worker, actual diff, spec, user controls and budget
+before any new effect. If ownership is uncertain, preserve work and escalate.
 
-Reconcile each result with retained findings and required acceptance/validation.
-A clean latest review does not erase confirmed unresolved defects or unmet checks.
-On `blocked`, missing results, or unresolved scope/architecture, preserve work and
-report the blocker rather than claiming approval.
-When a check needs another environment or reviewer, finish the available review
-and hand off the open items without waiting or starting another round solely for
-access. Acceptance stays pending for each deferred requirement.
-
-If the same material dispute recurs after the reviewer and main agent have each
-examined it, without new evidence or justified corrective action, stop for the user's
-decision. Present both positions/evidence and retain `disputed`. Do not seek more
-reviewers for a favorable verdict. Escalation preserves, rather than resets or
-extends, the remaining budget.
-
-## Resume and stop
-
-Retain an in-thread ledger: task/specification/workspace/base identity, resolved
-settings and observed main-run selection, reviewer policy and per-round identities,
-current phase, review attempts used, task/run IDs, snapshot, findings, and dispositions. Recover it
-from continuation and results before further work. Reuse matching live review work
-and its completion event. After a lost dispatch/continuation reply recover IDs and
-outcome before retrying; uncertainty is not permission to create a duplicate.
-
-Replace a recorded reuse policy from the old default with fresh-each-round
-automatically for subsequent dispatches. If provenance is missing, recover the
-user's actual selection from this thread; a recorded resolved value alone is not
-an explicit reuse request. Preserve models/options, limits, consumed attempts,
-findings, and review IDs for recovery. Explicit reuse remains subject to the host
-compatibility rule above.
-
-Approved, cap-exhausted, and dispute-stalled loops stay stopped on a generic resume.
-A stalled dispute needs a user decision or new evidence addressing it. Extending
-the cap requires a user request: "maximum 8 passes" means 8 total including attempts
-used; "8 more passes" extends the remaining budget. Policy/model changes apply
-prospectively and preserve counts and findings; report the effective limit and
-remaining budget. When told to stop or use fewer agents, cancel unnecessary live
-delegates and start no replacements.
-
-All roles preserve the uncommitted review boundary. The main agent's conditional
-[Linear start transition](linear-start.md) is included when starting a selected issue.
-Commit, push, PR publication, other Linear writes, and monitoring retain their
-separate authorization requirements.
+- **Running or waiting for agent output** — reuse live work and its wake.
+  Recover the completed result even after a clear. If idle, request the owed
+  output in this task thread once. On `invalid_request` inspect acceptance.
+  If T3 issues a correction request, submit the same reconciled result to that
+  request. A quiet interval can expire while a delegate is working. Defer
+  the receipt until settlement even on a correction turn. If the engine pauses,
+  resume the step with the existing result. Never repeat edits, dispatch or
+  publication to recreate a receipt.
+- **Engine paused** — after reconciliation use `t3 workflow resume "$run"`
+  for the interrupted step. It can ask again with the same dispatch identity.
+- **Waiting at a named hold** — read both the user `control` and technical
+  `hold`, pending phase, used count and exact `resume-N` from the checkpoint.
+  Require explicit continuation after pause/stop **and** resolution of every
+  applicable blocker. Reconcile stale content, obtain a decision or new evidence
+  on a dispute and require explicit extension for any further work at the cap. Send
+  `t3 workflow signal "$release" --run "$run" --wait "$gate" --id "$instruction"`
+  once, with JSON `{"decision":"instruction reference and reason","limit":5}`
+  using the actual total. Add `"resume":true` only for explicit continuation
+  after `pause` or `stop`. A technical resolution alone leaves that control in
+  force. Verify acceptance and yield. Never signal an agent wait.
+- **Ended** — report recorded outcome. Inspect inconsistent receipts, cancelled
+  runs and missing evidence before any recovery decision. No automatic new key,
+  worker, extra correction or budget reset.
