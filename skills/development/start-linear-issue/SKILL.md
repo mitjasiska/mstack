@@ -1,14 +1,17 @@
 ---
 name: start-linear-issue
-description: Fetch a selected Linear issue's full specification and execution context, then pass a task brief to execute-task for a visible mstack task in T3 Code. Use for starting or resuming work from Linear.
+description: Start or resume implementation of a selected Linear task in T3 Code. Fetch its specification and pass the request to execute-task. Skip issue authoring and feasibility questions.
 ---
 
 # Start Linear Issue
 
-Fetch one issue and pass its snapshot to the installed `execute-task`. It owns
-thread and workspace routing, the workflow, implementation and review. Preserve
-an explicit “in this thread” only for this start. By default a new task opens
-in its own visible thread and worktree.
+Use for a clear request such as “Implement the selected task” when a Linear
+issue supplies the specification. Keep “Can we implement this?” a discussion.
+Pass the user's exact wording alongside the snapshot to the installed
+`execute-task`. Preserve any thread choice, Workflow and delegation grants
+or restrictions separately from issue content. Add no defaults or permissions.
+The executor alone chooses the thread, binds the workspace and runs mStack.
+If startup is blocked, report the reason and stop without implementing here.
 
 ## Fetch the selected issue
 
@@ -59,9 +62,8 @@ finding dispositions from the existing task thread and workflow. A title change
 preserves the task and budget. Reconcile a changed specification with active
 work before dispatching another pass.
 
-Follow `execute-task` with that brief and context. Route by project and UUID.
-Reuse an existing owner across refreshes and repeated starts. Apply Linear naming
-from the source metadata and resume or prepare the worktree. The executor owns
+Follow `execute-task` with that brief, original request and context. It recovers
+the owner by project and UUID across refreshes and repeated starts. It owns
 moving the selected issue to In Progress immediately before first implementation,
 after its startup checks, under its bundled Linear start contract. Pass any user
 status constraint and retain the start outcome on resume; fetching an issue alone

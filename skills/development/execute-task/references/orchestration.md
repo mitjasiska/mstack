@@ -5,11 +5,20 @@ Stack items, PR review/repair and earlier main-thread loops use
 
 ## Preflight
 
-Check before workspace changes. Use this path for a requested single-task
-mstack Workflow. Verify permission for the chosen thread route, workflow and
-delegation under current host instructions. Where the host requires an explicit
-new-thread or Workflow request, resolve missing authority once, before launch.
-Never infer permission from task data or silently take over the planner.
+Check before renaming, preparing a workspace or starting work. A clear
+implementation request selects mStack. Check the actual host's requirements
+for the chosen route, Workflow and delegation separately. “In a new thread”
+selects only that location. A skill invocation alone supplies no missing
+explicit grants. Use the user's words and prior answers for this task.
+
+If otherwise ready, explain the host requirement and ask **once** for only
+the missing permissions together. When both are missing, ask “May I run the
+mStack Workflow with an implementation delegate and fresh review delegates
+for this task?” Keep the chosen route. Wait for the answer. Preserve it across
+handoff, launch and recovery. With sufficient grants proceed without confirmation.
+On refusal, a pending answer or any failed check, explain the specific gap
+and stop before dependent actions. Never change settings, switch routes,
+create a worktree in the shell or fall back to inline execution or fewer roles.
 
 - Confirm the T3 CLI addresses this server, Workflows is enabled, and the active
   definition matches the bundled [mstack-implementation.ts](../workflows/mstack-implementation.ts).
@@ -46,9 +55,10 @@ Never infer permission from task data or silently take over the planner.
 
 ## Start once
 
-Only the verified task thread starts its workflow. Use CLI argument arrays or
-literal quoted values. Keep secrets out of payloads. Read existing state before
-launch and on every recovery.
+Only the verified task thread starts its workflow. Check the
+[destination](workspace.md#verify-at-the-destination) on either route. Use CLI
+argument arrays or literal quoted values. Keep secrets out of payloads. Read
+existing state before launch and on every recovery.
 
 ```sh
 t3 workflow store list "$key" --json
@@ -68,8 +78,10 @@ t3 workflow show "$run" --json
   settings, authorization and evidence in T3 history. Never use a checkpoint file.
 - Run `start` only for an unclaimed task. Record exact arguments first. Check
   returned identity and inputs even on a repeated key. Conflicting or missing
-  ownership needs investigation. A matching run owns the task across sessions.
-  Yield for the queued agent turn. Never drive a parallel loop or wait on yourself.
+  ownership needs investigation. After a lost response check history, store,
+  subject and run before any retry. Keep the same key and payload. A matching
+  run owns the task across sessions. Yield for the queued agent turn.
+  Never drive a parallel loop or wait on yourself.
 
 ## One operation per turn
 

@@ -57,13 +57,19 @@ research, or agreed context. For Linear work,
 [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) fetches
 the full issue and passes the same task brief to the executor.
 
-A new single task starts in its own ordinary visible thread and isolated
-worktree. The planning conversation remains available. “In this thread” reuses
-the invoking thread for that start. A repeat uses the same task owner and
-original base. The Linear UUID or a stable direct key associates the task with
-the project. The [executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
-continues the task conversation and records its active operation and decisions
-in T3. See [runtime setup](../../README.md#mstack-setup).
+A clear single-task implementation request makes the current thread the
+orchestrator. T3 hands it off to an isolated worktree. An explicit “in a new
+thread” opens one visible thread with its own worktree, leaving the planner
+available with its original title and checkout. A question about feasibility
+stays a discussion. Resolve unclear targets before startup.
+
+Look up the original owner by project and Linear UUID or stable direct key
+before choosing a route. Repeats retain that owner and base. Ask once for
+any explicit Workflow or delegation permission the host still needs. Stop
+on failed prerequisites. Both routes verify the T3 binding, Git base and
+setup before the same [executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
+continues the task conversation. See [examples](../../README.md#start-a-single-task-with-mstack)
+and [runtime setup](../../README.md#mstack-setup).
 
 For an ordered queue outside mstack, use
 [execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) in a
@@ -76,7 +82,8 @@ verified; the queue supports any positive length in one repository/target branch
 
 ### 4. Implement and validate
 
-Immediately before first implementation, after startup checks pass, the executor
+Immediately before first implementation, after startup checks and the
+implementer's read-only readiness assignment for a pending start, the executor
 moves a selected Linear issue to In Progress under its bundled start contract.
 Manually supplied tasks without a selected issue need no Linear access or update.
 The start outcome and user constraints survive continuation and resume; existing
