@@ -1,6 +1,8 @@
 # Task brief
 
-Read during task intake and when constructing a continuation or reviewer brief.
+Read for full intake, current-thread handoff or a reviewer brief. For an
+explicit new thread build this brief at the destination from the
+[launch message](continuation.md#new-thread) and authoritative sources.
 This is a logical contract, not a form the user must fill out or a repository file
 to generate. Extract available information from the request and its sources.
 

@@ -20,14 +20,21 @@ Intake, workspace creation and review alone never start the issue.
 
 ## Check selected issue eligibility
 
-For a selected issue, read its current identity and labels before workspace
-preparation or resuming implementation, even when status writes are excluded or
-a previous start was verified. Verify its identity against this task. If it carries
-`Manual Testing`, preserve its status and report that its checklist requires human
-execution. Stop the agent implementation workflow. Conversion to agent work needs
-an explicitly revised scope. Also check terminal or archived state and require
-an explicit reopening decision even when a write would be skipped. Without a
-selected tracker, skip this lookup.
+For a selected issue, verify current identity, team, target, all labels, status
+and archive state before workspace preparation and again at the destination
+or on resume, even when status writes are excluded or a previous start was
+verified. Without a selected tracker, skip this lookup. Use the first match
+and preserve status during eligibility checks.
+
+| First match | Result | Reason |
+| --- | --- | --- |
+| Identity mismatch | Stop | Resolve the task, team or target conflict. |
+| Manual Testing | Stop | Human execution requires explicitly revised scope to convert to agent work. |
+| Deleted | Stop | No active issue. |
+| Archived | Stop | Require an explicit reopening decision. |
+| Terminal | Stop | Completed, canceled or duplicate issues require an explicit reopening decision. |
+| Complete active evidence | Eligible | Continue within the existing status constraints. |
+| Default | Stop | Resolve missing evidence. |
 
 Carry the selected issue identity and start outcome in execution context through
 handoffs, corrections, and resumes. Record the verified UUID, team, observed status,

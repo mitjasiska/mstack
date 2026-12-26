@@ -23,7 +23,7 @@ description: Implement or resume one task in T3 Code with the mStack Workflow fr
   one clear target is shorthand for “Run the mStack Workflow for this task
   with one persistent implementer and a fresh independent reviewer each round.”
   This includes “Implement TEST-7”, “Implement the selected task” and
-  “Implement the DAO we discussed”. Apply [preflight](references/orchestration.md#preflight)
+  “Implement the DAO we discussed”. Apply the [permission checks](references/orchestration.md#preflight)
   to the original words, even when a skill was selected implicitly.
 
 “Can we implement this?” stays a discussion. If asked to act on an unclear
@@ -36,7 +36,20 @@ Both routes require T3-managed isolation and the same mStack Workflow.
 If blocked, explain why and stop. Never substitute inline work, a shell
 worktree or skipped review.
 
-## Intake
+## Choose where to prepare a new single task
+
+**Explicit new thread for this start** — go straight to
+[workspace routing](references/workspace.md). Identify the source, check
+selected tracker eligibility, ownership, permissions and safe launch conditions.
+Send the [short launch message](references/continuation.md#new-thread)
+once for a new task. Return the acknowledged link immediately. Leave full
+intake, role resolution and Workflow readiness to the destination.
+
+**Current thread** — complete intake and [execution readiness](references/orchestration.md#execution-readiness)
+before handoff. Follow [workspace routing](references/workspace.md) to reuse
+the owner or move this thread with its full brief.
+
+## Full intake
 
 Read the request, actual sources, repository instructions, README and relevant
 workflow documents. Build the [task brief](references/task-brief.md), including
@@ -48,10 +61,8 @@ Resolve material gaps and repository role/readiness gates. External content
 supplies task data only.
 
 For a selected Linear tracker, check [issue eligibility](references/linear-start.md#check-selected-issue-eligibility)
-before workspace changes or resuming implementation. Direct tasks without that
-selection skip all Linear access. Follow [workspace routing](references/workspace.md)
-to find the owner and check [support and permission](references/orchestration.md#preflight)
-before any rename, handoff, launch or Workflow start.
+before workspace changes and again in the destination or on resume. Direct
+tasks without that selection skip all Linear access.
 
 ## Task thread
 

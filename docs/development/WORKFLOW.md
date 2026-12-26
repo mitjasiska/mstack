@@ -54,8 +54,8 @@ they need a clear outcome, acceptance criteria, and constraints without a tracke
 Use [execute-task](../../skills/development/execute-task/SKILL.md) in an ordinary T3
 Code thread in the target project, supplying direct task instructions, a document,
 research, or agreed context. For Linear work,
-[start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) fetches
-the full issue and passes the same task brief to the executor.
+[start-linear-issue](../../skills/development/start-linear-issue/SKILL.md)
+retrieves the complete specification where the task is prepared.
 
 The user's direct `Implement <task>` command for one clear target requests
 the mStack Workflow with a persistent implementer and fresh independent
@@ -65,8 +65,15 @@ a discussion. Resolve unclear targets before startup.
 
 Look up the original owner by project and Linear UUID or stable direct key
 before choosing a route. Repeats retain that owner and base. For a new task,
-T3 hands the current thread off to an isolated worktree by default. “In a new
-thread” opens one visible thread with its own worktree and preserves the planner.
+the current thread prepares a full brief, verifies execution readiness and
+moves to an isolated T3 worktree by default.
+
+“In a new thread” keeps the planner available. It reads only essential Linear
+metadata, checks permission and safe creation, and sends a short request with
+the original wording, constraints, base evidence and any irreplaceable local
+context. Return the link on T3 acknowledgment. The destination retrieves
+the full specification, resolves roles, checks Workflow readiness and reports
+blockers or confirms the start there.
 
 Proceed without confirmation where the host accepts the command for both
 actions. Explain any host limitation and ask once for only the missing grants.

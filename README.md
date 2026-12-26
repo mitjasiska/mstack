@@ -14,8 +14,8 @@ tasks, skills, and pull requests fit together.
 - [create-linear-issue](skills/development/create-linear-issue/SKILL.md): create or
   refine an agent-ready Linear issue with a human specification and separate agent
   guidance.
-- [start-linear-issue](skills/development/start-linear-issue/SKILL.md): fetch a full
-  Linear task specification and pass it to the single-task executor.
+- [start-linear-issue](skills/development/start-linear-issue/SKILL.md): identify
+  the selected Linear task and retrieve its specification in the thread that prepares it.
 - [execute-task](skills/development/execute-task/SKILL.md): run or resume a single
   mstack task in a visible T3 thread with an isolated worktree, one implementer
   and independent review.
@@ -78,9 +78,17 @@ and moves to an isolated T3 worktree before implementation.
 | --- | --- |
 | “Implement TEST-7” (replace the example ID) or “Implement the selected task” with one selected Linear issue | Fetch the issue and continue in this thread. |
 | “Implement the DAO we discussed” with one agreed design | Use that agreement in this thread. |
-| Add “in a new thread” to a command | Open one visible task thread with its own worktree. Return its link and leave the planner available with its title and checkout unchanged. |
+| Add “in a new thread” to a command | Open one visible task thread with its own worktree. Return the link as soon as T3 acknowledges the launch. Keep the planner available with its title and checkout unchanged. |
 | “Can we implement this?” | Discuss feasibility. No startup. |
 | “Implement it” with several possible targets | Ask which task you mean. |
+
+**A launch acknowledgment means T3 accepted the request.** Look in the task
+thread for preparation, blockers and confirmation that the Workflow started. For an
+explicit new thread the planner checks task identity, eligibility, ownership,
+permission and safe worktree creation. It passes your request, constraints,
+base evidence and any essential local context. The destination reads the full
+specification, verifies setup, resolves roles and checks Workflow support.
+Current-thread starts keep full preparation before handoff.
 
 When the host accepts the shorthand for both actions, the skill proceeds
 without asking again. **Confirmation-free startup in T3 remains unverified.**
@@ -102,7 +110,8 @@ is selected. See the [validation record](docs/development/mstack-validation.md)
 for tested scenarios and live coverage.
 
 Repeating a start uses the existing owner and original base, even after a
-title change or a different thread request. A new task needs an unattached
+title change or a different thread request. Concurrent requests and lost
+replies are reconciled before another launch can be attempted. A new task needs an unattached
 project thread for the default handoff. An unrelated attachment stays intact.
 
 Direct work needs no Linear access. You can explicitly select a tracker while
@@ -307,8 +316,8 @@ available to the server.
    versions needed by existing runs.
 3. Start through a skill. It verifies the destination before starting the run.
    The workflow continues that existing thread. A disabled or missing workflow
-   blocks new mstack work. Stack coordination and standalone PR skills keep their
-   own entry points.
+   blocks handoff on the default route or stops preparation in a requested new
+   thread. Stack coordination and standalone PR skills keep their own entry points.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>

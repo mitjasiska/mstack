@@ -4,11 +4,14 @@
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 29
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 41
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
-Fixtures supply interpreted intent and host requirements. They simulate
+Fixtures supply interpreted intent and host requirements. They also use
+the [Linear metadata selection](../../skills/development/start-linear-issue/SKILL.md#choose-the-read)
+and [short message](../../skills/development/execute-task/references/continuation.md#new-thread) templates.
+They simulate
 handoff and launch, lost replies, destination checks, one start in the bound
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
 Linear. The Workflow engine suite below was not rerun for this skill change.
@@ -16,10 +19,40 @@ Linear. The Workflow engine suite below was not rerun for this skill change.
 | Simulated request or condition | Expected outcome |
 | --- | --- |
 | “Implement TEST-7”, “Implement the selected task” or “Implement the DAO we discussed” with one target and both actions accepted | Use the current thread without a permission question. |
-| Add “in a new thread” | Change only the destination for a new task. A repeat keeps the owner. |
+| Add “in a new thread” | Send a short message and return the link while full intake is suspended. A repeat keeps the owner. |
+| Competing planners, missing acknowledgment or launch failure | Respect the earliest active intent, reconcile unknown effects and distinguish failure from acknowledgment. |
+| Launch or handoff settles without creating anything | Retire just that attempt. A later request on either route faces fresh gates and yields to any new active intent or owner. Preserve partial effects. |
+| Ineligible tracker or missing execution support | Block ineligible work before creation and on destination recheck. Check execution support before current-thread handoff or in the launched destination. |
 | Host needs more for one or both actions, or acceptance is unclear | Ask once for only the missing grants and wait. Preserve the answer across continuation. |
 | “Implement TEST-7. Run the mStack Workflow with implementation and review delegates.” | Same route without a question when the explicit requests satisfy both requirements. |
 | Feasibility question, ambiguous target, quoted example, issue text alone or prohibited action | No startup. Clarify an ambiguous target before evaluating permission. |
+
+### Request to link
+
+One offline run of `Implement TEST-7 in a new thread` produced a 712-character
+message. The simulated planner selected metadata, checked eligibility,
+ownership, permission and binding, built the message, rechecked ownership,
+launched and returned the link. Times below are elapsed milliseconds from
+the simulated request, measured with Node's monotonic clock.
+
+| Request | Launch call | Acknowledgment | Link returned | Destination reached Workflow start |
+| --- | --- | --- | --- | --- |
+| 0 | 0.50 | 20.52 | 21.02 | 122.02 |
+
+The simulated host took 20.02 ms (20 ms injected delay). The rest of the
+fixture took 1.00 ms through link return. Destination intake remained suspended
+until 100 ms after the link. The test asserts ordering, independent of clock
+speed. These measurements exclude real model, Linear, Git and T3 costs.
+
+**The live target of under 10 seconds for a straightforward Linear launch
+under normal T3 and Git conditions remains unverified.** No designated test
+issue and isolated repository were available. For a live trial record the
+original request, planner calls, message length, launch send, T3 acknowledgment,
+first returned link and destination outcome. Report total request-to-link time,
+time inside the launch call, other tool delays including Git, and remaining
+planner time separately. Identify overlap, approval waits and unknowns.
+Check concurrent starts across sessions and lost replies against actual
+thread, worktree, Workflow and worker counts.
 
 ### Live comparison pending
 
