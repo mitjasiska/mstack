@@ -1,9 +1,9 @@
 # Verify the worktree base
 
 Read this before implementation in a newly prepared worktree or an existing one
-being resumed. Use read-only Git inspection and the original same-thread handoff
-context. Keep the selected base stable across retries; today's default branch is
-not a replacement for the base chosen at startup.
+being resumed. Use read-only Git inspection and the original launch or handoff
+context. Below, handoff includes worktree creation during thread launch.
+Keep the selected base stable across retries even if the default branch moves.
 
 ## First verification
 

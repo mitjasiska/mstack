@@ -68,34 +68,45 @@ Draft-only requests are supported. Creating an issue does not start implementati
 
 ### Start a single task with mstack
 
-After [setup](#mstack-setup), ask in the target T3 Code project. For a selected
-Linear issue, replace the example identifier.
+After [setup](#mstack-setup), ask in the target T3 Code project. **The current
+thread is the default.** It becomes the orchestrator and moves to an isolated
+T3 worktree before implementation. The executor captures essential local drafts
+first. Both routes use one mStack Workflow, one persistent implementer and a
+fresh independent reviewer each round.
 
-```text
-$start-linear-issue DEV-123
-Run the mstack Workflow in a new task thread with implementation and review delegates.
-```
+| What you say | What the skill does |
+| --- | --- |
+| “Implement the selected task” with one selected Linear issue | Fetch the issue and continue in this thread. |
+| “Implement the DAO we discussed” with one agreed design | Use that agreement in this thread. |
+| Add “in a new thread” to either request | Open one visible task thread with its own worktree. Return its link and leave the planner available with its title and checkout unchanged. |
+| “Can we implement this?” | Discuss feasibility. No startup. |
+| “Implement it” with several possible targets | Ask which task you mean. |
 
-For direct work, give the outcome or refer to a document or agreement.
+With a clear target and sufficient permissions, neither route needs confirmation.
+Where T3 requires explicit Workflow or delegation permission, the short requests
+above prompt once for whatever is missing. To grant both up front, say
+“Implement the selected task. Run the mStack Workflow with implementation and
+review delegates.” Add “in a new thread” only when you want a separate thread.
+An unavailable Workflow, refused permission or conflicting attachment stops
+startup without inline edits or a shell-created worktree.
 
-```text
-$execute-task Run the mstack Workflow in a new task thread with delegates.
-Add a retry button for failed uploads. Retry only the failed file and preserve
-successful uploads. Maximum 3 passes.
-```
+You can say “Use execute-task to implement the DAO we discussed” or “Use
+start-linear-issue to implement the selected task” to name the skill directly.
+No dollar sign, dictation shortcut or `AGENTS.md` change is required.
+[Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) can miss
+an implicit request. Since CLI 0.176.0 the initial list defaults to names and
+locations, and some skills may be omitted. These routes apply once the skill
+is selected. See the [validation record](docs/development/mstack-validation.md)
+for tested scenarios and live coverage.
 
-The default is a separate ordinary task thread and worktree. The planner keeps
-its title, checkout and availability. The examples include explicit permission
-for hosts that require it. To reuse the invoking thread for one start, say
-`$execute-task Run the mstack Workflow with delegates in this thread. Implement
-what we just agreed.` The executor captures essential local drafts before
-handing an unattached thread off to a task worktree. Repeat starts and resumes use the existing
-task wherever it lives. Conversation length never changes routing.
+Repeating a start uses the existing owner and original base, even after a
+title change or a different thread request. A new task needs an unattached
+project thread for the default handoff. An unrelated attachment stays intact.
 
 Direct work needs no Linear access. You can explicitly select a tracker while
 supplying your own specification. For tracked work the task thread takes the
-canonical identifier as its title. After startup checks and immediately before
-implementation, its orchestrator verifies the issue is eligible and moves it to
+canonical identifier as its title. After setup and read-only implementer readiness,
+immediately before implementation, its orchestrator verifies eligibility and moves it to
 In Progress, preserving a Started status or your instruction to skip the write.
 Linear's GitHub merge automation owns Done.
 
@@ -119,7 +130,7 @@ choices are reported before dependent work.
 The default limit is five reviews per task. A dispatched attempt counts even if interrupted.
 Approval with all required checks ends the loop. A repeated material dispute
 without progress, blocker or exhausted budget holds the task with open findings
-and no extra correction. Use `$execute-task Resume this task` in the task thread
+and no extra correction. Say “Resume this task” in the task thread
 after interruption or pause. Repeat the Linear starter for a source refresh.
 A dispute needs a decision or new evidence and an exhausted budget needs an
 explicit extension. A generic resume preserves completed and stopped outcomes.

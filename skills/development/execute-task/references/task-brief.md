@@ -6,7 +6,7 @@ to generate. Extract available information from the request and its sources.
 
 ## Accepted inputs
 
-- Direct instructions alongside `$execute-task`.
+- Direct implementation instructions, with or without a skill mention.
 - A local document, specification, or research findings the user asks to implement.
 - Agreed context in this conversation, such as "implement what we just agreed".
 - A source adapter's complete snapshot, such as a fetched Linear issue.
@@ -46,9 +46,12 @@ affected implementation, without asking the user to repeat available context.
 
 ## Execution context
 
-Record requested implementer/reviewer models/options, reviewer policy, pass limit,
-selected base and naming rules, verified workspace/base/setup evidence, and
-existing/unrelated work. Preserve any explicit Linear tracking selection, verified
+Keep the user's original words and the scope and source of any thread choice,
+Workflow and delegation permissions or restrictions. Preserve answers across
+startup and recovery for this task only. Record requested implementer/reviewer
+models/options, reviewer policy, pass limit, selected base and naming rules,
+verified workspace/base/setup evidence, and existing/unrelated work.
+Preserve any explicit Linear tracking selection, verified
 issue identity, user status constraints, and start outcome separately from source
 kind; a manually supplied specification does not imply a tracker. Keep per-round
 reviewer identities, observed/configured model selections,
