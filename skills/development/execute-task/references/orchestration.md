@@ -5,17 +5,28 @@ Stack items, PR review/repair and earlier main-thread loops use
 
 ## Preflight
 
-Check before renaming, preparing a workspace or starting work. A clear
-implementation request selects mStack. Check the actual host's requirements
-for the chosen route, Workflow and delegation separately. “In a new thread”
-selects only that location. A skill invocation alone supplies no missing
-explicit grants. Use the user's words and prior answers for this task.
+Check before renaming, preparing a workspace or starting work. Use the user's
+original words and answers for this task. Check the chosen route separately.
+“In a new thread” selects only that location. Apply higher-priority host
+instructions to **Workflow** and **delegation** independently. Use the first
+matching row for each.
 
-If otherwise ready, explain the host requirement and ask **once** for only
-the missing permissions together. When both are missing, ask “May I run the
-mStack Workflow with an implementation delegate and fresh review delegates
-for this task?” Keep the chosen route. Wait for the answer. Preserve it across
-handoff, launch and recovery. With sufficient grants proceed without confirmation.
+| First match | Result | Meaning |
+| --- | --- | --- |
+| Prohibited | Stop | The user or host forbids this action, including a refusal. |
+| Explicit grant | Satisfied | The user expressly requested or approved this action as required by the host. |
+| Implement command + User request suffices | Satisfied | The host accepts the user's [direct command](../SKILL.md#choose-the-entry-point) as a request for this action. |
+| No grant required | Satisfied | The host permits this action without a separate request. |
+| Default | Missing | The host requires more than the shorthand, acceptance is unclear, or no applicable grant exists. |
+
+With both satisfied, proceed without confirmation. If otherwise ready and
+permission is missing, explain the host limitation and ask **once** for only
+the missing actions together. If both are missing, ask “May I run the mStack
+Workflow with an implementation delegate and fresh review delegates for this
+task?” Keep the chosen route and wait for the answer. Carry the original words,
+restrictions and answers through handoff, launch and recovery. If confirmation
+was required, report confirmation-free startup as unverified.
+
 On refusal, a pending answer or any failed check, explain the specific gap
 and stop before dependent actions. Never change settings, switch routes,
 create a worktree in the shell or fall back to inline execution or fewer roles.

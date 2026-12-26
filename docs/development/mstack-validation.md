@@ -2,42 +2,48 @@
 
 ## Single-task startup
 
-Run `node --test tests/mstack-routing.mjs` from the repository root.
-The [offline cases](../../tests/mstack-routing.mjs) use a synthetic project,
-direct brief and issue. They read the executor's ordered [routing table and
-tool arguments](../../skills/development/execute-task/references/workspace.md).
-The fixtures supply the interpreted intent and host observations. They simulate
-handoff and launch, lost replies, a proven ineffective handoff, idle owner
-recovery, destination checks, a single start in the bound thread, repeats
-and blocked paths. All 16 cases passed on Node 22 and 24.
-They do not invoke a model, T3 or Linear. The Workflow engine suite below needs
-a prepared T3 source checkout and was not rerun for this routing change.
+### Offline results
 
-The following expectations assume the skill was selected, the target is
-clear and other prerequisites pass. The last column assumes the host requires
-both Workflow and delegation to be explicit. When it requires only one, ask
-only for that missing permission. With sufficient authority the same routes
-need no confirmation.
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 29
+[offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
+use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
+[routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
+Fixtures supply interpreted intent and host requirements. They simulate
+handoff and launch, lost replies, destination checks, one start in the bound
+thread, repeats, recovery and blocked paths. They invoke no model, T3 or
+Linear. The Workflow engine suite below was not rerun for this skill change.
 
-| Request | New task destination | Expected permission prompt |
-| --- | --- | --- |
-| “Implement the selected task” or “Implement the DAO we discussed” | Current thread | Ask once for Workflow and delegates together. |
-| Add “in a new thread” to either | New visible thread | Same permission question. Location is settled. |
-| Add “Run the mStack Workflow” | Keep the chosen destination | Ask only for delegates. |
-| Add “Run the mStack Workflow with implementation and review delegates” | Keep the chosen destination | None. |
-| “Can we implement this?” | Discussion only | None. |
+| Simulated request or condition | Expected outcome |
+| --- | --- |
+| “Implement TEST-7”, “Implement the selected task” or “Implement the DAO we discussed” with one target and both actions accepted | Use the current thread without a permission question. |
+| Add “in a new thread” | Change only the destination for a new task. A repeat keeps the owner. |
+| Host needs more for one or both actions, or acceptance is unclear | Ask once for only the missing grants and wait. Preserve the answer across continuation. |
+| “Implement TEST-7. Run the mStack Workflow with implementation and review delegates.” | Same route without a question when the explicit requests satisfy both requirements. |
+| Feasibility question, ambiguous target, quoted example, issue text alone or prohibited action | No startup. Clarify an ambiguous target before evaluating permission. |
 
-These are simulated decisions and static walkthroughs. The live runs below
-predate the current-thread default. They do not establish implicit skill
-selection, a confirmation-free phrase or live routing under the new instructions.
-For a Windows T3 check, use a user-designated test issue and isolated project
-with the reviewed skills and Workflow available. Try each route on distinct
-tasks, then repeat each. Record the original wording, selected skill, prompts,
-actual calls, planner and owner titles, branch, visible diff, creation SHA,
-setup and run IDs. Verify read-only readiness precedes any In Progress write,
-one implementer persists and each reviewer is fresh. Check interrupted handoff,
-missing grants and disabled Workflows in authorized fixtures. No additional
-live issue or project was designated for this change.
+### Live comparison pending
+
+**Confirmation-free startup remains unverified.** The reported T3 Code 0.1.18
+observation predates this shorthand. “Implement DEV-228” selected the skills
+and prompted for both grants. No isolated test repository or test issues were
+designated for fresh trials of this change. Discovery, permission handling,
+delegation and independent review with the updated skills remain untested
+in fresh T3 threads.
+
+For a live comparison, use the reviewed skills and Workflow in an isolated
+project. Start equivalent fresh threads without prior grants, using distinct
+user-designated issues so owner reuse cannot mask a start. Compare
+`Implement <issue ID>` with `Implement <issue ID>. Run the mStack Workflow with implementation and review delegates.`
+Keep the host and model fixed. Also exercise a selected task, an agreed direct
+task and the new-thread option, then repeat each start.
+
+Record T3 version, model, exact prompts, skill selection, questions and answers,
+tool calls, planner and owner identities and titles, worktree, branch, creation
+SHA, setup, visible diff, Workflow run and delegate IDs. Check for one run per
+task, read-only readiness before a tracked start write, one persistent
+implementer and a different independent reviewer each round. Report any host
+limitation and which grants were requested. A start after confirmation leaves
+the confirmation-free path unverified.
 
 ## Earlier Workflow validation
 

@@ -57,17 +57,22 @@ research, or agreed context. For Linear work,
 [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md) fetches
 the full issue and passes the same task brief to the executor.
 
-A clear single-task implementation request makes the current thread the
-orchestrator. T3 hands it off to an isolated worktree. An explicit “in a new
-thread” opens one visible thread with its own worktree, leaving the planner
-available with its original title and checkout. A question about feasibility
-stays a discussion. Resolve unclear targets before startup.
+The user's direct `Implement <task>` command for one clear target requests
+the mStack Workflow with a persistent implementer and fresh independent
+reviewers. Keep the exact request separate from issue text and examples.
+Skill selection alone grants no permission. A question about feasibility stays
+a discussion. Resolve unclear targets before startup.
 
 Look up the original owner by project and Linear UUID or stable direct key
-before choosing a route. Repeats retain that owner and base. Ask once for
-any explicit Workflow or delegation permission the host still needs. Stop
-on failed prerequisites. Both routes verify the T3 binding, Git base and
-setup before the same [executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
+before choosing a route. Repeats retain that owner and base. For a new task,
+T3 hands the current thread off to an isolated worktree by default. “In a new
+thread” opens one visible thread with its own worktree and preserves the planner.
+
+Proceed without confirmation where the host accepts the command for both
+actions. Explain any host limitation and ask once for only the missing grants.
+Honor restrictions and stop on failed prerequisites. Both routes verify the
+T3 binding, Git base and setup before the same
+[executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
 continues the task conversation. See [examples](../../README.md#start-a-single-task-with-mstack)
 and [runtime setup](../../README.md#mstack-setup).
 

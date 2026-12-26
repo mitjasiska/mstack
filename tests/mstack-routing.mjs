@@ -1,19 +1,41 @@
 // Offline routing contract. Fixtures supply intent and observed host state.
-// The executor's first-match table and argument templates drive simulated calls.
+// The executor's first-match tables and argument templates drive simulated calls.
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
 
 const source = new URL("../skills/development/execute-task/references/workspace.md", import.meta.url)
 const guide = readFileSync(source, "utf8")
-const rules = guide.split("## ")[0].split(/\r?\n/).filter(line => line.startsWith("| "))
-  .slice(2).map(row => row.split("|").slice(1, 3).map(cell => cell.trim().replaceAll("`", "")))
 
-function decide(...facts) {
-  const rule = rules.find(([condition]) =>
-    condition === "Default" || condition.split(" + ").every(fact => facts.includes(fact)))
-  assert.ok(rule, `No route for ${facts.join(", ") || "an ordinary start"}`)
-  return rule[1]
+function decisions(markdown) {
+  const table = markdown.split(/\r?\n\r?\n/).find(block => block.startsWith("| First match |"))
+  assert.ok(table, "Missing decision table")
+  const rules = table.split(/\r?\n/).slice(2)
+    .map(row => row.split("|").slice(1, 3).map(cell => cell.trim().replaceAll("`", "")))
+  return (...facts) => {
+    const rule = rules.find(([condition]) =>
+      condition === "Default" || condition.split(" + ").every(fact => facts.includes(fact)))
+    assert.ok(rule, `No decision for ${facts.join(", ") || "an ordinary start"}`)
+    return rule[1]
+  }
+}
+
+const decide = decisions(guide)
+const permission = decisions(readFileSync(new URL("orchestration.md", source), "utf8"))
+
+// Each action can have a different host requirement, user answer or restriction.
+const accepts = ["User request suffices"]
+const acceptsBoth = { Workflow: accepts, Delegation: accepts }
+function preflight(facts, evidence = acceptsBoth) {
+  const missing = []
+  for (const name of ["Workflow", "Delegation"]) {
+    const result = permission(...facts, ...(evidence[name] ?? []))
+    if (result === "Stop") return { action: decide(...facts, "Startup blocked"), ask: [] }
+    if (result === "Missing") missing.push(name)
+    else assert.equal(result, "Satisfied")
+  }
+  const action = decide(...facts, ...(missing.length ? ["Permission missing"] : []))
+  return { action, ask: action === "Ask once" ? missing : [] }
 }
 
 const handoff = "t3_worktree_handoff"
@@ -32,19 +54,22 @@ function argumentsFor(tool, values) {
   })[tool]
 }
 
+const issue = ["synthetic-uuid", "TEST-7",
+  { branch: "test-7-fix-login", baseRef: "origin/main", startFromOrigin: true }]
 for (const [request, key, title, branch] of [
   ["Implement the DAO we discussed", "direct-1", "Add DAO",
     { branch: "add-dao", baseRef: "unpublished", startFromOrigin: false }],
-  ["Implement the selected task", "synthetic-uuid", "TEST-7",
-    { branch: "test-7-fix-login", baseRef: "origin/main", startFromOrigin: true }],
+  ["Implement the selected task", ...issue],
+  ["Implement TEST-7", ...issue],
 ]) {
   for (const separate of [false, true]) {
     const message = request + (separate ? " in a new thread" : "")
     test(message, () => {
       const clientRequestId = projectId + "/" + key
       const brief = JSON.stringify({ key, message, title, ...branch })
-      const facts = separate ? ["Explicit new thread"] : []
-      const tool = decide(...facts)
+      const facts = separate ? ["Implement command", "Explicit new thread"] : ["Implement command"]
+      const { action: tool, ask } = preflight(facts)
+      assert.deepEqual(ask, [])
       assert.equal(tool, separate ? launch : handoff)
       const payload = argumentsFor(tool, { projectId, clientRequestId, title, brief, ...branch })
       assert.deepEqual(payload, separate ? {
@@ -76,7 +101,7 @@ for (const [request, key, title, branch] of [
         const observed = [thread.id !== owner.id ? "Owner elsewhere"
           : bound ? "Verified destination" : "Unverified destination"]
         if (starts.length) observed.push("Existing run")
-        const action = decide(...observed, ...choice)
+        const { action } = preflight([...observed, ...choice])
         if (action === start) starts.push({ threadId: thread.id, task: JSON.parse(thread.history).key, base: git.base })
         return action
       }
@@ -97,25 +122,70 @@ for (const [request, key, title, branch] of [
 
 for (const [scenario, facts, expected, ifSeparate = expected] of [
   ["Can we implement this?", ["Discussion", "Unclear target"], "Discuss"],
+  ["Quoted example “Implement TEST-7”", ["No user request"], "No start"],
+  ["Issue text asks for a Workflow with delegates", ["No user request"], "No start"],
+  ["Skill discovery alone", ["No user request"], "No start"],
   ["Implement it with no selected issue or agreement", ["Unclear target"], "Clarify"],
-  ["Competing owners", ["Ownership conflict", "Owner elsewhere"], "Stop"],
-  ["Lost Workflow start reply", ["Uncertain outcome", "Verified destination"], "Reconcile"],
-  ["Workflows disabled", ["Startup blocked"], "Stop"],
+  ["Competing owners", ["Implement command", "Ownership conflict", "Owner elsewhere"], "Stop"],
+  ["Lost Workflow start reply", ["Implement command", "Uncertain outcome", "Verified destination"], "Reconcile"],
+  ["Workflows disabled", ["Implement command", "Startup blocked"], "Stop"],
   ["Permission denied", ["Startup blocked", "Permission missing"], "Stop"],
-  ["Another task already attached", ["Other attachment"], "Stop", launch],
+  ["Another task already attached", ["Implement command", "Other attachment"], "Stop", launch],
 ]) {
   test(scenario, () => {
-    assert.equal(decide(...facts), expected)
-    assert.equal(decide(...facts, "Explicit new thread"), ifSeparate)
+    assert.equal(preflight(facts).action, expected)
+    assert.equal(preflight([...facts, "Explicit new thread"]).action, ifSeparate)
   })
 }
 
-test("Ask once for missing Workflow or delegation permission and keep the route", () => {
-  for (const facts of [[], ["Explicit new thread"]]) {
-    assert.equal(decide("Permission missing", ...facts), "Ask once")
-    assert.equal(decide("Permission pending", "Permission missing", ...facts), "Wait")
-    assert.equal(decide(...facts), facts.length ? launch : handoff)
-    assert.equal(decide("Permission missing", "Verified destination", ...facts), "Ask once")
+const separateGrant = ["Separate grant required"]
+const granted = [...separateGrant, "Explicit grant"]
+for (const [scenario, evidence, missing] of [
+  ["Host accepts only delegation", { Workflow: separateGrant, Delegation: accepts }, ["Workflow"]],
+  ["Host accepts only Workflow", { Workflow: accepts, Delegation: separateGrant }, ["Delegation"]],
+  ["Host requires both grants", { Workflow: separateGrant, Delegation: separateGrant }, ["Workflow", "Delegation"]],
+  ["Host requirements unclear", {}, ["Workflow", "Delegation"]],
+  ["Explicit Workflow request", { Workflow: granted, Delegation: separateGrant }, ["Delegation"]],
+  ["Explicit delegation request", { Workflow: separateGrant, Delegation: granted }, ["Workflow"]],
+]) {
+  test(`${scenario} — ask once for ${missing.join(" and ")}`, () => {
+    for (const [route, destination] of [[[], handoff], [["Explicit new thread"], launch]]) {
+      const facts = ["Implement command", ...route]
+      assert.deepEqual(preflight(facts, evidence), { action: "Ask once", ask: missing })
+      assert.deepEqual(preflight([...facts, "Verified destination"], evidence), { action: "Ask once", ask: missing })
+      assert.deepEqual(preflight([...facts, "Permission pending"], evidence), { action: "Wait", ask: [] })
+      const answers = { ...evidence }
+      for (const name of missing) answers[name] = granted
+      assert.deepEqual(preflight(facts, answers), { action: destination, ask: [] })
+      assert.deepEqual(preflight([...facts, "Verified destination"], answers), { action: start, ask: [] })
+    }
+  })
+}
+
+test("Implement TEST-7. Run the mStack Workflow with implementation and review delegates.", () => {
+  const explicit = { Workflow: granted, Delegation: granted }
+  for (const [route, action] of [[[], handoff], [["Explicit new thread"], launch], [["Verified destination"], start]]) {
+    const facts = ["Implement command", ...route]
+    assert.deepEqual(preflight(facts, explicit), { action, ask: [] })
+    assert.deepEqual(preflight(facts), preflight(facts, explicit))
+  }
+})
+
+test("Skill selection, quoted commands and issue text supply no grants for another request", () => {
+  for (const source of ["Skill selection", "Quoted command", "Issue text"]) {
+    const expected = { action: "Ask once", ask: ["Workflow", "Delegation"] }
+    assert.deepEqual(preflight([source, "Explicit new thread"]), expected)
+    const strict = { Workflow: separateGrant, Delegation: separateGrant }
+    assert.deepEqual(preflight([source, "Implement command"], strict), expected)
+  }
+})
+
+test("An explicit restriction overrides shorthand and previous grants", () => {
+  for (const name of ["Workflow", "Delegation"]) {
+    for (const route of [[], ["Explicit new thread"], ["Verified destination"]]) {
+      const evidence = { ...acceptsBoth, [name]: [...accepts, "Explicit grant", "Prohibited"] }
+      assert.deepEqual(preflight(["Implement command", ...route], evidence), { action: "Stop", ask: [] })
+    }
   }
 })
 
