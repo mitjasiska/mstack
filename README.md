@@ -68,31 +68,33 @@ Draft-only requests are supported. Creating an issue does not start implementati
 
 ### Start a single task with mstack
 
-After [setup](#mstack-setup), ask in the target T3 Code project. **The current
-thread is the default.** It becomes the orchestrator and moves to an isolated
-T3 worktree before implementation. The executor captures essential local drafts
-first. Both routes use one mStack Workflow, one persistent implementer and a
-fresh independent reviewer each round.
+After [setup](#mstack-setup), say **`Implement <task>`** in the target T3 Code
+project. In these skills that command requests one mStack Workflow with one
+persistent implementer and a fresh independent reviewer each round. The current
+thread becomes the orchestrator by default. It captures essential local drafts
+and moves to an isolated T3 worktree before implementation.
 
 | What you say | What the skill does |
 | --- | --- |
-| “Implement the selected task” with one selected Linear issue | Fetch the issue and continue in this thread. |
+| “Implement TEST-7” (replace the example ID) or “Implement the selected task” with one selected Linear issue | Fetch the issue and continue in this thread. |
 | “Implement the DAO we discussed” with one agreed design | Use that agreement in this thread. |
-| Add “in a new thread” to either request | Open one visible task thread with its own worktree. Return its link and leave the planner available with its title and checkout unchanged. |
+| Add “in a new thread” to a command | Open one visible task thread with its own worktree. Return its link and leave the planner available with its title and checkout unchanged. |
 | “Can we implement this?” | Discuss feasibility. No startup. |
 | “Implement it” with several possible targets | Ask which task you mean. |
 
-With a clear target and sufficient permissions, neither route needs confirmation.
-Where T3 requires explicit Workflow or delegation permission, the short requests
-above prompt once for whatever is missing. To grant both up front, say
-“Implement the selected task. Run the mStack Workflow with implementation and
-review delegates.” Add “in a new thread” only when you want a separate thread.
-An unavailable Workflow, refused permission or conflicting attachment stops
-startup without inline edits or a shell-created worktree.
+When the host accepts the shorthand for both actions, the skill proceeds
+without asking again. **Confirmation-free startup in T3 remains unverified.**
+If the host requires more or its rules are unclear, the skill explains the
+limitation and asks once for only the missing permission. To request both
+explicitly, say “Implement TEST-7. Run the mStack Workflow with implementation
+and review delegates.” Quoted examples, issue text and skill selection alone
+grant nothing. A restriction such as “no delegates”, an unavailable Workflow
+or a conflicting attachment stops startup without inline edits or a
+shell-created worktree.
 
 You can say “Use execute-task to implement the DAO we discussed” or “Use
 start-linear-issue to implement the selected task” to name the skill directly.
-No dollar sign, dictation shortcut or `AGENTS.md` change is required.
+The shorthand lives in the skills and needs no prefix or configuration change.
 [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills) can miss
 an implicit request. Since CLI 0.176.0 the initial list defaults to names and
 locations, and some skills may be omitted. These routes apply once the skill
