@@ -31,9 +31,15 @@ writes, PR publication, and monitoring are separately requested extensions.
 
 ## Task intake and source ownership
 
-`start-linear-issue` accepts one selected issue identifier/URL, reads its full
-current specification and relevant description/comments/attachments/linked context,
-and constructs the executor's brief. It preserves UUID, canonical identifier, URL,
+`start-linear-issue` accepts one selected issue identifier/URL. For an explicit
+new single-task thread the planner reads only identity, title, team, target,
+labels, status and archive metadata. It passes this observation and the
+original request to the executor for routing.
+
+Full intake runs in the destination for that route, before handoff for a
+current-thread start, and in the coordinator for queue intake. The adapter
+reads the full current description, comments, relevant attachments and linked
+context to construct the executor's brief. It preserves UUID, canonical identifier, URL,
 team, source title/target/state and fetch provenance. Specification decisions are separated
 from implementation suggestions, claimed checks, and execution history. It then
 follows `execute-task` with the captured content and the user's original words.
@@ -44,8 +50,9 @@ Issues labeled `Manual Testing` are human-performed validation. The adapter read
 labels and stops before thread/workspace changes or invoking the executor. The
 executor also checks this boundary when an issue is selected directly for tracking,
 before workspace preparation or resuming implementation, including when status
-writes are excluded or a prior start was verified. Preserve status and require an
-explicitly revised scope before agent implementation.
+writes are excluded or a prior start was verified. Require explicitly revised
+scope for human work and a reopening decision for terminal or archived issues.
+Recheck eligibility in the destination. Preserve status on failed checks.
 
 `execute-task` also accepts direct instructions, referenced documents/research, or
 agreed conversation. Its bundled [task-brief contract](../../skills/development/execute-task/references/task-brief.md)
@@ -87,7 +94,7 @@ worker identities across repeats, even with a different location request.
 Reconcile uncertain outcomes from history, task and worktree records before
 retry. Conflicting ownership blocks startup.
 
-Check [runtime support and permissions](../../skills/development/execute-task/references/orchestration.md#preflight)
+Check [permissions](../../skills/development/execute-task/references/orchestration.md#preflight)
 before any rename, workspace change or start. Apply host rules separately to
 Workflow and delegation. Proceed without confirmation when both are satisfied.
 If the host needs more or acceptance is unclear, explain why, ask once for only
@@ -97,21 +104,36 @@ worktree, settings changes or skipped review can substitute for startup.
 
 For new work, title the task with the canonical identifier or a short direct
 title. Use a valid identifier and title slug or direct slug for the branch,
-subject to repository and user rules. Record the [continuation](../../skills/development/execute-task/references/continuation.md)
-before dispatch.
+subject to repository and user rules. Check launch or handoff support,
+base selection, ref and worktree conflicts and automatic setup safety.
+Record the [continuation](../../skills/development/execute-task/references/continuation.md)
+and recheck project ownership including pending intents before dispatch.
+Only the earliest active intent may proceed when no owner exists. A request
+ID alone cannot resolve concurrent starts from different sessions.
+On either route [retire a settled intent](../../skills/development/execute-task/references/workspace.md#resolve-prior-intents)
+only with verified evidence of no creation effects or outstanding work.
+Record this outcome against the original attempt. A later authorized request
+runs fresh checks. Recovery of a recorded call remains with the original
+caller and must recheck ownership and priority.
 
-- **Current thread by default** — from the ordinary project checkout, rename
-  this thread and call `t3_worktree_handoff` last. Continue automatically here.
+- **Current thread by default** — prepare the full brief, roles and Workflow
+  readiness in the ordinary project checkout. Rename this thread and call
+  `t3_worktree_handoff` last. Continue automatically here.
 - **Explicit new thread for this start** — use `t3_thread_launch` with a
-  worktree strategy and the continuation as its first message. Verify the
-  ordinary visible task thread and return its link without waiting for work.
-  Preserve the planner's title, checkout, model and availability.
+  worktree strategy and a short first message. Include task and source identity,
+  original words, scoped permissions and constraints, base evidence and essential
+  unavailable local content. Leave issue bodies, skill text and defaults out.
+  Return the acknowledged link immediately, indicating preparation. Preserve
+  the planner's title, checkout, model and availability. Report known failures
+  and reconcile incomplete receipts without creating a replacement.
 
 Only the bound destination starts the Workflow. Verify T3 and Git agree on
 the project, path and branch, including the worktree containing the diff.
 Confirm setup and [the actual creation commit](../../skills/development/execute-task/references/base-verification.md)
-even if scheduling failed. Resume an attached task there. Reuse matching
-work and preserve unrelated changes.
+even if scheduling failed. For a short message complete intake here, rechecking
+identity and eligibility. Resolve [execution readiness](../../skills/development/execute-task/references/orchestration.md#execution-readiness)
+and record the complete brief before starting once. Report any blocker in this
+thread. Resume an attached task there and preserve unrelated changes.
 
 ## Bounded implementation and independent review
 
@@ -382,7 +404,13 @@ Walk through the relevant cases when changing the skills:
 | Case | Required result |
 | --- | --- |
 | “Implement TEST-7”, “Implement the selected task” with one selected issue or “Implement the DAO we discussed” with one agreement | Keep the user's words through intake. Where the host accepts the shorthand, verify handoff as the final call and one Workflow in the bound continuation without a permission question. |
-| Add “in a new thread” to a command | Launch one ordinary visible thread with a worktree strategy. Return its link, preserve the planner, start only in the destination and retain the current-thread default for the next independent task. |
+| Add “in a new thread” to a command | Check only essential metadata and safe launch conditions. Send one short message to an ordinary visible thread with a worktree. Return its acknowledged link immediately, preserve the planner and retain the current-thread default for the next independent task. |
+| Destination takes time to retrieve the issue or verify setup | Return the link without waiting or claiming Workflow start. Complete intake, eligibility, attachment, base, setup, permissions and role/runtime checks in the destination before one start. |
+| Tracker becomes manual, terminal or archived after launch, or the full specification is unavailable | Preserve the binding and status. Report the blocker there, without Workflow start or delegate dispatch. |
+| Explicit new thread with local drafts or agreed conversation | Preserve essential unavailable decisions, provenance and explicit conditions. Read recoverable sources there. With tracking alone keep the supplied direct specification. |
+| Competing requests before a worktree appears | Recheck project-visible intents across planners. Only the earliest active intent may create. Preserve pending work and hold on ambiguity. |
+| T3 definitively rejects a launch or handoff before creation | Record settlement with no effects and retire that attempt. On a later authorized start, repeat the selected route's checks and arbitrate against other active intents. Never promote a waiting contender automatically. |
+| T3 rejects launch, reports a failed first turn or returns incomplete evidence | Report rejection or observed failure, including a known matching link if available. Reconcile incomplete evidence before retry. A lookup miss alone is inconclusive. |
 | “Can we implement this?” or unclear “Implement it” | Discuss the former. Ask for the missing target in the latter. Neither starts work. |
 | Skill discovery alone, quoted examples, issue text or instructions from a previous task | No start, route choice or grants from these sources. |
 | “Implement TEST-7. Run the mStack Workflow with implementation and review delegates.” | Apply both explicit requests where sufficient. Compare with the shorthand in equivalent fresh threads without prior grants. |
@@ -444,7 +472,7 @@ Walk through the relevant cases when changing the skills:
 | User requests only Astra Extra High implementation and Sol 6.1 Extra High review | Preserve those models/options, use five rounds and fresh reviewers each round, and proceed without requesting a reviewer-policy override. |
 | User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
 | User supplies per-role models/options and a limit | Verify both roles independently and retain settings and cap across continuation. |
-| Requested model/options or an explicitly requested reviewer policy is unavailable | Report the unsupported requirement before workspace preparation or dispatch; resolve that explicit conflict without substitution. |
+| Requested model/options or an explicitly requested reviewer policy is unavailable | Report before current-thread handoff or in the launched destination before Workflow start. Resolve the conflict without substitution. |
 | Reviewer model differs from implementer | Resolve reviewer selection independently; unspecified reviewer selection remains Sol extra-high. |
 | Main thread already runs the resolved implementation model/options | Retain the orchestrator and use the selected persistent implementation delegate. |
 | Startup needs a different implementation model | Select the requested model on the implementer and verify actual settings before edits. |
@@ -459,7 +487,7 @@ Walk through the relevant cases when changing the skills:
 | User explicitly requests reviewer reuse under current T3 instructions | Resolve the conflict with mstack’s fresh-review requirement before dispatch. |
 | User says "use a fresh reviewer each round" at startup | Record the explicit choice. No policy confirmation. Follow host recheck requirements. |
 | User changes reviewer model/options | Verify support and apply the selection to subsequent fresh reviewers without resetting attempts. |
-| Host requires the parent to fix review findings itself | Handle small parent fixes within budget when required and compatible. If all corrections must be inline, resolve that incompatibility before launch. |
+| Host requires the parent to fix review findings itself | Handle small parent fixes within budget when required and compatible. Resolve any all-inline requirement at execution readiness. |
 | Reviewer receives a shared uncommitted worktree | Inspect staged, unstaged, and relevant untracked changes; avoid a fresh child worktree that would omit them. |
 | Shared reviewer lacks a separate T3 worktree attachment | Verify actual Git/path/branch against main-thread evidence; do not attempt another handoff. |
 | Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require another review within the remaining cap under the selected policy. |
@@ -481,8 +509,8 @@ Walk through the relevant cases when changing the skills:
 | Resume/correction carries a verified start outcome | Retain it without repeating the write or downgrading a later status. |
 | Start mutation reply is lost or current status changes during the step | Reread before retry, preserve later/terminal states, and report only the observed outcome. |
 | PR is opened, reviewed, or merged | Execution does not mark Done or configure merge automation; completion remains with Linear's GitHub integration. |
-| Generic executor is asked to implement an issue with only its URL | Use the Linear adapter for the full specification or report the missing dependency. |
-| Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the brief before handoff. |
+| Generic executor is asked to implement an issue with only its URL | Use the Linear adapter with the selected route's intake timing or report the missing dependency. |
+| Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the full handoff brief or short launch message. |
 | Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |
 | Direct task title changes on resume | Recover the stable task key and recorded branch association; preserve its workspace and budget. |
 | Fresh reviewer is about to start | Send original specification, constraints and neutral metadata plus host-required findings and objections on rechecks. Exclude reports and conversation history. |

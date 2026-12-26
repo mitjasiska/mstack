@@ -5,7 +5,7 @@ Stack items, PR review/repair and earlier main-thread loops use
 
 ## Preflight
 
-Check before renaming, preparing a workspace or starting work. Use the user's
+Check permission before renaming, preparing a workspace or starting work. Use the user's
 original words and answers for this task. Check the chosen route separately.
 “In a new thread” selects only that location. Apply higher-priority host
 instructions to **Workflow** and **delegation** independently. Use the first
@@ -31,19 +31,26 @@ On refusal, a pending answer or any failed check, explain the specific gap
 and stop before dependent actions. Never change settings, switch routes,
 create a worktree in the shell or fall back to inline execution or fewer roles.
 
+## Execution readiness
+
+For current-thread starts check before rename or handoff. For an explicit
+new thread run these checks **only at the destination**. There, on either
+route, recheck permissions and readiness before starting or resuming work.
+Report blockers in that thread, preserving the original binding.
+
 - Confirm the T3 CLI addresses this server, Workflows is enabled, and the active
   definition matches the bundled [mstack-implementation.ts](../workflows/mstack-implementation.ts).
   Check `t3 workflow list --json` and the server's definition source. The default
   folder is `$T3CODE_HOME/workflows` (normally `~/.t3/workflows`), subject to
   `T3CODE_WORKFLOWS`. Report disabled, missing, conflicting or unverifiable
   configuration. Preserve settings, active runs and installed versions.
-- Require ordinary thread launch or same-thread handoff as applicable, continued
+- Require same-thread handoff if still needed, continued
   agent turns, structured output, shared T3 delegates, follow-up, steering and
   completion wakes. Check repository readiness for each role. A host requiring
   **all** corrections in the parent conflicts with delegated correction.
   A mandatory parent fix for **small** findings is handled below. Resolve conflicts
   with explicit model/ownership or blind-review requirements before dependent work.
-- Resolve [role settings](#role-settings) before preparing the workspace.
+- Resolve [role settings](#role-settings) here.
 
 ## Role settings
 
@@ -58,7 +65,7 @@ create a worktree in the shell or fall back to inline execution or fewer roles.
   keeps its own selection. [Skill discovery](https://learn.chatgpt.com/docs/build-skills)
   does not select a runtime model.
 - Resolve “rounds”, “loops” and “passes” to one positive integer review cap
-  for this task, default five. Resolve ambiguous or invalid limits before launch.
+  for this task, default five. Resolve ambiguous or invalid limits here.
   Use fresh independent reviewers every round. Migrate old default reuse to fresh,
   recovering provenance from the request. Preserve prior IDs, limits and settings.
   Explicit reuse conflicts with this workflow even where the host permits it.
@@ -69,7 +76,7 @@ create a worktree in the shell or fall back to inline execution or fewer roles.
 Only the verified task thread starts its workflow. Check the
 [destination](workspace.md#verify-at-the-destination) on either route. Use CLI
 argument arrays or literal quoted values. Keep secrets out of payloads. Read
-existing state before launch and on every recovery.
+existing state before Workflow start and on every recovery.
 
 ```sh
 t3 workflow store list "$key" --json

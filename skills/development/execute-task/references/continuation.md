@@ -1,7 +1,42 @@
 # Launch, handoff and recovery
 
-For either [workspace route](workspace.md), send a complete [brief](task-brief.md)
-with separate specification and execution context. Include the following.
+## New thread
+
+For an explicit [new-thread launch](workspace.md#order-for-a-new-task), send
+one short first message. Substitute actual values and serialize as data.
+Omit inapplicable fields. Use the same project, key, branch and base as the
+recorded launch. `observedSha` is the full pre-launch observation for the
+exact remote/tracking ref or the pinned local commit.
+
+```json
+{
+  "continue": "Use installed execute-task as the visible mStack orchestrator here. Follow the launch continuation in this prepared worktree.",
+  "origin": "<origin>", "request": "<request>", "source": "<source>", "task": "<task>",
+  "projectId": "<projectId>", "repository": "<repository>", "branch": "<branch>",
+  "baseRef": "<baseRef>", "startFromOrigin": "<startFromOrigin>", "observedSha": "<observedSha>",
+  "tracker": "<tracker>", "permissions": "<permissions>", "context": "<context>"
+}
+```
+
+- Identify the originating planner and user turn, preserve the exact request
+  and identify the source (`linear` or `direct`).
+  For a selected tracker include UUID, identifier, team, target, observed
+  status/time and start outcome, even with a direct specification.
+- Carry task-scoped permission evidence and answers with provenance. Include
+  any additional restrictions, validation requirements, delivery conditions
+  and explicit settings. Omit defaults. The message grants no authority.
+- Include pointers to recoverable direct sources. For agreements, local
+  drafts or changes outside the selected commit, capture only essential
+  unavailable content and provenance before launch. A source-checkout path
+  alone is insufficient. Resolve gaps that would lose work or make launch
+  unsafe. Omit copied issue bodies, skill text, chat history and secrets.
+  Use the installed skill path when needed for unambiguous recovery.
+
+## Current thread
+
+Leave a complete [brief](task-brief.md) with separate specification and
+execution context in this thread before the final handoff call, even without
+a prompt argument. Include the following.
 
 - Stable key and source provenance, expected title, target project/repository,
   branch, requested base ref, remote policy and observed tracking ref/SHA or
@@ -20,26 +55,56 @@ with separate specification and execution context. Include the following.
   Once attached, skip both creation tools. Only the orchestrator performs
   the conditional Linear start after readiness, just before first implementation.
 
-For automatic handoff, leave the complete continuation in the current thread
-before the final call so the next turn can recover it even without a prompt
-argument. For launch include it in the first message. Keep request and receipt,
-including known thread/run IDs and returned link, in T3 history.
+## At the destination
+
+Continue the existing request here. Skip both creation tools, even if the
+original words request a new thread. Check pending work, ownership and any
+existing run before new effects. [Verify the destination](workspace.md#verify-at-the-destination)
+including the original base and setup. Recover the full brief on handoff.
+For a short message, do [full intake](../SKILL.md#full-intake) here. Use
+`start-linear-issue` in destination mode for the complete current Linear
+specification or read the direct sources and integrate carried local content.
+Revalidate the selected tracker, target, repository rules and scope.
+
+Verify permissions from the original user evidence and current host rules.
+Use the origin to check disputed or missing evidence. Stop on conflicts.
+Check any additional setup prerequisites discovered during intake.
+Resolve [execution readiness](orchestration.md#execution-readiness), record
+the complete brief and settings in task-thread history and use that message
+ID for [start once](orchestration.md#start-once). A short message alone cannot
+serve as the Workflow brief. Report blockers here and stop before dependent
+actions. Keep the [Linear transition](linear-start.md) after read-only worker
+readiness and immediately before first implementation.
+
+## Recovery
+
+Keep request and receipt, including known thread/run IDs and returned link,
+in T3 history.
 A lost reply or interruption banner leaves the outcome unknown.
 Inspect the destination, setup, branches, worktrees, activity and pending messages.
-Leave pending preparation, setup and scheduled continuations alone. Recover a
-lost launch with the same request ID and identical payload only when needed.
+On either route [resolve prior intents](workspace.md#resolve-prior-intents).
+Record a verified settlement without effects against its original attempt.
+For any authorized retry, publish a fresh intent and recheck ownership and
+priority. The old intent cannot preempt a later owner or pending start.
+Leave pending preparation, setup and scheduled continuations alone. For a lost
+launch check `t3_thread_list` by `clientRequestId` and [project ownership](workspace.md#find-its-owner-first).
+A lookup miss alone cannot rule out in-flight work. Return the matching owner's
+link or report pending, failed, partial or unknown effects accurately. Only
+after proving no effect and rechecking the original launch gates may the
+original caller retry with the same request ID and identical payload.
 
 Retry a handoff only when T3 activity and Git confirm it settled without
 creating a branch, worktree, attachment or pending continuation. Only the
 original thread, still unattached at the same project root, can take this
 exception to the expected destination check. Recheck task identity, base
-selection, collisions, eligibility, permission and [preflight](orchestration.md#preflight).
+selection, collisions, eligibility, [permissions](orchestration.md#preflight)
+and [execution readiness](orchestration.md#execution-readiness).
 Use the recorded arguments and brief unchanged, with handoff last. Reconcile
 unknown outcomes. Stop on partial effects, conflicts or failed checks.
 
 If attached but continuation did not start, a local resume or the
 [one recovery message](workspace.md#find-its-owner-first) from elsewhere
-continues at destination verification. Recheck for pending work and a run first.
+continues [at the destination](#at-the-destination). Recheck for pending work and a run first.
 Repeat the starter for a source refresh. Recover verified values and
 the original instructions from history. Preserve unknowns and verify actual
 state before any retry. For an existing run, use [step recovery](orchestration.md#recover)
