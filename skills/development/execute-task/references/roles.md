@@ -9,20 +9,28 @@ owns implementation and review within the caller’s scope.
 
 ## Shared entry checks
 
-Confirm the assigned task, actual Git top-level, branch, repository identity, and
-starting commit against the brief. Verify the commit remains in branch history
-and the active provider instance, model and options match the assignment.
-Use runtime evidence and T3 configuration readback. Leave personal settings
-to the assigning owner. Preserve work and report mismatches before editing
-or reviewing. Operate in the shared
-task worktree, not a default project checkout. A delegate may lack its own T3
-worktree attachment; verify its actual filesystem/Git state against the supplied
-main-thread evidence rather than trying a handoff.
+Reuse complete, current instructions and evidence in your own context. Restore
+missing, partial or stale material from the installed skill, repository or
+owner. A record of a past read alone is insufficient.
 
-Read the supplied task specification and its authoritative sources. It can come
-from direct instructions, documents, research, conversation, or an adapter snapshot;
-neither role refetches Linear for specification intake. The orchestrator alone
-performs the executor's conditional [Linear start transition](linear-start.md).
+On each run verify the active provider instance, model and options against
+the assignment using runtime evidence and T3 configuration readback. Leave
+personal settings to the owner. Confirm the task, actual Git root, repository
+identity and branch against the assignment. Verify the base remains in branch
+history and check HEAD and Git status. Use the shared worktree. If the delegate
+lacks a T3 attachment, verify Git against the owner's evidence and skip handoff.
+On an unresolved gap or mismatch, preserve work, report it to the owner and stop.
+
+**Read-only readiness (Implementer)** — verify role eligibility and mandatory
+setup. Defer detailed inventories, task investigation and validation unless a
+specific startup requirement needs them. Return brief evidence or blockers
+and stop here without edits.
+
+**Implementation and review** — read the supplied specification and its
+authoritative sources, including any direct instructions, documents, research,
+conversation or adapter snapshot. Neither role refetches Linear for specification
+intake. The orchestrator alone performs the conditional
+[Linear start transition](linear-start.md).
 Resolve material scope or architecture questions before dependent work. Report missing
 specification facts to the owner.
 
@@ -63,14 +71,18 @@ Acknowledge steering and report what took effect. Preserve partial work when
 asked to pause. On follow-up reconcile the assigned operation with previous
 edits before making another change.
 
-Inspect the current diff and preserve existing, unrelated, and concurrent work.
-Implement within the acceptance boundary and target architecture; update relevant
-product/development documentation. Verify setup prerequisites before dependent
-changes. Run required checks and the smallest additional set that exercises
-changed behavior and likely regressions. Add useful regression coverage and
-use TDD when required or beneficial. Fix failures caused by the changes and
-identify pre-existing failures. Explain any broader run by the requirement,
-failure or wider risk it addresses.
+Before editing, compare the checkout with readiness and reconcile changes.
+If readiness was skipped, verify role eligibility and mandatory setup now.
+Check prerequisites before dependent changes, reusing current setup evidence
+and rechecking affected items. Inspect the current diff and preserve existing,
+unrelated and concurrent work.
+
+Implement within the acceptance boundary and target architecture. Update relevant
+product/development documentation. Run required checks and the smallest
+additional set that exercises changed behavior and likely regressions.
+Add useful regression coverage and use TDD when required or beneficial.
+Fix failures caused by the changes and identify pre-existing failures. Explain
+any broader run by the requirement, failure or wider risk it addresses.
 For web tasks, exercise the affected flows in a browser and report the environment,
 actions, observed behavior, and anything left unverified.
 

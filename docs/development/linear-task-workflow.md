@@ -543,7 +543,7 @@ Walk through the relevant cases when changing the skills:
 | Initial, follow-up or review work spans several quiet intervals | No owed agent output, checks, reminders or pause. Answer questions and apply steering in the task thread. |
 | Dispatch reply missing at restart or immediate end-turn instruction | Reconcile the saved request and T3 history. Acknowledge the original IDs at the first opportunity. Preserve uncertain assignments. |
 | Readiness definitively rejected or interrupted before dispatch | Keep the readiness key and three empty IDs. Accept only `blocked` or `incomplete`. Preserve the owner, usage and any pause or stop. Retry required readiness under a new step only after release. |
-| Readiness succeeds | Keep implementation due on the same worker. Verify the start gate before the new assignment. |
+| Readiness succeeds | Keep implementation due on the same worker. Verify the start gate before the [implementation assignment](#implementer-startup-walkthrough). |
 | Completion arrives before the wait, twice or alongside recovery | Deliver one matching receipt for the original gate. Advance once without repeating effects or charging another review. |
 | An old completion arrives before a follow-up is acknowledged | Match the task ID to its original dispatch. Even after an intervening review and restart, refuse prior task and run IDs under the new key. Keep waiting for the actual worker. |
 | Stale and valid results are buffered before the wait opens | Use stable IDs scoped to the gate and assignment. Discard stale mail and accept the matching result once. |
@@ -595,6 +595,51 @@ Walk through the relevant cases when changing the skills:
 | A repository supplies its own title convention or PR template | Follow it instead of the fallback format, while preserving truthful scope and validation claims. |
 | User requests a draft PR | Honor draft mode while retaining any explicit approval/check conditions; draft text preparation and draft publication are distinct. |
 | File PR completes while CI is pending | Link/verify the PR and report pending CI, without monitoring or merging unless separately requested. |
+
+### Implementer startup walkthrough
+
+**Before** — in the TAU-58 test suite audit, readiness inventoried fixtures,
+18 lockfiles and 74 cached package versions. The role line and a long
+implementation preamble appeared more than once. The cause is unknown.
+
+**After** — walk through a pending Linear start with the same `Implementer`.
+These example messages use placeholders for the actual inputs. They illustrate
+the [assignment rules](../../skills/development/execute-task/references/orchestration.md#one-operation-per-turn)
+without running TAU-58 or measuring context savings.
+
+1. **Read-only readiness**
+
+   > TAU-58 test suite audit. Read-only Implementer readiness under `<executor>` with
+   > `<provider, model, options>`. Verify `<repository, root, branch, base>`,
+   > HEAD, status, role eligibility and `<required setup>`. Return brief
+   > evidence or blockers only.
+
+   The worker checks the actual run against T3 settings and verifies base
+   ancestry. If setup requires one cached dependency, check just that package.
+   Leave the wider inventory and audit for implementation. A failed prerequisite
+   stops the start before a status change or edits.
+
+   After readiness succeeds, the orchestrator verifies the run and unchanged
+   settings, then performs and records the [conditional Linear transition](../../skills/development/execute-task/references/linear-start.md)
+   immediately before sending work to the same worker.
+
+2. **Implementation**
+
+   > Perform the TAU-58 audit with `<provider, model, options>`. Verify this
+   > run and compare the checkout with readiness before editing. Follow
+   > `<full specification, sources and constraints>` and run `<required checks>`.
+
+   The worker reuses current instructions, checks the new run and compares
+   Git state with readiness. It now investigates fixtures, lockfiles and
+   packages as needed and runs the required checks. The orchestrator keeps
+   the readiness report and dispatch history and arranges fresh independent review.
+
+| Variation | Expected outcome |
+| --- | --- |
+| Settings differ from the assignment | Hold the start if detected before transition. If the new run differs, stop before edits and preserve the recorded start. |
+| HEAD or Git status changed | Inspect the difference, preserve existing work and recheck affected prerequisites. Stop before edits if the checkout cannot be reconciled. |
+| Context is missing or stale | Recover the affected instructions or evidence from the installed skill, repository or owner. Stop if the gap remains. A past read alone is insufficient. |
+| Untracked task, verified start or user-skipped status change | Skip the readiness assignment. Send one self-contained implementation assignment with the role and executor, task, settings, checkout, setup, full specification, constraints and validation. Keep all required entry checks. |
 
 ### Authoring ownership walkthroughs
 
