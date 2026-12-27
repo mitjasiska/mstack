@@ -1,26 +1,34 @@
-# <img src="favicon.svg" width="28" height="28" alt=""> mstack
+# <img src="favicon.svg" width="28" height="28" alt=""> mStack
 
-Personal skills for development and recurring work. Each skill contains its own
-instructions, references, and tool requirements.
+Personal agent skills for development and recurring work.
 
-## Using mStack in a new repository
+## Installation
 
-mStack provides reusable procedures. Each target repository owns its project
-mapping, architecture, tooling, roles and validation policy.
+To install across projects, run this yourself in a terminal on each machine
+with [Node.js 22.20+, Git and repository access](#prerequisites).
 
-[Install the skills](#installation) for the work you plan to do.
+```sh
+npx skills@latest add mitjasiska/mstack --global
+```
 
-- [Implement a task](#start-a-single-task-with-mstack) with `execute-task`
-  after [T3 setup](#mstack-setup).
-  Direct work needs no Linear access unless you select a tracker. If a Linear
-  issue supplies the specification, add `start-linear-issue` and Linear access.
-- [Create a Linear issue](#create-a-linear-issue) with `create-linear-issue`
-  and Linear access.
-  [Check the repository's Linear mapping](#check-the-linear-mapping) or name
-  the team and project in your request.
+1. Select [skills](#skills) and, if prompted, agents. Use the arrow keys,
+   **Space** to select and **Enter** to continue. For task implementation,
+   choose `execute-task`. Add `start-linear-issue` for tasks specified in Linear.
+2. Review the agents and any overwrites before confirming. Restart your
+   agent session and check that the skills appear.
+3. Before [implementing a task](#start-a-single-task-with-mstack), complete
+   the separate [T3 Workflow setup](#mstack-setup).
 
-[Model overrides](#choose-role-models) and [custom review limits](#set-review-rounds)
-are optional.
+**No config file is required.** Roles inherit your starting model and each
+task gets one independent review by default. To override either, see the
+[role model](#choose-role-models) and [review limit](#set-review-rounds)
+examples for `~/.mstack/config.json`.
+
+[Optional global preferences](examples/GLOBAL.md) help your agent recognize
+discussion before it chooses a skill.
+
+[Preview skills](#preview-and-local-installation) · [Updates](#updates) ·
+[Troubleshooting](#troubleshooting)
 
 ## Skills
 
@@ -380,56 +388,52 @@ checks, review, and remaining decisions. Commit and publication authority are
 carried without expansion; merging/closing PRs, retargeting, tracker updates,
 comments, and monitoring are separate operations.
 
-## Installation
+## Using mStack in a new repository
 
-Use the same interactive `skills` installer as
-[Matt Pocock's repository](https://github.com/mattpocock/skills#installation-30-second-setup).
-Run this yourself in a terminal on each machine:
+Each target repository owns its project mapping, architecture, tooling, roles
+and validation policy.
 
-```sh
-npx skills@latest add mitjasiska/mstack --global
-```
+### Prerequisites
 
-The installer lets you choose the skills, target agents, and whether to symlink
-or copy the installed files. Use the arrow keys to move, **Space** to select, and
-**Enter** to confirm. Review the installation summary before confirming.
+The [installer](https://github.com/vercel-labs/skills) needs Node.js 22.20
+or later with `npx`, Git and authenticated access to the private
+`mitjasiska/mstack` repository. It installs the selected skill folders.
+For this guide and the preferences example without a checkout, open
+[mStack on GitHub](https://github.com/mitjasiska/mstack#installation) while signed in.
 
-`--global` makes the selected skills available across projects for your user on
-that machine. Omit it to install only in the project where you run the command.
-Each machine needs Node.js 22.20 or later, Git, and authenticated access to the
-private `mitjasiska/mstack` repository.
+`--global` makes skills available across projects for your user on that machine.
+For a project install, omit it and choose project scope. If offered a choice,
+use symlinks to share one copy or copy files to each agent.
 
-Install `execute-task` for direct execution and add `start-linear-issue` for Linear
-input. The source executor was renamed from `execute-linear-issue`; an existing
-installed copy is not migrated or replaced by editing this checkout.
-Install `file-pr` separately for PR delivery. It needs Git and an authenticated
-forge tool or CLI; Linear and the execution skills are optional for standalone use.
-Install `reconcile-branch` independently for existing branches/PRs. It needs Git
-and a host supporting fresh agents with the selected settings, plus forge access
-for PR input. Its agent contract is bundled; it does not require `execute-task`.
-Install `merge-pr` independently for existing PRs. It needs Git and authenticated
-forge access, plus supported host events for pending monitoring. It requires no
-Linear or executor installation; owner repairs may need separately installed
-`reconcile-branch` or publication through `file-pr`.
-Review any existing same-named skills before replacing them. After installation,
-restart the agent session in T3 Code and confirm the skills appear in its picker.
-T3 and delegation tools are required for execution; Linear is needed for the
-adapter/authoring workflows and a selected issue's pending start transition.
-Untracked direct tasks and reviewers need no Linear access.
+- **[Implement a task](#start-a-single-task-with-mstack)** with `execute-task`
+  and [T3 setup](#mstack-setup). Direct work needs no Linear access unless
+  you select a tracker. For a Linear specification, add `start-linear-issue`
+  and Linear access.
+- **[Create a Linear issue](#create-a-linear-issue)** with `create-linear-issue`
+  and Linear access. [Check the repository's mapping](#check-the-linear-mapping)
+  or name the team and project in your request.
+- **[Publish or merge a PR](#delivery)** with `file-pr` or `merge-pr`
+  respectively. Each works independently with Git and authenticated forge
+  access. Monitoring also needs host events. Repairs may require
+  `reconcile-branch` or a separate publication through `file-pr`.
+- **Reconcile a branch** with `reconcile-branch`, Git and a host that can
+  start fresh agents with the selected settings. PR input needs forge access.
+  The skill bundles its own agent contract.
 
-### mstack setup
+### mStack setup
 
-Single-task execution needs the T3 CLI and server on the same environment,
-Workflows support, and permission to delegate in the task worktree. The skill
-installer only supplies the source definition. An authorized operator must also
-make the [workflow](skills/development/execute-task/workflows/mstack-implementation.ts)
-available to the server.
+Single-task execution needs the T3 CLI and server in the same environment
+and permission to delegate in the task worktree. Find the
+[Workflow definition](skills/development/execute-task/workflows/mstack-implementation.ts)
+at `workflows/mstack-implementation.ts` inside the installed `execute-task` folder.
+An authorized operator must also register it on the server.
 
 1. Inspect existing runs, enabled state, definition names and versions. Preserve
    existing definitions and unfinished runs. Enable **Settings → Labs → Workflows**
    only when authorized.
-2. Load the bundled `mstack-implementation.ts` through the Workflows editor or
-   place the reviewed file in the server's workflows directory (normally
+2. Load the reviewed file through the
+   [Workflows editor](https://github.com/pingdotgg/t3code/blob/main/docs/user/workflows.md)
+   or place it in the server's workflows directory (normally
    `~/.t3/workflows`, subject to `T3CODE_HOME` and `T3CODE_WORKFLOWS`). Verify
    registration without errors and confirm `t3 workflow list --json` succeeds.
    Keep the installed skill and active definition in sync. For an upgrade,
@@ -445,38 +449,52 @@ available to the server.
    preparation in the requested new thread. Standalone PR skills keep their
    own entry points.
 
-<details>
-<summary><strong>Preview, local files, and updates</strong></summary>
+### Preview and local installation
 
-Preview the available skills without installing. `--list` exits after discovery,
-so it does not open the installation selection screens:
+Preview the available skills without installing. `--list` exits after discovery.
 
 ```sh
 npx skills@latest add mitjasiska/mstack --list
 ```
 
-To install from this local checkout, including uncommitted changes:
+To include uncommitted changes, run the installer in your local mStack checkout.
 
 ```sh
 npx skills@latest add . --global
 ```
 
-`mitjasiska/mstack` reads GitHub and `.` reads the current folder. GitHub installs
-use pushed content. Cloning the source repository alone does not install its skills.
+`mitjasiska/mstack` reads pushed content from GitHub and `.` reads the current
+folder. Keep the source checkout separate from task worktrees.
 
-Check for updates, then update installed global skills:
+### Updates
+
+For the [global GitHub install](#installation), check for changes first.
 
 ```sh
-npx skills@latest check
-npx skills@latest update --global
+npx skills@latest check --global --source mitjasiska/mstack
 ```
 
-Repeat `add` to include newly added skills. See the
-[CLI reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
-for agent selection and other options. Keep the source checkout separate from
-task worktrees.
+When ready, update just the global skills from mStack.
 
-</details>
+```sh
+npx skills@latest update --global --source mitjasiska/mstack
+```
+
+Repeat `add` to select new skills. If the bundled Workflow changed, repeat
+[T3 setup](#mstack-setup) to update the server definition in place.
+
+### Troubleshooting
+
+- **Repository unavailable?** Check that Git, the GitHub CLI or SSH has
+  access to the private repository on this machine.
+- **Missing skill?** Check `npx skills@latest list --global` and restart
+  your agent session. To target a specific agent, see the
+  [CLI options](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add).
+  An older `execute-linear-issue` installation does not migrate automatically.
+- **Workflow unavailable?** On the intended server, open **Workflows → Definitions**
+  and compare `mstack-implementation` with the [bundled file](#mstack-setup).
+  `t3 workflow list --json` lists runs, so an empty result is normal before
+  the first run.
 
 ## Validation
 
