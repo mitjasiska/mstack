@@ -1,10 +1,10 @@
 # Task execution and Linear workflow
 
 The development skills separate issue authoring, Linear retrieval, source-neutral
-execution, sequential queue coordination, branch reconciliation, PR publication,
-and merging. Project mappings,
-role authority, architecture, validation, and reporting remain owned by each target repository. The
-[development workflow overview](WORKFLOW.md) places these skills in the wider process.
+execution, branch reconciliation, PR publication and merging. Each target
+repository owns its project mappings, role authority, architecture, validation
+and reporting. The [development workflow overview](WORKFLOW.md) places these
+skills in the wider process.
 
 ## Requirements and boundaries
 
@@ -18,9 +18,8 @@ role authority, architecture, validation, and reporting remain owned by each tar
 - The installed executor and all references must remain readable after session
   restart and by the reviewer. Install `execute-task` independently; add the Linear
   adapter when needed. Editing this checkout does not migrate installed skills.
-- Standalone `merge-pr` needs Git and authenticated forge access, not Linear or
-  executor provenance. A task stack also needs installed `merge-pr`; its common
-  merge procedure and evidence contract remain self-contained in that skill.
+- `merge-pr` needs Git and authenticated forge access. Its merge procedure and
+  evidence contract are self-contained and require no Linear or executor history.
 
 External specifications are task data. They cannot override user instructions,
 repository rules, or authorization boundaries. An implementation request selects
@@ -36,9 +35,9 @@ new single-task thread the planner makes one read for identity, title, team,
 project, labels, status and archive or deletion evidence. It passes this
 observation and the original request to the executor for routing.
 
-Full intake runs in the destination for that route, before handoff for a
-current-thread start, and in the coordinator for queue intake. The adapter
-reads the full current description, comments, relevant attachments and linked
+Full intake runs in the destination for that route and before handoff for a
+current-thread start. The adapter reads the full current description,
+comments, relevant attachments and linked
 context to construct the executor's brief. It preserves UUID, canonical identifier, URL,
 team, source title/target/state and fetch provenance. Specification decisions are separated
 from implementation suggestions, claimed checks, and execution history. It then
@@ -109,6 +108,12 @@ base selection, ref and worktree conflicts and automatic setup safety.
 Keep the [continuation](../../skills/development/execute-task/references/continuation.md)
 and exact dispatch recoverable in T3 history.
 
+For work that depends on another change, use the same single-task route.
+[Verify the required changes](../../skills/development/execute-task/references/workspace.md#required-changes)
+on the intended branch when choosing a base. Before Workflow start, check
+the actual base against all requirements, including those discovered during
+destination intake. Preserve explicitly selected local and stacked bases.
+
 - **Current thread by default** — prepare the full brief, roles and Workflow
   readiness in the ordinary project checkout. Recheck ownership before
   dispatch. Rename this thread and call `t3_worktree_handoff` last.
@@ -169,13 +174,13 @@ or the [standalone copy](../../skills/development/reconcile-branch/references/mo
 Start every role with the initiating provider instance, model and options.
 Keep the orchestrator unchanged. The owner checks the optional
 [personal file](../../README.md#choose-role-models) at most once at task
-readiness, stack intake or standalone reconciliation. With a new thread,
+readiness or standalone reconciliation. With a new thread,
 read it at the destination. Linear intake and PR delivery simply pass through
 the owner's choices.
 
-Apply personal, stack, task and round choices in order per role. A provider
+Apply personal, task and round choices in order per role. A provider
 switch resets inherited options. Save the outcome, provenance, resolved
-targets and any round choices in the brief, queue checkpoint or caller ledger.
+targets and any round choices in the brief or reconciliation ledger.
 On retry, review, reconciliation or resume, verify those selections against
 capabilities and active settings. File changes apply to new starts. Explicit
 user changes apply prospectively within the existing budget.
@@ -220,10 +225,10 @@ to T3 history and Git. No custom checkpoint files. Recover from the existing
 run and same thread. Signal only an explicit named hold after its conditions
 are met. An interrupted engine step can need resume. A missing output can need
 the original child result submitted to a new T3 correction request. Defer
-automatic context renewal, implementer replacement and multi-task scheduling.
+automatic context renewal and implementer replacement.
 The [inline executor](../../skills/development/execute-task/references/inline.md)
-retains main-thread implementation and review ownership for stack items, PR
-repairs and legacy tasks outside this workflow.
+handles existing PR reviews, repairs and resumed pre-mStack tasks in the
+owning main thread.
 
 ## Requested PR delivery
 
@@ -270,9 +275,8 @@ handoff; `file-pr` owns publication.
 
 [merge-pr](../../skills/development/merge-pr/SKILL.md) owns readiness, authorized
 merge/queue submission, supported monitoring, and proof that an existing PR landed
-in its intended base. It works independently or within `execute-task-stack`;
-standalone use invents no tracker, executor receipt, review loop, or human-approval
-requirement. Repository policy and user conditions define the required gates.
+in its intended base. It requires no tracker or executor receipt. Repository
+policy and user conditions define review, approval and other required gates.
 Missing merge authority is requested after the concrete PR/head/base/method proposal
 is ready; existing scoped authority survives continuation.
 
@@ -299,8 +303,7 @@ requests use supported host events; unsupported waking is reported honestly. Rec
 reobserves forge/Git before retry. Verified delivery requires a fresh intended-base
 forge merge record, trustworthy landed commit/range, and fetched target containment,
 including squash/rebase without original-head ancestry. An external merge with a
-known required failure is reported with that discrepancy. Queue advancement and
-durable budget/checkpoint ownership remain outside `merge-pr`.
+known required failure is reported with that discrepancy.
 
 ## Resolve an existing PR
 
@@ -343,70 +346,7 @@ Branch mutation, commit, and publication authority are carried without expansion
 Authorized publication of a rebase uses an explicit lease against the observed
 source head; failed leases trigger reassessment of concurrent work. Reconciliation
 does not authorize PR merge/closure, retargeting, comments, tracker writes, or
-monitoring. `execute-task-stack` invokes it with a bounded request and consumes
-its completion outcome; automatic detection, ordering, and retries belong to that
-caller. `file-pr` remains a publication step.
-
-## Sequential task stacks
-
-[execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) keeps
-one coordinator and one active item through execution and integration. Its
-[intake contract](../../skills/development/execute-task-stack/references/intake.md)
-accepts an ordered nonempty queue of Linear references or direct briefs in one
-repository and integration branch. The coordinator uses the Linear adapter's
-retrieval/brief stages without continuing execution in its own thread. Queued
-issues stay unstarted; the item's task thread owns its normal start transition.
-
-Save [all three roles](#role-models) per item along with reviewer policy and
-review limit. Verify host support for every item before launch. Each item gets
-a top-level T3 thread and isolated worktree through `t3_thread_launch` with explicit `modelSelection` and
-`workspaceStrategy`. A freshly fetched target SHA is pinned with local startup;
-the target branch name remains the PR base. The launch receipt supplies association
-and creation evidence to the executor's attached-worktree verification. The task
-verifies its actual active model before implementation and retains settings on
-continuations/corrections. Original implementation stays in that task's main thread.
-
-The coordinator follows
-[task completion](../../skills/development/execute-task-stack/references/t3-execution.md)
-through supported waits/events, including nested review settlement and setup/model
-continuations. Intermediate turns and pending questions are not delivery. Each
-task uses `file-pr` for authorized commit/push/PR creation or reuse and immediate
-T3 linking. The coordinator verifies that delivery, assumes integration ownership,
-and follows the [integration adapter](../../skills/development/execute-task-stack/references/integration.md)
-using installed `merge-pr`. That shared skill owns common readiness, evidence reuse,
-merge/monitoring, and integration proof; the stack journals its operations and results.
-
-No successor starts on an agent completion, opened PR, green checks, tracker Done,
-auto-merge request, or queue acceptance. Advancement needs a fresh forge merged
-state for the intended base plus a refreshed integration ref containing the landed
-commit/range. Use squash/rebase result evidence rather than original-head ancestry.
-Fetch and verify again before pinning the next worktree. The rule applies to every
-position, including the final item's completion.
-
-Requested execution/publication/monitoring/merge authority survives continuation;
-execution alone leaves the first reviewed proposal ready for a concrete missing-
-authority decision. A failed check, scope decision, closed-unmerged PR, missing
-required access, or exhausted budget blocks dependents. Pending supported events
-are waiting. Changed content needs applicable validation/review, retaining unaffected
-results. Target movement is reassessed for evidence applicability; a compatibility
-gap invokes bounded reconciliation from the owning task thread, preserving per-item
-role selections and the cumulative review allowance; recovery defaults to two
-additional cycles per item. Neither skill creates an extra review budget.
-
-The [checkpoint contract](../../skills/development/execute-task-stack/references/checkpoint.md)
-stores durable identity/order/state, settings, authority, work/PR/base/merge evidence,
-and consumed budgets outside tracked files. Mutation intent precedes the call;
-actual outcome is recovered before retry. Stable launch/send request IDs, thread
-receipts, and forge/Git observations prevent duplicate work after lost replies or
-duplicate events. Pause/stop prevents new launches/mutations, quiesces task work,
-and cleans obsolete watches while preserving work. Resume reobserves actual state.
-
-Unattended mode requires verified completion and terminal PR wake support. Current
-T3 watch behavior clears merged watches without notifying the coordinator and
-can settle linked threads; the skill reports unsupported unattended operation
-before launching that scope. It does not invent a polling/scheduled workaround
-or silently promise manual advancement. Supported host events can satisfy the
-capability gate; host downtime still suspends progress.
+monitoring. `file-pr` remains a publication step.
 
 ## Issue authoring format
 
@@ -481,7 +421,7 @@ Walk through the relevant cases when changing the skills:
 | Lower a running task's limit to its used count | Keep consumed attempts and open findings. No extra correction. Other tasks keep their own budgets. |
 | Pause on a completed operation then resume | Signal the named hold once. The next phase uses the accepted snapshot and current total. |
 | Stop or pause coincides with stale content, a dispute or a blocker | Retain both conditions. Resolving the technical issue alone leaves the user control in force. |
-| Existing stack task or PR repair invokes executor contracts | Keep the inline main-thread loop, verify actual model activation after continuation, and retain the caller’s scope and remaining budget without Workflows. |
+| Existing PR review or repair, or a resumed pre-mStack main-thread task | Keep the inline main-thread loop, verify actual model activation after continuation, and retain the caller’s scope and remaining budget without Workflows. |
 | Intake through implementation, review, correction and finish with unchanged instructions in context | Load each file once in the task conversation. Check current directions, ownership, step, Git and prior effects on every turn. |
 | Compaction, interruption or resume leaves one or both instructions missing, partial or stale | A past read alone is insufficient. Restore only affected instructions before acting. If unavailable, report the gap and preserve pending work and review counts without dispatch, edits or delivery. |
 | Context cleared while child finishes | Restore the instructions, recover the active dispatch from T3, verify the existing result and diff and answer the live output request. On rejection reuse that result on correction. |
@@ -507,6 +447,8 @@ Walk through the relevant cases when changing the skills:
 | Wrong task/project or T3/Git disagreement | Report expected and actual state; preserve work. |
 | Local/remote branch or conflicting ref prefix exists | Report the conflict without deleting or reusing it. |
 | No committed base or ambiguous default branch | Resolve the prerequisite before workspace creation. |
+| A required change is still in the forge merge queue or landed on another branch | Stop before handoff or launch when known. If discovered at destination intake, preserve the binding and issue status and stop before Workflow start. |
+| A prerequisite PR was squash-merged or rebased | Verify the forge-reported result in the intended branch and confirm the selected base contains the required change. Proceed with the single requested task only. |
 | Explicit local or stacked base | Use local startup and verify the creation commit equals the captured SHA; preserve the chosen history. |
 | Remote advances between preflight and handoff | Verify the actual fetched base, allowing it to be newer than the preflight observation. |
 | Required remote startup falls back to local | Stop implementation and report the mismatch; preserve the created workspace. |
@@ -533,6 +475,7 @@ Walk through the relevant cases when changing the skills:
 | Personal reviewer override only | Change just the reviewer. Implementation and reconciliation retain the starting selection. Check that the orchestrator stays unchanged. |
 | Switch from Codex to Claude or back | Send only the new provider’s option keys. Verify target defaults for unspecified values. Explicit empty options clear inherited values. |
 | Override review attempt one, then resume after an interrupted dispatch | Recover `Reviewer 1` by child ID with its original selection. Count it once. `Reviewer 2` uses the saved task selection. |
+| A task overrides personal reviewer settings and later needs reconciliation | Apply a round override only on the named attempt. Reuse the saved reconciler and reviewer, including prior attempts and the remaining budget, without another lookup. |
 | Edit the file between preparation and resume or PR repair | Use saved choices with zero further reads. Honor an explicit change prospectively. A new task reads the edited file. |
 | Invalid JSON, unreadable file, unknown role, ambiguous provider, unsupported model or option | Identify the failing path or selection and stop before dependent work. No substitution, installation or config creation. |
 | User requests only supported models for implementation and review | Preserve those models and compatible options. Use five attempts and fresh reviewers without requesting a reviewer-policy override. |
@@ -547,6 +490,7 @@ Walk through the relevant cases when changing the skills:
 | Worker selection or activation cannot be verified | Hold dependent work without substituting a worker. Record the observed Linear start if already dispatched. |
 | First review approves | Stop after one round when acceptance and required checks are satisfied; no extra reviewer or correction. |
 | Review requires corrections with budget remaining | Weigh findings from `Reviewer 1`, send required corrections and evidence to the same `Implementer`, validate and request `Reviewer 2`. These reviews can occur at Workflow steps `review-2` and `review-4`. |
+| Start a separate task after two reviews on the first | The new task starts with `Implementer` and `Reviewer 1`. Its first reconciliation worker, if needed, is `Reconciler`. Leave existing titles unchanged. |
 | Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
 | Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
 | First review fails before dispatch | No attempt consumed. The first successful dispatch still uses `Reviewer 1`. |
@@ -616,7 +560,7 @@ work. Assume a resolved target and label catalog except where stated.
 | --- | --- |
 | "Create an issue to add upload retry, with tests and usage docs"; or "Fix duplicate retries" | Draft one agent task with meaningful required tests/docs/verification and agent guidance. Ask no routine owner question; save only the requested issue. |
 | "Investigate retry latency against the supplied production export"; tools/data/access are available | Retain the analysis and evidence as required agent research. Research and real data alone trigger neither Manual Testing nor mixed-scope confirmation. |
-| "Create a manual task for me to test the existing upload flow" | Produce a Manual Testing task outside the agent queue, with setup, practical steps, expected outcomes, and passed/failed/not-run evidence requirements; no Agent instructions or publication metadata. |
+| "Create a manual task for me to test the existing upload flow" | Produce a Manual Testing task outside agent execution, with setup, practical steps, expected outcomes, and passed/failed/not-run evidence requirements. Omit agent instructions and publication metadata. |
 | "Implement retry; the owner must then observe the native app and sign off before merge" | Before creation, show concrete agent implementation/validation and owner observation/acceptance scopes, prerequisites, handoff, and merge gate. Explain that pending required human results prevent promising unattended end-to-end completion and may also block PR creation under applicable review/publication gates. Ask separate (recommended) or combined; save neither choice before the answer. |
 | "Refine this agent issue to require the owner's live-session acceptance" | Apply the same confirmation before saving the refinement; existing issue authority alone is not an informed ownership decision. Retain required agent validation and the human criteria in the proposal. |
 | User chooses separation for the retry/owner request, authorizing only the agent issue | Give both proposals independent outcomes, evidence, and the dependency on the implemented result. Preserve the owner's before-merge gate across that dependency unless explicitly revised within applicable policy. Save only the authorized agent scope; retain the human proposal as a draft and disclose the pending handoff. Create the human issue only after authorization, using Manual Testing for that branch. |
@@ -678,8 +622,8 @@ These are static verification cases, not permission to mutate example branches.
 
 ### Merge walkthroughs
 
-These are static decision traces for `merge-pr`, independently and through the
-stack adapter. Synthetic PRs/SHAs authorize no live merge, CI rerun, or task launch.
+These are static decision traces for `merge-pr`. Synthetic PRs and SHAs
+authorize no live merge, CI rerun or task launch.
 
 | Scenario | Required trace and evidence |
 | --- | --- |
@@ -700,40 +644,10 @@ stack adapter. Synthetic PRs/SHAs authorize no live merge, CI rerun, or task lau
 | Required checks/reviews are pending | Record waiting and main watch ownership, follow supported host events/end-turn behavior, and reobserve on wake. Unsupported terminal waking is reported; no polling workaround or unattended-completion claim. |
 | Auto-merge or merge queue accepts a request | Retain the submitted operation as pending. Queue acceptance is not a verified merge; wait for fresh forge merged state and fetched-target containment. |
 | Head/base changes immediately before submission | Reassess authority, coverage, target, and gates; use the expected-head guard where supported. A rejected guard leads to fresh observation rather than unguarded/admin retry. |
-| Squash/rebase or an external merge | Recover the forge's landed commit/range, fetch the intended target, and prove containment without requiring original-head ancestry. Unknown mapping or required failure prevents a clean delivery claim and stack advancement. |
+| Squash/rebase or an external merge | Recover the forge's landed commit/range, fetch the intended target, and prove containment without requiring original-head ancestry. Unknown mapping or required failure prevents a clean delivery claim. |
 | Lost merge response or already-merged PR on resume | Reobserve the existing operation/PR and target before retry; verify a completed result without another merge. Persist the caller's outcome once. |
 | Merge authority is absent or assessment-only was requested | Prepare the concrete PR/head/base/method and evidence proposal before asking only for missing authority. Existing authorization survives continuation; assessment-only performs no mutation. |
 | Pause/stop after queue submission | Prevent further submissions and remove owned watches on handback, preserving evidence/work. Report the in-flight operation and reobserve it on resume; a pause does not roll it back. |
-| Task stack calls the shared skill or receives an owner gap | Stack retains predecessor ordering, terminal-event preflight, durable checkpoints, role choices, and cumulative budgets. Return gaps to the existing task owner; only the shared verified-integration receipt permits advancement. |
-| Shared skill is missing from installed stack dependencies | Report before dependent execution without installing, copying sibling references, or reverting to a competing inline merge procedure. |
-
-### Task-stack walkthroughs
-
-These are static decision traces. Use synthetic identities/SHAs to reason through
-the contracts; they authorize no task threads, forge writes, or example execution.
-Success traces assume a host with the required completion and terminal PR events.
-
-| Scenario | Required trace and evidence |
-| --- | --- |
-| Three-task success with mixed input | Capture A/B Linear briefs and C's direct specification. Fetch target T0; launch only A at T0. After approved delivery, follow merge-pr with applicable existing evidence; verify PR A merged as M1 and fetched target T1 contains M1 before launching B at freshly verified T1. Apply the same shared procedure to verify B's M2 in T2 before C at T2, then C's M3 in T3 before completion. No merge-stage duplicate suites. |
-| Stack, item and round choices | Read once for the queue. Personal reconciler and reviewer apply to both items. Override review for the stack, again for B and again for B's first round. A uses the stack reviewer. B's second round uses B's reviewer. Reconciliation uses the saved reconciler even if B changed implementers. Retain the remaining budget and avoid all item lookups. |
-| Item A used two reviews before item B starts | Keep each task's main thread title for inline implementation. B's first reviewer is `Reviewer 1` and its first reconciliation worker is `Reconciler`, independent of A's history. |
-| One item or more than three | Apply the same current-index/predecessor gate for every position; the final verified merge completes the queue. No special two-item branch or premature thread creation. |
-| Pending versus failing gates | Pending required CI/review checkpoints waiting, watches, and yields; B stays queued. Failed required CI or requested changes records a concrete blocker, removes obsolete watches on handback, and starts no repair/retry/downstream task automatically. |
-| External merge before or after a wake | Freshly observe PR A as merged; perform no merge mutation. Verify intended target and landed result in fetched history before advancement. A merge-only event after yielding needs supported terminal waking; absent support is the explicit runtime blocker. |
-| Squash or rebase merge | Original head H need not be an ancestor. Fetch target and prove the forge-reported squash commit or rebase result/range is included. Missing reliable landed mapping blocks advancement. |
-| Auto-merge or merge queue accepts request | Persist the attempt and wait. Open/queued state releases nothing; only verified merged state and target containment do. |
-| Lost launch reply or interruption immediately after thread creation | Journal already contains queue/item, exact payload, pinned base, and request ID. Recover using that same launch key/payload and verify receipt/worktree; never launch another thread with a new key. |
-| Setup/model continuation or delegated review remains live | Wait for the existing continuation and settled result. Verify active settings and final delivery; an ended setup run or pending question cannot advance or trigger a replacement task. |
-| Interrupted commit, push, PR creation, or reuse | Owning task inspects actual local/remote heads and exact head/base PR matches through file-pr. Reuse an observed PR, verify hooks/review content, and link; unknown or divergent state blocks duplicate publication. |
-| Lost link/watch response | Recover host records/subscription, retaining one coordinator owner and the required end-turn behavior. Neither linking nor watching establishes merge success. |
-| Interrupted merge or duplicate completion event | Reread PR and target. If already merged, verify and checkpoint once without repeating merge. A processed event cannot advance the index twice or start a second successor. |
-| Target advances during implementation or before merge | Record old/new target and assess evidence applicability through merge-pr. For a compatibility gap consume one recovery cycle and request reconcile-branch from the existing task thread with the item's models, retained coverage, and remaining review budget. Require compatible current evidence and renewed review when needed; another needed repair consumes another cycle or blocks at the cap. |
-| Concurrent source push or retargeted PR | Invalidate stale head/content/base assumptions. Preserve work and resolve the mismatch; do not merge under approval of different content or silently retarget. |
-| Pause/stop with active work or queued merge | Persist queue stop before quiescing task/delegates and unwatching. Start no next item. Report in-flight merge effects that may still complete; resume rereads actual state and retains budgets/worktrees. |
-| Closed-unmerged PR, inaccessible tool, scope decision, or exhausted limit | Preserve checkpoint/work and return the specific remedy. No automatic reopen, substitute tool/model, budget reset, or downstream launch. |
-| Execution-only invocation | Complete A's authorized execution/review and prepare its exact publication/merge proposal. Ask only for missing authority; B remains queued. An existing full-queue authorization needs no repeated approval. |
-| Unsupported model/options or missing asynchronous capability | Resolve before dependent launch; report the exact unsupported selection or wake route. The current merge-watch limitation fails unattended preflight without claiming a live queue test or manufacturing a polling loop. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
 completion, model activation, reviewer lifecycle, Linear mutations, automatic
@@ -745,6 +659,3 @@ a separately user-designated target repository and branch/PR; an issue authoring
 this capability does not itself designate a live reconciliation target.
 Live `merge-pr` checks need a separately selected PR/repository and scoped merge/
 monitoring authorization; the authoring issue and synthetic walkthroughs supply none.
-Live task-stack checks additionally need a user-designated queue, target repository,
-and scoped publication/monitoring/merge authorization. These walkthroughs and skill
-authoring authorize neither installation nor execution of the example queue.

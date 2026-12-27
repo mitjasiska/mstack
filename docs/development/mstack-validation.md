@@ -1,33 +1,40 @@
 # mstack validation
 
+The current offline checks covered routing and role selection. All seven
+skills passed the bundled `quick_validate.py`. Local links and anchors,
+the repository reference audit and `git diff --check` passed.
+
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 67 cases passed on Node 24.21.0. The nine
+repository root. All 68 cases passed on Node 24.21.0. The nine
 [model checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and [README example](../../README.md#choose-role-models). They also verify
 that standalone reconciliation carries the same rules.
 
 The simulation supplied Codex and Claude catalogs, file contents and saved
-records. It counted zero planner lookups, one at task readiness, one for a
-whole stack and one for standalone reconciliation. Recovery reused saved
-roles after a file edit. A new task picked up the edit. Cases covered
-role-specific settings, explicit changes, round expiry, option resets,
-provider switches and invalid input.
+records. It counted zero planner lookups, one at task readiness and one
+for a standalone reconciliation. A task overrode the personal reviewer's
+effort, then selected a different provider for the first review only.
+Nested reconciliation reused the saved reconciler and the task's reviewer
+for attempt two without another lookup. Recovery ignored a file edit that
+a new task picked up. Other cases covered option resets and invalid input.
 
 Static [walkthroughs](linear-task-workflow.md#verification-cases) traced
-the Linear and PR callers, stack recovery, dispatch eligibility and active
-settings checks. These checks do not establish live file access, model
-activation, delegation or cross-provider availability. The separate offline
-engine suite previously passed 30 scenarios using simulated agent replies
-and stubs for interactive services. It was not rerun for the planner change.
+the Linear and PR callers, dispatch eligibility, settings checks, publication,
+reconciliation and forge merge verification. They covered role titles across
+corrections, interrupted reviews, retries, reconciliation and a second task.
+These checks do not establish live file access, model activation, delegation
+or cross-provider availability.
+The [engine and live results](#workflow-validation) below are from earlier
+runs. Neither was rerun for these routing and model checks.
 
 ## Single-task startup
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 58
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 59
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
@@ -38,9 +45,10 @@ They simulate
 handoff and launch, lost replies, destination checks, one start in the bound
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
 Linear. The [workflow walkthroughs](linear-task-workflow.md#verification-cases)
-also traced remote advancement and fallback, incomplete setup, role inheritance,
-read-only worker readiness before the status change, and the unchanged stack
-and review paths. These were static checks.
+also traced verification of landed changes, explicit local and stacked bases,
+remote advancement and fallback, incomplete setup, read-only worker readiness
+before the status change, PR review and repair, and recovery of earlier
+main-thread tasks. These were static checks.
 
 | Simulated request or condition | Expected outcome |
 | --- | --- |
@@ -52,6 +60,7 @@ and review paths. These were static checks.
 | Competing planners, missing acknowledgment or launch failure | Yield to a pending attempt, reconcile unknown effects and distinguish failure from acknowledgment. |
 | Launch or handoff settles without creating anything | Retire just that attempt. A later request on either route faces fresh gates and yields to any new active intent or owner. Preserve partial effects. |
 | Ineligible tracker | Block before creation and on destination recheck. |
+| Known dependency marked unverified | Stop before handoff, launch or Workflow start. Fixtures supply the verification result without contacting a forge or fetching Git refs. |
 | Store write or read unavailable | Stop before tracked launch. Preserve any written intent for recovery. |
 | Store accessible but definition or roles unavailable | Stop before current-thread handoff or in the launched destination. |
 | Host needs more for one or both actions, or acceptance is unclear | Ask once for only the missing grants and wait. Preserve the answer across continuation. |
@@ -210,12 +219,12 @@ unverified.
   and Linear input, local drafts, eligibility and status ownership, both thread
   routes, existing attachments, lost replies, base/setup mismatch, unsupported
   models, review and browser evidence, pause, resume and publication boundaries.
-  Stack and PR callers retain an inline main-thread path without a Workflow
-  dependency.
+  Existing PR reviews, repairs and earlier main-thread tasks use inline
+  execution without a Workflow dependency.
 
 ### Live correction cycle
 
-On T3 Code v0.1.17 an isolated test coordinator used this task checkout with
+On T3 Code v0.1.17 an isolated test orchestrator used this task checkout with
 one disposable, untracked two-line file. The first implementation deliberately
 left line two unfinished. A repeated start key returned the same run. A steering
 message reduced the total from three reviews to two and requested a pause.
@@ -225,9 +234,9 @@ review as the next phase. Signalling that hold advanced directly to review.
 The first independent reviewer found the incorrect second line. A new task ID
 continued the same implementer thread. The correction preserved the original
 random first line and wrote its reverse on line two. A different reviewer
-approved the corrected snapshot on attempt two. The coordinator used T3 tools
+approved the corrected snapshot on attempt two. The orchestrator used T3 tools
 and the workflow CLI. The test exercised existing-thread continuation with a
-shared test delegate as coordinator. It did not launch another top-level task.
+shared test delegate as orchestrator. It did not launch another top-level task.
 
 An independent reviewer inspected the live run and store. The temporary file,
 definition and store entry were removed and Workflows was restored to off.

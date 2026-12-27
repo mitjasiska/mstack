@@ -41,15 +41,15 @@ gate implementation, publication, merge, or later product acceptance. Distinguis
 later acceptance only when the agreed scope and applicable gates permit it; preserve
 required acceptance, blocked verdicts, and consumed review budgets. Use agent-work
 classification and agent guidance for its agent portion. Reserve `Manual Testing`
-for the separate human-testing branch, since that label excludes an issue from the
-agent queue; existing labeled issues still require the explicit conversion below.
+for the separate human-testing branch, since that label excludes an issue from
+agent execution. Existing labeled issues still require the explicit conversion below.
 
 ## Manual testing
 
 Use the exact `Manual Testing` label for human-performed validation of existing
 behavior. Keep the scope, test checklist, completion criteria, and requirements
 to record passed, failed, or not-run results with relevant evidence. State that
-the work is outside the agent implementation queue and omit `Agent instructions`.
+the work is outside agent execution and omit `Agent instructions`.
 No agent classification metadata or commit/PR change type is required.
 
 Writing or repairing automated tests remains agent-executed implementation work.

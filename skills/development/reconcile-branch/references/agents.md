@@ -8,7 +8,7 @@ reconciliation does not require the executor or its workspace provenance.
 
 Before dispatch or mutation, follow the bundled [role models](models.md).
 For standalone work resolve `reconciler` and `reviewer` independently from
-the initiating caller and record both in the ledger. For task, stack or PR
+the initiating caller and record both in the ledger. For task or PR
 continuations reuse the caller's saved reconciler, reviewer and round choices.
 The worker's own model never determines who reviews its work.
 

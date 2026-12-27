@@ -1,6 +1,6 @@
 # Existing main-thread execution
 
-Use only for an assigned stack item, an existing PR review/repair, or a resumed
+Use only for an existing PR review/repair or a resumed
 main-thread task that predates mstack. The task thread running `execute-task`
 owns this loop. Keep the caller's workspace, scope, delivery route, settings,
 authorization, evidence, remaining budget and stop conditions. No mstack
@@ -57,6 +57,6 @@ dependency, Workflow receipts, separate writer or new task thread.
   main thread, validate and repeat review within the remaining allowance.
 - Hand the result back in the caller's format, including current evidence,
   settings, attempts, verdict and unresolved work. Honor conditional delivery
-  through `file-pr` for authorized stack or legacy publication. An existing PR
+  through `file-pr` for authorized legacy task publication. An existing PR
   stays with its repair owner and branch. Preserve the uncommitted boundary
   until the relevant user authorization and delivery conditions hold.

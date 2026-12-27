@@ -51,11 +51,11 @@ to **Explicit Linear launch** in the installed `execute-task` workspace
 router. Started work needs a verified owner. End planner intake here.
 Leave the description, comments, links and full brief to the destination.
 
-**Current-thread start, destination, refresh or stack intake** — fetch the
+**Current-thread start, destination or refresh** — fetch the
 complete issue below. In a launched destination use the carried UUID, verify
 identity, team, target and eligibility again, then return the brief to the
 existing continuation here. The original new-thread wording is provenance,
-never a request to launch again. Stack callers take just the requested stages.
+never a request to launch again.
 
 ## Fetch the selected issue
 
@@ -99,15 +99,15 @@ with their provenance; implementation narrative does not. If the
 distinction changes scope and is unclear, resolve it before dependent implementation.
 
 Pass through the user's role and round choices. Leave personal settings to the
-executor or stack owner. Carry reviewer policy, pass
-limit, base choice, exclusions, and other constraints unchanged, including browser
+executor. Carry reviewer policy, pass limit, base choice, exclusions,
+and other constraints unchanged, including browser
 validation and neutral tools/access/setup instructions. For a resume retain verified
 branch/workspace/base, role selections, worker identities, round counts and
 finding dispositions from the existing task thread and workflow. A title change
 preserves the task and budget. Reconcile a changed specification with active
 work before dispatching another pass.
 
-For a single task follow `execute-task` with that brief, original request and context. It recovers
+Follow `execute-task` with that brief, original request and context. It recovers
 the owner by project and UUID across refreshes and repeated starts. It owns
 moving the selected issue to In Progress immediately before first implementation,
 after its startup checks, under its bundled Linear start contract. Pass any user

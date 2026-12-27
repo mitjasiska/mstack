@@ -92,15 +92,10 @@ and saves the results in the brief. On a new-thread launch, carry the original
 selection and leave that work to the destination. Preserve the orchestrator's
 own model and the saved roles across retries and resume.
 
-For an ordered queue outside mstack, use
-[execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) in a
-coordinator thread. It resolves Linear or direct task briefs and launches each
-item in its own top-level T3 thread with a worktree bound to a freshly fetched,
-pinned integration commit. The task's executor verifies that attachment and owns
-implementation/review. Resolve all items at intake from one personal settings
-lookup, then apply queue, item and round overrides. Each later task thread
-starts after the preceding merge is verified. The queue supports any positive
-length in one repository and target branch.
+Use the same single-task workflow for a dependent change. Before starting,
+[verify its prerequisites](../../skills/development/execute-task/references/workspace.md#required-changes)
+on the intended branch and in the selected base. Preserve an explicit local
+or stacked base.
 
 ### 4. Implement and validate
 
@@ -153,7 +148,7 @@ A required item keeps authorized publication in draft and blocks merge until the
 same PR records applicable evidence that resolves it.
 
 Use [merge-pr](../../skills/development/merge-pr/SKILL.md) for an explicitly requested
-merge of an existing PR, independently or from the stack coordinator. It owns
+merge of an existing PR. It owns
 readiness, authorized merge/queue submission, supported monitoring, and integration
 proof. It inspects recorded implementation/reviewer checks, required review/manual
 acceptance, and current CI for applicability to actual content, specification, and
@@ -184,26 +179,8 @@ and budget. Reviews continue the task's numbering.
 The result records the exact reconciled content and
 validated target commit; target movement qualifies or invalidates current
 compatibility. Existing commit/publication authority is preserved, with observed-head
-leases for authorized publication of rewritten history. `execute-task-stack` owns
-queue ordering, checkpoints, budgets, and bounded recovery; it follows shared
-`merge-pr` for merge readiness, monitoring, and integration proof. Reconciliation
-neither merges the PR nor turns `file-pr` into an integration loop.
-
-The coordinator carries the user's scoped publication/merge authority into
-`merge-pr` under repository policy. Only its fresh forge merge observation plus a
-fetched target containing the landed result releases the next task, including
-squash/rebase merges. Relevant target movement uses `reconcile-branch` from the owning task thread with its role
-settings and remaining review budget. Failed gates, unresolved decisions, and
-exhausted limits stop downstream execution. Execution-only requests reach a
-concrete reviewed proposal before any request for missing publication authority.
-
-A durable checkpoint outside tracked content records order, settings, authority,
-thread/worktree/PR identities, budgets, and mutation outcomes. Resume reobserves
-actual state; pause/stop quiesces work and removes obsolete watches without deleting
-it. Unattended progress needs supported completion and terminal PR events. The
-current T3 merge-wake limitation is an explicit preflight blocker for that scope;
-see [runtime requirements](../../skills/development/execute-task-stack/references/t3-execution.md).
-Static authoring/verification does not establish live queue execution.
+leases for authorized publication of rewritten history. Merging the PR remains
+a separate `merge-pr` operation.
 
 ### 6. Keep useful knowledge and procedures current
 

@@ -211,6 +211,18 @@ test("Current thread completes intake and readiness, then ends the turn with han
   assert.equal(preflight(["Implement command"]).action, handoff)
 })
 
+test("A known dependency blocks creation or Workflow start until verified", () => {
+  for (const [facts, action] of [
+    [[], handoff], [["Explicit new thread"], launch], [["Verified destination"], start],
+  ]) {
+    assert.equal(decide(...facts, "Unverified dependency"), "Stop")
+    assert.equal(decide(...facts), action)
+  }
+  const ready = ["Pre-start", "Sole intent", "Clear workspace", "Authorized"]
+  assert.equal(linearDecision(...ready, "Unverified dependency"), "Stop")
+  assert.equal(linearDecision(...ready), "Launch")
+})
+
 test("Linear planner returns the acknowledgment while destination intake is suspended", async () => {
   const planner = [], destination = []
   const intake = Promise.withResolvers()
