@@ -4,6 +4,27 @@ Start with one outcome. Collect typical requests and a similar one the skill
 should skip. For an edit, read the current skill and preserve its other cases.
 `skill-creator` and `writing-for-agents` are optional reading.
 
+## When to add a skill
+
+If a fact is missing, improve the documentation. If a skill already covers
+the outcome, refine it as needed. Overlapping skills make selection harder
+and leave two sets of instructions to maintain.
+
+For a new procedure, weigh how often the work recurs, how complex the steps
+are, what a mistake could cost and how much specialized knowledge each run
+needs. Even an infrequent task can justify the upkeep if a missed step is
+costly.
+
+An occasional [check of repository guidance](../README.md#check-the-linear-mapping)
+or a question like “What should I work on next?” can stay conversational.
+Both depend on current context and take little explanation. Reconsider if
+the same gaps recur or follow-ups get lost or duplicated.
+
+[Refining a Linear issue](../skills/development/create-linear-issue/SKILL.md)
+requires checking the target, preserving unrelated labels and verifying the
+saved changes. A reusable procedure helps prevent accidental changes to
+someone else's work.
+
 ## Help the user and agent choose
 
 Name the action in the user's words. In the description, cover each distinct
