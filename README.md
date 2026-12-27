@@ -79,6 +79,12 @@ and moves to an isolated T3 worktree before implementation.
 | “Can we implement this?” | Discuss feasibility. No startup. |
 | “Implement it” with several possible targets | Ask which task you mean. |
 
+On either route, the orchestrator appears in the sidebar as `mStack · TEST-7`
+for a tracked task or `mStack · Implement DAO` for an untracked task. The
+Linear identifier stays stable when the issue title changes. The prefix
+applies only to the orchestrator. Child threads keep names like `Implementer`,
+`Reviewer 1` and `Reconciler`.
+
 **A launch acknowledgment means T3 accepted the request.** The planner returns
 the link while the task thread prepares. Look there for blockers and confirmation
 that the Workflow started. The [under-10-second goal](docs/development/mstack-validation.md#request-to-link)
@@ -126,10 +132,10 @@ project thread for the default handoff. An unrelated attachment stays intact.
 Direct work needs no Linear access. You can explicitly select a tracker while
 supplying your own specification. Adding one later links the issue UUID in
 T3 to the original task, even if you exclude status changes. A repeat by
-issue ID returns that owner. For tracked work the task thread takes the
-canonical identifier as its title. After setup and read-only implementer readiness,
-immediately before implementation, its orchestrator verifies eligibility and moves it to
-In Progress, preserving a Started status or your instruction to skip the write.
+issue ID returns that owner. After setup and read-only implementer readiness,
+the orchestrator verifies the selected issue's eligibility and moves it to
+In Progress immediately before implementation. It preserves a Started
+status or your instruction to skip the write.
 Linear's GitHub merge automation owns Done.
 
 When a task needs changes from another task, first verify those changes

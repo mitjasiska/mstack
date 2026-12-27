@@ -14,7 +14,7 @@ exact remote/tracking ref or the pinned local commit.
   "origin": "<origin>", "starting": "<starting>", "request": "<request>", "source": "<source>", "task": "<task>",
   "projectId": "<projectId>", "repository": "<repository>", "branch": "<branch>",
   "baseRef": "<baseRef>", "startFromOrigin": "<startFromOrigin>", "observedSha": "<observedSha>",
-  "tracker": "<tracker>", "permissions": "<permissions>", "context": "<context>"
+  "tracker": "<tracker>", "shortTitle": "<shortTitle>", "permissions": "<permissions>", "context": "<context>"
 }
 ```
 
@@ -22,6 +22,8 @@ exact remote/tracking ref or the pinned local commit.
   and identify the source (`linear` or `direct`).
   For a selected tracker include UUID, identifier, team, target, observed
   status/time and start outcome, even with a direct specification.
+  Without a tracker carry the unprefixed `shortTitle` for the
+  [orchestrator title](workspace.md#orchestrator-title).
 - Carry task-scoped permission evidence and answers with provenance. Include
   any additional restrictions, validation requirements, delivery conditions
   and explicit settings. Carry the original `starting` selection unchanged
@@ -39,7 +41,8 @@ Leave a complete [brief](task-brief.md) with separate specification and
 execution context in this thread before the final handoff call, even without
 a prompt argument. Include the following.
 
-- Stable key and source provenance, expected title, target project/repository,
+- Stable key and source provenance, short task title and expected
+  [orchestrator title](workspace.md#orchestrator-title), target project/repository,
   branch, requested base ref, remote policy and observed tracking ref/SHA or
   pinned local SHA. Include essential source content, including local drafts.
 - Installed `execute-task/SKILL.md` location, repository instructions, setup

@@ -88,7 +88,9 @@ Build the executor's brief with the complete reviewable specification: desired
 outcome, acceptance criteria, scope/exclusions, authoritative constraints, dependencies,
 and essential source content/provenance. Include source kind `linear`, UUID,
 canonical identifier, URL, team, source title, current target/state, and fetch observation.
-Use the UUID for issue ownership and the identifier as expected thread title.
+Use the UUID for issue ownership. The expected orchestrator title is
+`mStack · <identifier>` (for example `mStack · DEV-238`), even if the issue
+title changes. Leave thread naming to the executor.
 When the UUID points to existing direct work, preserve that task's original
 specification and Workflow key. Reconcile any requested scope change there.
 

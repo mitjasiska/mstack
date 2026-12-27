@@ -291,12 +291,32 @@ when choosing the base and any others discovered during full intake.
 Before Workflow start, verify the actual worktree base contains the required
 changes. Stop on missing or uncertain evidence without switching bases.
 
+## Orchestrator title
+
+Use the same `<title>` for handoff, launch and destination checks.
+
+| Tracker | Orchestrator title |
+| --- | --- |
+| Selected | `mStack · <identifier>` |
+| None | `mStack · <shortTitle>` |
+
+With a tracker, use its canonical Linear identifier, even for a direct
+specification. Otherwise use the unprefixed short title from the brief or
+launch message. For older records recover it from the original request and
+history. Build the display title from that label with exactly one prefix.
+Never prepend to a current or saved display title. On an authorized
+[retry](continuation.md#recovery), replay the original payload unchanged.
+
+Only the visible orchestrator gets this prefix. Keep task keys, branch names,
+Linear titles and [delegate titles](orchestration.md#delegate-titles) unchanged.
+
 ## Prepare a new binding
 
-1. Honor user/repository naming rules. For Linear use the canonical identifier
-   as task title and lowercase identifier plus compact source slug for the branch.
-   For direct input use a short title and branch slug. Treat titles as data,
-   normalize punctuation and whitespace and validate with `git check-ref-format --branch`.
+1. Honor user/repository naming rules. Prepare the [orchestrator title](#orchestrator-title)
+   separately from the branch. For Linear use the lowercase identifier plus
+   compact source slug for the branch. For direct input use a short title and
+   branch slug. Treat titles as data, normalize punctuation and whitespace in
+   the slug and validate with `git check-ref-format --branch`.
 2. Require a commit. Use the requested base, repository rule, then verified
    default branch. For independent work with a remote, verify remote HEAD,
    record the exact remote/tracking ref and observed SHA, use e.g. `origin/main`
@@ -328,11 +348,13 @@ changes. Stop on missing or uncertain evidence without switching bases.
 ## Dispatch
 
 Use `mstack/launch/<project>/<task>` with each variable encoded by
-`encodeURIComponent` for the launch `clientRequestId`. Substitute actual
-values below, including a boolean for `startFromOrigin`.
+`encodeURIComponent` for the launch `clientRequestId`. Substitute the
+[orchestrator title](#orchestrator-title) and actual values below, including
+a boolean for `startFromOrigin`.
 
 ```json
 {
+  "t3_thread_update": { "action": "rename", "title": "<title>" },
   "t3_worktree_handoff": {
     "branch": "<branch>", "baseRef": "<baseRef>", "startFromOrigin": "<startFromOrigin>"
   },
@@ -348,15 +370,15 @@ values below, including a boolean for `startFromOrigin`.
 ```
 
 - **Current thread** — confirm `t3_worktree_status` still reports unattached
-  at the verified project root. Rename via `t3_thread_update` with
-  `action: "rename"` and verify the exact title. Explain the automatic next
+  at the verified project root. Use `t3_thread_update` if the title differs
+  and verify the exact title before handoff. Explain the automatic next
   turn and give “Resume this task” as recovery. Use the current tool schema.
   When it accepts a continuation prompt, include the recorded brief there too.
   Call `t3_worktree_handoff` last and end the turn. Continue only at the destination.
-- **New thread** — launch one ordinary visible thread with the
-  [short message](continuation.md#new-thread). Pin the initiating selection
-  as `starting` in both arguments and message. Use the inherited instance,
-  model and full options from the original request, in T3
+- **New thread** — set the title on `t3_thread_launch` only. Launch one
+  ordinary visible thread with the [short message](continuation.md#new-thread).
+  Pin the initiating selection as `starting` in both arguments and message.
+  Use the inherited instance, model and full options from the original request in T3
   `{instanceId, model, options}` form. Convert `{id, value}` lists to option
   maps, preserving booleans. Reuse session evidence or batch
   read-only `t3_thread_configure` with identity checks. Resolve any uncertainty
@@ -394,10 +416,14 @@ After either route, including an already attached task, read the thread and
 against the T3 project, thread, attached path and branch, Git top-level, common
 Git directory, repository identity and checked-out branch. Verify the
 [creation commit](base-verification.md), ancestry on resume and task-required
-setup completion. Set or verify the task title here. Report the observed
-branch and worktree. Retain the original base and unrelated changes. Record
-results and unresolved prerequisites. Preserve mismatches and stop dependent
-work without renaming a branch, resetting, or creating a checkout in the shell.
+setup completion. Report the observed branch and worktree. Retain the
+original base and unrelated changes. Record results and unresolved
+prerequisites. Preserve binding mismatches and stop dependent work without
+renaming a branch, resetting, or creating a checkout in the shell.
+
 Recheck permissions, readiness and local changes (index, working tree and relevant
-untracked files) in that binding before [starting once](orchestration.md#start-once)
-or resuming work.
+untracked files) in that binding. Only then verify the exact
+[orchestrator title](#orchestrator-title) before [starting once](orchestration.md#start-once)
+or resuming work. If the title differs, including a legacy or manually
+edited title, use the [rename call](#dispatch) here and verify the result.
+Leave other threads untouched.

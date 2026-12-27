@@ -7,7 +7,7 @@ the repository reference audit and `git diff --check` passed.
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 68 cases passed on Node 24.21.0. The nine
+repository root. All 69 cases passed on Node 24.21.0. The nine
 [model checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and [README example](../../README.md#choose-role-models). They also verify
@@ -34,7 +34,7 @@ runs. Neither was rerun for these routing and model checks.
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 59
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 60
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
@@ -54,6 +54,7 @@ main-thread tasks. These were static checks.
 | --- | --- |
 | “Implement TEST-7”, “Implement the selected task” or “Implement the DAO we discussed” with one target and both actions accepted | Use the current thread without a permission question. |
 | Add “in a new thread” | Send a short message and return the link while full intake is suspended. A repeat keeps the owner. |
+| Current-thread rename or separate launch, followed by recovery | Display `mStack · TEST-7` or `mStack · Implement DAO` exactly once. Reuse the binding after a manual rename or issue title edit and preserve a separate planner. |
 | Started or later active issue | Reuse a verified owner. Reconcile missing ownership without creating a checkout. |
 | Existing issue worktree or local or remote branch | Resolve the association first. Hold on incomplete evidence. |
 | Add a tracker to existing direct work | A repeat by UUID finds the direct owner, including a Backlog issue with status writes excluded. Pending attempts and lost replies require recovery. |
