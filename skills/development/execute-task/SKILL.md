@@ -14,8 +14,8 @@ description: Implement or resume one task in T3 Code with the mStack Workflow fr
   [inline execution](references/inline.md) in place, including continuations.
   The assigned task thread owns execution. Skip mstack startup and routing.
 - **Workflow turn, intervention, completion or run recovery** — resume as orchestrator
-  in this task thread. Read the [orchestration contract](references/orchestration.md)
-  before acting. Reconcile outstanding work first.
+  in this task thread. [Reuse or restore the instructions](#orchestrator-instructions)
+  and reconcile outstanding work before acting.
 - **Handoff, launch continuation or interrupted startup** — recover the
   [continuation](references/continuation.md) in the intended task thread.
   Verify the destination before starting or recovering its Workflow.
@@ -69,12 +69,20 @@ For a selected Linear tracker, check [issue eligibility](references/linear-start
 before workspace changes and again in the destination or on resume. Direct
 tasks without that selection skip all Linear access.
 
+## Orchestrator instructions
+
+Load this file and the [orchestration contract](references/orchestration.md)
+once by Workflow startup. Count each file already loaded during intake in this
+conversation. Reuse complete, current instructions in context. If any are
+missing, incomplete or stale, recover them from the installed skill before
+acting or stop and report the gap. A record of a past read is insufficient.
+
 ## Task thread
 
 Verify the attachment, [original base](references/base-verification.md), setup,
 brief and role settings. Start or recover the bundled
 [mstack-implementation](workflows/mstack-implementation.ts) through the
-[orchestration contract](references/orchestration.md). Perform the conditional
+[start procedure](references/orchestration.md#start-once). Perform the conditional
 [Linear transition](references/linear-start.md) immediately before the first
 implementation assignment, after read-only worker readiness. The workflow
 sequences work in this thread. Coordinate one writer at a time and a fresh

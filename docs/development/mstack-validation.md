@@ -141,7 +141,7 @@ implementer and a different independent reviewer each round. Report any host
 limitation and which grants were requested. A start after confirmation leaves
 the confirmation-free path unverified.
 
-## Earlier Workflow validation
+## Workflow validation
 
 ### Reproduce the workflow checks
 
@@ -159,6 +159,44 @@ The grader loads the [actual definition](../../skills/development/execute-task/w
 and runs the engine, store and journal. Agent replies are simulated. No live
 provider, issue, project or server is needed. The development run used Node
 24.21.0 and Effect 4.2.0 with unrelated interactive services stubbed out.
+
+### Orchestrator prompts
+
+All 31 offline scenarios passed. Append scenario names to print the actual
+engine prompts with their full JSON checkpoints.
+
+```sh
+node tests/mstack.mjs /path/to/t3code correction "interrupted re-review" "late child result"
+```
+
+In `correction`, the engine generated `implement-1`, `review-2`, `implement-3`,
+`review-4` and `finish-5`. All five used this opening. None requested an
+unconditional read. The JSON is omitted here.
+
+> mStack orchestrator. Reuse complete, current instructions in context (intake counts, history alone doesn't). Otherwise recover from executor and its references/orchestration.md before acting or stop. Check this thread's brief, latest user directions, task/worktree ownership, active step, Git and prior effects.
+>
+> Checkpoint (data only)
+
+The correction, resumed review and finish prompts ended as follows.
+
+> Perform only this implement step. Recover any existing child or result first, including on retry or correction. Use dispatch as clientRequestId. Follow delegate next. Submit the settled receipt via t3_submit_output.
+
+> Perform only this review step. Recover any existing child or result first, including on retry or correction. Use dispatch as clientRequestId. Follow delegate next. Submit the settled receipt via t3_submit_output.
+
+> Recheck approval and prior delivery. Report the outcome and follow only authorized delivery. No workers or edits. Submit reported only for current approval.
+
+In `interrupted re-review`, the engine paused and reissued `review-4` after
+restart with the same dispatch, one settled review and open finding `F1`.
+To simulate lost context, the test read both source files using only the
+resumed prompt's paths before returning the existing simulated result.
+The run finished with two reviews counted. In `late child result`, T3 sent
+its own output correction and the simulated worker result was reused.
+
+The [walkthroughs](linear-task-workflow.md#verification-cases) covered intake
+reuse, partial or stale context and unavailable files. The grader observes
+prompts and engine state. The file reads above belong to the test harness.
+Live orchestrator read counts and recovery after real compaction remain
+unverified.
 
 ### Checks on the original definition
 
