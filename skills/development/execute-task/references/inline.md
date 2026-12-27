@@ -43,7 +43,8 @@ dependency, Workflow receipts, separate writer or new task thread.
   HEAD, staged, unstaged and relevant untracked content. Dispatch only a fresh
   [reviewer](roles.md#reviewer) in the shared checkout with verified settings
   and no inherited conversation. In T3 use `delegate_task` with role `review`,
-  shared isolation and the saved reviewer target/options for this attempt. Check caller
+  the [reviewer title](orchestration.md#delegate-titles) for this task's next
+  attempt, shared isolation and the saved reviewer target/options. Check caller
   and host brief restrictions before dispatch. Resolve conflicts explicitly.
   Charge each dispatch once, including failures. Follow `next` and completion
   events, preserving IDs through interruptions. Never edit during review.

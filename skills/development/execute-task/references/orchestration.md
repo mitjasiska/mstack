@@ -1,7 +1,7 @@
 # One visible orchestrator
 
 Stack items, PR review/repair and earlier main-thread loops use
-[inline execution](inline.md). Only the role settings below are shared.
+[inline execution](inline.md). They share the role settings and reviewer titles below.
 
 ## Preflight
 
@@ -67,6 +67,23 @@ Report blockers in that thread, preserving the original binding.
   Explicit reuse conflicts with this workflow even where the host permits it.
   Resolve that choice before dispatch. Model-only requests need no policy question.
 
+## Delegate titles
+
+Set the visible title at creation where supported (`title` on T3 `delegate_task`).
+Use only the names below. Start each task's sequence independently. Leave parent
+and existing child titles unchanged. Recover by dispatch and child thread ID.
+
+- **Implementation** — use `Implementer` at creation, including read-only
+  readiness. Implementation, corrections and resume keep that child and title
+  even when a follow-up returns a new task ID. This loop keeps one implementer.
+  Where a workflow already permits more, number distinct children in creation
+  order from `Implementer 2` onward.
+- **Review** — use `Reviewer 1`, `Reviewer 2`, and so on. For a fresh dispatch
+  use the task's consumed review attempts plus one (checkpoint `used + 1`),
+  including prior phases. Workflow step numbers include other operations.
+  A failure before dispatch leaves the number available. A dispatched review
+  keeps its number and counts once even on failure, pause or recovery.
+
 ## Start once
 
 Only the verified task thread starts its workflow. Check the
@@ -115,7 +132,7 @@ the active run and step, project, task, thread, Git root, branch, ancestry,
 setup, selection, ownership and prior effects before acting.
 Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
 tracked implementation. Observe existing work before any write. Read the
-[role contracts](roles.md) before dispatch.
+[role contracts](roles.md) and apply [delegate titles](#delegate-titles) before dispatch.
 
 On steering or recovery with a selected tracker for direct work, verify
 or [record the association](workspace.md#associate-existing-direct-work)

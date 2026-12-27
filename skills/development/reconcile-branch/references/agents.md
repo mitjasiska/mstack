@@ -26,6 +26,12 @@ with the **reconciler** selection in `target`.
 Do not substitute an inline skill call or configuration change for fresh context.
 A configured next-run model is not evidence that the active model changed.
 
+Set the visible title at creation where supported (`title` on T3 `delegate_task`).
+Use exactly `Reconciler` for the first worker in this task. If a permitted retry or later
+reconciliation creates a distinct worker, use `Reconciler 2`, `Reconciler 3`, and
+so on, counting distinct reconciler child IDs in the task ledger. Keep the parent
+and existing titles unchanged. Recover a dispatch by child ID before any retry.
+
 Use `isolation: shared` only in the verified clean selected checkout, with caller
 and other writers idle throughout worker/review activity. No task-shaped branch,
 creation reflog, or executor handoff is required. If another child checkout is
@@ -60,8 +66,9 @@ to the original implementation conversation:
   observation times, strategy constraints, and workspace ownership.
 - Exact authorization and conditions for local changes, history updates, commits,
   ref transfer, and publication; setup/access/browser requirements; resolved
-  reconciler, reviewer and round settings and review policy. Pass the caller's remaining
-  budget rather than creating an extra allowance inside a larger workflow.
+  reconciler, reviewer and round settings and review policy. Pass the task's
+  consumed review attempts and remaining budget. A new standalone task has
+  no prior attempts.
 
 Keep implementation history separate from requirements. The worker can inspect
 source evidence to refine intent; material ambiguity returns a focused decision
@@ -74,6 +81,10 @@ actual result including uncommitted files, and the saved [reviewer selection](mo
 for that attempt in `target`. Assign read-only review without further delegation.
 Include that selection and require active provider, model and option verification
 before review. In T3 use a new `delegate_task` for every review and recheck.
+Set its `title` where supported to `Reviewer 1`, `Reviewer 2`, and so on.
+Use the task's consumed review attempts plus one across all phases and workers.
+A failure before dispatch leaves that number available. On pause or recovery,
+keep the existing child's number and count its dispatch only once.
 Resolve an explicit reuse request's conflict before dependent work. Native
 review requires a context without history.
 

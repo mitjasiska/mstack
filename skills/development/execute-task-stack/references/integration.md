@@ -48,7 +48,8 @@ and a clean selected branch as required by reconciliation; preserve dirty work.
 
 Consume a recovery cycle before an authorized bounded repair request. Pass the pinned new
 target, source/publication heads, task intent, coverage gap and retained evidence,
-existing authority, remaining review attempts, reviewer policy, and role selections.
+existing authority, consumed and remaining review attempts, prior reconciler
+child IDs, reviewer policy, and role selections for this item.
 Use the item's saved **reconciler** instance/model/options for the fresh worker.
 Carry its separate reviewer and round choices from the checkpoint. Reconciliation owns adaptations,
 validation, reviews, and corrections. Ordinary implementation stays in the task's
@@ -56,10 +57,11 @@ main thread.
 
 Wait for its actual result under the task completion contract. Require compatible
 source/target/content evidence, applicable validation and required review, authorized
-publication, and immediate T3 linking. Update cumulative budgets, then reassess
-through `merge-pr` against fresh remote heads/gates. Another compatibility gap
-consumes another available recovery cycle or blocks at the cap. Neither a new
-target nor a shared skill invocation creates a fresh review allowance.
+publication, and immediate T3 linking. Record the item's worker and review IDs
+and update cumulative budgets. Reassess through `merge-pr` against fresh remote
+heads and gates. Another compatibility gap consumes another available recovery
+cycle or blocks at the cap. Neither a new target nor a shared skill invocation
+creates a fresh review allowance.
 
 ## Consume the integration result
 
