@@ -3,6 +3,25 @@
 Personal skills for development and recurring work. Each skill contains its own
 instructions, references, and tool requirements.
 
+## Using mStack in a new repository
+
+mStack provides reusable procedures. Each target repository owns its project
+mapping, architecture, tooling, roles and validation policy.
+
+[Install the skills](#installation) for the work you plan to do.
+
+- [Implement a task](#start-a-single-task-with-mstack) with `execute-task`
+  after [T3 setup](#mstack-setup).
+  Direct work needs no Linear access unless you select a tracker. If a Linear
+  issue supplies the specification, add `start-linear-issue` and Linear access.
+- [Create a Linear issue](#create-a-linear-issue) with `create-linear-issue`
+  and Linear access.
+  [Check the repository's Linear mapping](#check-the-linear-mapping) or name
+  the team and project in your request.
+
+[Model overrides](#choose-role-models) and [custom review limits](#set-review-rounds)
+are optional.
+
 ## Skills
 
 ### Development
@@ -36,17 +55,22 @@ dependencies and verification cases.
 
 ## Development usage
 
-To author an issue, provide the idea and name the target repository if it differs
-from the active repository:
+### Check the Linear mapping
 
-```text
-$create-linear-issue Create an issue to explain how to retry a failed sign-in.
-```
+You can check the documented default without Linear access. Try this request
+in the target repository.
 
-For a new issue, either name the existing Linear team and project in your request
-or use the target repository's documented mapping. To enable repository-based
-selection, add a mapping to that repository's `AGENTS.md`, or to a repository-local
-workflow document linked from it:
+> Read only this repository's `AGENTS.md` and the local guidance it links to.
+> Which Linear team and project would a new issue use? Cite the source and
+> flag any missing or ambiguous mapping. Don't edit files, create an issue or
+> start implementation.
+
+If the mapping is missing, name the existing team and project in your issue
+request. If several targets fit or sources disagree, clarify which pair to
+use before creating an issue. A folder name alone cannot identify a project.
+
+To document a default, preserve existing guidance and put the mapping in the
+target repository's `AGENTS.md` or a local workflow document it links to.
 
 ```markdown
 ## Linear task target
@@ -54,12 +78,21 @@ workflow document linked from it:
 - Project: Customer Portal
 ```
 
-Replace these example names with your existing Linear team and project. Keep the
-mapping in each target repository; this skills collection has no central project
-registry. The active repository supplies code context, but its folder name alone
-does not identify a Linear project. The skill verifies the exact target through
-Linear. If the target is missing, ambiguous, or conflicts with your selection, it
-asks for clarification or returns a clearly labeled draft before writing to Linear.
+Replace these example names with your existing Linear team and project.
+mStack has no central project registry.
+
+### Create a Linear issue
+
+The active repository supplies code context. Describe the idea and name the
+target repository if it differs from the active one.
+
+```text
+$create-linear-issue Create an issue to explain how to retry a failed sign-in.
+```
+
+`create-linear-issue` verifies the exact target through Linear. If the target
+is missing, ambiguous or conflicts with your selection, it asks for clarification
+or returns a clearly labeled draft before writing to Linear.
 
 Draft-only requests are supported. Creating an issue does not start implementation.
 
