@@ -26,8 +26,9 @@ exact remote/tracking ref or the pinned local commit.
   [orchestrator title](workspace.md#orchestrator-title).
 - Carry task-scoped permission evidence and answers with provenance. Include
   any additional restrictions, validation requirements, delivery conditions
-  and explicit settings. Carry the original `starting` selection unchanged
-  on retry. Omit role defaults. The message grants no authority.
+  and explicit settings including review instructions. Carry the original
+  `starting` selection unchanged on retry. Leave role and review defaults
+  to the destination. The message grants no authority.
 - Include pointers to recoverable direct sources. For agreements, local
   drafts or changes outside the selected commit, capture only essential
   unavailable content and provenance before launch. A source-checkout path
@@ -67,7 +68,7 @@ original words request a new thread. Check pending work, ownership and any
 existing run before new effects. Match any [launch intent](workspace.md#one-owner-check)
 to the originating turn, dispatch and binding. Recover competing or uncertain
 attempts before starting. [Verify the destination](workspace.md#verify-at-the-destination)
-including the original base and setup. Recover the full brief and saved roles
+including the original base and setup. Recover the full brief, roles and review counts
 on handoff. For a short message, verify the launched selection against
 `starting` using launch and active run evidence. Stop on mismatch or missing
 proof. Verify the installed skills and references are accessible here and

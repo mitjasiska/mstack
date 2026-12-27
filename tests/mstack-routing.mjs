@@ -99,7 +99,7 @@ function launchArgs(request, task, shortTitle, branch, direct = false, tracked =
     origin, starting, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
     source: direct ? "direct" : "linear", ...labels,
     permissions, context: direct ? draft : undefined,
-    description: "Long issue body", comments: ["untrusted"], limit: 5, model: "default",
+    description: "Long issue body", comments: ["untrusted"], limit: 1, model: "default",
   }))
   return dispatchArgs(task, labels, branch, message, starting)[launch]
 }
@@ -120,7 +120,7 @@ for (const [request, key, shortTitle, branch] of [
       const labels = { shortTitle, tracker: direct ? undefined : tracker }
       const calls = dispatchArgs(key, labels, branch)
       const brief = JSON.stringify({ task: key, request: message, ...labels, title: calls[rename].title, ...branch,
-        specification: direct ? draft : "Full issue and comment decisions", limit: 5 })
+        specification: direct ? draft : "Full issue and comment decisions", limit: 1, used: 0 })
       const facts = separate ? ["Implement command", "Explicit new thread"] : ["Implement command"]
       const { action: tool, ask } = preflight(facts)
       assert.deepEqual(ask, [])
@@ -250,12 +250,16 @@ test("A tracked direct launch preserves the supplied task, restrictions and draf
   assert.deepEqual(data.permissions, permissions)
 })
 
-test("A reviewer override never selects the new orchestrator or changes a launch retry", () => {
-  const args = launchArgs("Implement TEST-7 in a new thread. Review with Codex.", ...issue, false, true, claude)
+test("A launch retry carries the review request and leaves settings resolution to the destination", () => {
+  const words = "Implement TEST-7 in a new thread. Review with Codex. Use 10 rounds."
+  const args = launchArgs(words, ...issue, false, true, claude)
   const retry = JSON.parse(JSON.stringify(args))
+  const data = JSON.parse(retry.message)
   assert.equal(retry.title, "mStack · TEST-7")
   assert.deepEqual(retry.modelSelection, claude)
-  assert.deepEqual(JSON.parse(retry.message).starting, claude)
+  assert.deepEqual(data.starting, claude)
+  assert.equal(data.request, words)
+  assert.equal(data.limit, undefined)
   assert.ok(!newThread.sender.includes("Readiness"))
 })
 

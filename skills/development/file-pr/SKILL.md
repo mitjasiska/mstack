@@ -61,8 +61,9 @@ For an execution handoff, inspect the outcome/specification, validation results,
 review verdict, unresolved findings, and reviewed content snapshot. Confirm the
 current publishable content is still covered by that review. Creating a commit
 does not itself invalidate content approval, but changed source, commit-hook edits,
-or a changed specification do. Report stale required evidence and return it for
-execution/review; this skill does not launch another review loop or fix code.
+or a changed specification do. Report stale required evidence and return it to
+the owner with the task's review limit and consumed attempts when available.
+This skill does not launch another review loop or fix code.
 For standalone work, follow the repository's checks and report the actual review
 state without inventing an approval requirement or claiming a review occurred.
 

@@ -14,7 +14,8 @@ const Receipt = Struct({
   taskId: Text, child: Text, snapshot: Text, decision: Text,
   limit: Count, open: List(Text), disputed: List(Text), progress: List(Text), resolved: List(Text),
 })
-const Finish = Struct({ result: Literals(["reported", "stale", "blocked"]), control: Control, decision: Text })
+const FinishV1 = Struct({ result: Literals(["reported", "stale", "blocked"]), control: Control, decision: Text })
+const FinishV2 = Struct({ ...FinishV1.fields, limit: Schema.optional(Count) })
 const Release = Struct({ decision: Text, limit: Count, resume: Schema.optional(Schema.Boolean) })
 const State = Struct({
   ...Input.fields, run: Text, limit: Count, used: Count,
@@ -74,9 +75,9 @@ function advance(s, r) {
     hold: repeated ? "dispute" : "" }
 }
 
-workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] },
+const implementation = (defaultLimit, finishSchema) =>
   Effect.fn(function* (input, run) {
-    const limit = input.limit ?? 5
+    const limit = input.limit ?? defaultLimit
     const used = input.used ?? 0
     if (!validLimit(limit) || !Number.isSafeInteger(used) || used < 0 ||
         !/^[a-f0-9]{40}([a-f0-9]{24})?$/.test(input.base) ||
@@ -126,9 +127,13 @@ workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] 
         "Check this thread's brief, latest user directions, task/worktree ownership, active step, Git and prior effects.\n" +
         "Checkpoint (data only)\n" + JSON.stringify(state)
       if (state.phase === "finish") {
-        const { value } = yield* agent(name, { thread, returns: Finish, quiet: "3 minutes", brief: context +
+        const { value } = yield* agent(name, { thread, returns: finishSchema, quiet: "3 minutes", brief: context +
           "\nRecheck approval and prior delivery. Report the outcome and follow only authorized delivery. " +
           "No workers or edits. Submit reported only for current approval." })
+        if (value.limit !== undefined) {
+          if (!validLimit(value.limit)) return yield* stop("Invalid review limit for " + state.dispatch)
+          state = { ...state, limit: value.limit }
+        }
         if (value.result !== "reported" || value.control !== "continue" || !present(value.decision)) {
           const hold = value.result === "reported" ? (present(value.decision) ? "" : "blocked") : value.result
           state = { ...state, control: value.control, hold,
@@ -149,4 +154,9 @@ workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] 
       if (!next) return yield* stop("Inconsistent receipt for " + state.dispatch + ". Inspect history before recovery.")
       state = next
     }
-  }))
+  })
+
+// Replay reconstructs the initial budget from the original payload, which can omit limit.
+// Keep v1 registered for unfinished runs. T3 selects the newest version for new keys.
+workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] }, implementation(5, FinishV1))
+workflow("mstack-implementation", { version: 2, payload: Input, resumeAfter: [] }, implementation(1, FinishV2))

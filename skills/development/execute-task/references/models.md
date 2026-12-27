@@ -1,4 +1,4 @@
-# Role models
+# Role models and review rounds
 
 ## Preparation
 
@@ -24,11 +24,46 @@ For **Read once**, the owner marks the attempt in history, reads only
 Windows (user profile), then records normalized inputs, absence or failure.
 Skip existence probes and file creation. A missing file means no overrides.
 
-The JSON object accepts `models`, an object keyed by `implementer`, `reviewer`
-and `reconciler`. Each role object accepts nonblank `provider` and `model`
-strings and an `options` object mapping option IDs to strings or booleans.
-All fields are optional. On read errors, malformed JSON, unknown or duplicate
-fields or invalid types, stop and report the path and problem without raw contents.
+The top-level JSON object has two optional fields.
+
+- `maxReviewRounds` sets the personal total of independent review attempts per task.
+- `models` is an object keyed by `implementer`, `reviewer` and `reconciler`.
+  Each role object accepts optional nonblank `provider` and `model` strings and an
+  optional `options` object mapping option IDs to strings or booleans.
+
+Validate the entire file even when the task overrides a field. On read errors,
+malformed JSON, unknown or duplicate fields or invalid values, stop before work
+and report the path and problem without raw contents.
+
+## Review rounds
+
+Require positive integers for `maxReviewRounds`, user counts and resulting totals
+within the Workflow's safe integer representation. Reject zero, negatives,
+fractions and non-numbers in the file. Resolve invalid or ambiguous requests
+before work. Apply valid totals without a policy ceiling or extra confirmation.
+
+Use the first applicable row. Interpret rounds, loops and passes alike.
+Apply explicit user instructions in order, once per instruction ID.
+Current means the saved task total, including any earlier override.
+
+| Review input | Total |
+| --- | --- |
+| Use N rounds | N |
+| Allow N more | Current + N |
+| Existing task | Current |
+| Personal override | `maxReviewRounds` |
+| Default | 1 |
+
+Save the effective `limit`, source, instruction IDs and attempts `used` (initially
+zero) with the role record. Show used/limit at startup and after changes.
+Keep changes task-local. Recover both counts across handoffs, retries, resumes
+and follow-up work including reconciliation. Preserve earlier tasks' totals
+even if the file or default changes. Never reset usage or recount a dispatch.
+
+Count each dispatched independent review once, including interrupted attempts.
+Let the dispatched review settle. Stop on valid approval. If `used >= limit`
+without approval, report the findings and hold edits and further reviews until
+the user explicitly raises the total above usage. Preserve other holds.
 
 ## Selection
 

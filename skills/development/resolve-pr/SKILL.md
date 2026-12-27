@@ -31,10 +31,11 @@ is needed, use the repository's reviewer workflow or the installed `execute-task
 role and orchestration contracts when the repository has no reviewer workflow.
 Recover the owner's role choices, policy, limit and consumed attempts. For a
 first review use the selected workflow's policy and budget. When using
-`execute-task` for a new PR task, apply its `references/models.md` at first
-readiness and retain the record in PR task history. Verify the selected
-reviewer for each attempt. At the limit, report open items and stop for
-the owner's decision.
+`execute-task`, follow its `references/models.md` for role choices and review
+rounds. Resolve both together only for new work. Retain the record in PR task
+history, including the total and each dispatched attempt. Verify the selected
+reviewer for each attempt. At the limit, report open findings and pause edits
+and reviews until the user explicitly raises the total above usage.
 
 When existing review covers the change and a native acceptance check is the only
 gap, scope verification to that check and use its required platform and fixture.
@@ -49,8 +50,9 @@ verdict here. In resolution mode, take a confirmed defect to implementation.
 
 ## Correct a confirmed defect
 
-Before handoff or edits, recover the role record or prepare it once under
-`execute-task` for a new repair. Carry it through the continuation.
+Before handoff or edits, recover the role record and review counts or prepare
+them once under `execute-task` for a new repair. Require remaining allowance
+for corrections that need review. Carry the record through the continuation.
 Prepare a separate worktree based on the verified current
 PR head, or resume a matching worktree already assigned to this PR. Preserve other
 work and record the PR identity, head repository and ref, baseline SHA, and

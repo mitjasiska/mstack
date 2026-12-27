@@ -6,16 +6,18 @@ reconciliation does not require the executor or its workspace provenance.
 
 ## Selection and dispatch
 
-Before dispatch or mutation, follow the bundled [role models](models.md).
+Before dispatch or mutation, follow the bundled [role models and review rounds](models.md).
 For standalone work resolve `reconciler` and `reviewer` independently from
 the initiating caller and record both in the ledger. For task or PR
 continuations reuse the caller's saved reconciler, reviewer and round choices.
 The worker's own model never determines who reviews its work.
 
-Preserve the caller's review policy and remaining budget. Standalone review
-uses fresh independent reviewers and at most five attempts.
-Resolve an invalid or exhausted review budget before starting adaptations that
-require review. By default reconcile one captured target; reassessing a newer
+Preserve the caller's review policy, total and used count. A new standalone
+task resolves its total in the same lookup as the roles. Use fresh independent
+reviewers. Apply [review changes](models.md#review-rounds) once in the caller
+and pass the updated total to the worker before further work. Require remaining
+allowance before starting adaptations that need review.
+By default reconcile one captured target. Reassessing a newer
 target needs room in the caller's explicit bound, otherwise return `target moved`.
 
 Choose the host-required fresh-agent mechanism: native delegation only when the
@@ -67,7 +69,7 @@ to the original implementation conversation:
 - Exact authorization and conditions for local changes, history updates, commits,
   ref transfer, and publication; setup/access/browser requirements; resolved
   reconciler, reviewer and round settings and review policy. Pass the task's
-  consumed review attempts and remaining budget. A new standalone task has
+  total, consumed review attempts and remaining budget. A new standalone task has
   no prior attempts.
 
 Keep implementation history separate from requirements. The worker can inspect
@@ -99,22 +101,24 @@ validate affected behavior, including requested browser flows.
 Return `approved`, `changes required`, or `blocked`, identifying the inspected
 snapshot, required findings with location/scenario/evidence, optional suggestions,
 checks performed, and unverified requirements. Missing required evidence is not
-approval. The worker retains findings and evidence-backed dispositions; fixes
-required defects itself, validates, and requests a fresh review within the budget.
+approval. The worker retains findings and evidence-backed dispositions. Only
+if another attempt remains may the worker fix required defects, validate and
+request fresh review.
 Optional suggestions alone do not require another pass. A later clean review does
 not erase a confirmed unresolved defect. Stop on approval, a material unresolved
 decision/dispute, blocker, or exhausted cap. Failed/interrupted dispatched reviews
-consume an attempt. At the cap leave the latest reviewed state and open findings,
-without an extra unreviewed correction. Do not seek new reviewers to settle the
-same dispute without new evidence or a user decision.
+consume an attempt. At the cap report open findings and hold edits and reviews
+until the user explicitly extends the total above usage. Do not seek new
+reviewers to settle the same dispute without new evidence or a user decision.
 
 ## Lifecycle and recovery
 
 Retain a caller ledger: request/repository/source/target identity, checkout owner,
 original and current SHAs/content snapshots, strategy/authority, resolved and
-observed role settings, worker/reviewer IDs and links, consumed attempts, phase,
-findings/dispositions, and publication outcome. The worker returns its review
-ledger to the caller; neither includes it in fresh reviewer input.
+observed role settings, worker/reviewer IDs and links, total, consumed attempts,
+phase, findings/dispositions, and publication outcome. The worker returns its
+review ledger to the caller. Reconcile dispatch IDs and counts into the task
+record before follow-up. Keep this ledger out of fresh reviewer input.
 
 Record task/run IDs as soon as dispatch returns and follow its `next`. When T3
 completion wakes the caller, end the turn; do not poll, sleep, or start a watcher.

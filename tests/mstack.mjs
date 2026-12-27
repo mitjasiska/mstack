@@ -57,13 +57,13 @@ function scenario(name, replies, expected, options = {}) {
         assert.ok(readFileSync(state.executor, "utf8").includes("](" + reference + ")"))
         assert.match(readFileSync(resolve(dirname(state.executor), reference), "utf8"), /^## Recover$/m)
         assert.deepEqual(state, interrupted)
-        assert.equal(state.used, expected.used - 1)
+        const priorReviews = turns.slice(0, -1).filter(t => t === "R").length
+        assert.equal(state.used, (options.used ?? 0) + priorReviews)
         assert.deepEqual(state.open, expected.pending ?? [])
         assert.ok(effects.has(state.dispatch))
       }
       if (step.startsWith("finish-")) {
-        return { output: { result: options.finish ?? "reported",
-          control: options.finishControl ?? "continue", decision: "handback" } }
+        return { output: { result: "reported", control: "continue", decision: "handback", ...options.finish } }
       }
       const dispatch = runId + "/" + step
       if (!effects.has(dispatch)) {
@@ -74,7 +74,7 @@ function scenario(name, replies, expected, options = {}) {
         effects.set(dispatch, {
           dispatch, result: review ? "approved" : "ready", control: "continue",
           child: review ? "reader-" + step : "writer", taskId: "task-" + step,
-          decision: "receipt-" + step, snapshot: "diff", limit: options.limit ?? 5,
+          decision: "receipt-" + step, snapshot: "diff", limit: prompt.state.limit,
           open: [], disputed: [], progress: [], resolved: [], ...reply,
         })
       }
@@ -90,15 +90,21 @@ function scenario(name, replies, expected, options = {}) {
     },
     check: Effect.fn(function* (world) {
       const payload = { ...input, limit: options.limit, used: options.used }
-      const start = (engine, key = "task") => engine.start(workflow, payload, { idempotencyKey: key })
+      const start = (engine, key = "task", version) =>
+        engine.start(workflow, payload, { idempotencyKey: key, version })
       const reach = (engine, id, released) => engine.waitFor(id, run =>
         ["completed", "stopped", "paused"].includes(run.status) ||
         (run.status === "waiting" && run.detail !== released && run.detail?.startsWith("resume-"))
       ).pipe(Effect.timeout("8 seconds"))
       const id = yield* world.server(Effect.fn(function* (engine) {
-        const { runId } = yield* start(engine)
+        // Pin only the original start for legacy runs. Retry through the latest registry.
+        const { runId } = yield* start(engine, "task", options.startVersion)
         const run = yield* reach(engine, runId)
-        if (options.interrupt) assert.equal(run.status, "paused")
+        if (options.interrupt) {
+          assert.equal(run.status, "paused")
+          const [{ value: checkpoint }] = yield* engine.stored("mstack/v1/")
+          assert.deepEqual(checkpoint, interrupted)
+        }
         if (options.release) assert.equal(run.status, "waiting")
         return runId
       }))
@@ -120,11 +126,12 @@ function scenario(name, replies, expected, options = {}) {
         const run = yield* reach(engine, id, released)
         const [{ value: state } = {}] = yield* engine.stored("mstack/v1/")
         const held = expected.hold || expected.control
+        assert.equal(run.version, options.startVersion ?? 2)
         assert.equal(run.status, expected.status ?? (held ? "waiting" : "completed"), run.detail)
         assert.equal(turns.join(""), expected.turns)
         if (expected.used !== undefined) {
           assert.equal(state.used, expected.used)
-          assert.equal(state.limit, expected.limit ?? options.limit ?? 5)
+          assert.equal(state.limit, expected.limit ?? options.limit ?? 1)
           assert.equal(state.hold, expected.hold ?? "")
           assert.equal(state.control, expected.control ?? "continue")
           assert.equal(state.phase, expected.phase ?? "approved")
@@ -152,18 +159,32 @@ const dispute = { ...changes, disputed: ["F1"] }
 const stopped = { status: "stopped" }
 const scenarios = [
   scenario("approval and conflicting start", [{}, {}], { turns: "IR", used: 1 }, { conflict: true }),
-  scenario("correction", [{}, changes, {}, fixed], { turns: "IRIR", used: 2 }),
-  scenario("small parent correction", [{}, changes, { child: "visible" }, fixed], { turns: "IRIR", used: 2 }),
+  scenario("early approval", [{}, {}], { turns: "IR", used: 1 }, { limit: 20 }),
+  scenario("large valid total", [{}, {}], { turns: "IR", used: 1 }, { limit: Number.MAX_SAFE_INTEGER }),
+  scenario("correction", [{}, changes, {}, fixed], { turns: "IRIR", used: 2 }, { limit: 2 }),
+  scenario("small parent correction", [{}, changes, { child: "visible" }, fixed],
+    { turns: "IRIR", used: 2 }, { limit: 2 }),
   scenario("no progress", [{}, dispute, {}, dispute],
-    { turns: "IRIR", used: 2, phase: "implement", hold: "dispute", open: ["F1"] }),
+    { turns: "IRIR", used: 2, phase: "implement", hold: "dispute", open: ["F1"] }, { limit: 3 }),
   scenario("new evidence", [{}, dispute, {}, { ...dispute, progress: ["F1"] }, {}, fixed],
-    { turns: "IRIRIR", used: 3 }),
-  scenario("last attempt", [{}, changes],
-    { turns: "IR", used: 1, phase: "implement", hold: "limit", open: ["F1"] }, { limit: 1 }),
-  scenario("explicit extension", [{}, changes, { limit: 3 }, { limit: 3, ...fixed }],
+    { turns: "IRIRIR", used: 3 }, { limit: 3 }),
+  scenario("default exhausted", [{}, changes],
+    { turns: "IR", used: 1, phase: "implement", hold: "limit", open: ["F1"] }),
+  ...[{ used: 0 }, { used: 1 }, { used: 1, limit: 8 }].map(({ used, limit }) =>
+    scenario(`v1 replay ${used}/${limit ?? "default"}`, [{}, changes, {}, fixed],
+      { turns: "IRIR", used: used + 2, limit: limit ?? 5 },
+      { startVersion: 1, interrupt: "implement-1", used, limit })),
+  scenario("resume without extension", [{}, changes],
+    { turns: "IR", used: 1, phase: "implement", hold: "limit", open: ["F1"] }, { release: "limit" }),
+  scenario("explicit extension", [{}, changes, {}, fixed],
     { turns: "IRIR", used: 2, limit: 3 }, { limit: 1, newLimit: 3, release: "limit" }),
+  scenario("raise total mid-task", [{}, { ...changes, limit: 10 }, {}, fixed],
+    { turns: "IRIR", used: 4, limit: 10, pending: ["F1"] }, { limit: 5, used: 2, interrupt: "review-4" }),
   scenario("reduce mid-review", [{}, { ...changes, limit: 1 }],
-    { turns: "IR", used: 1, limit: 1, phase: "implement", hold: "limit" }),
+    { turns: "IR", used: 1, limit: 1, phase: "implement", hold: "limit" }, { limit: 5 }),
+  scenario("lower below usage without a refund", [{}, { ...changes, limit: 1 }],
+    { turns: "IR", used: 3, limit: 1, phase: "implement", hold: "limit", open: ["F1"] },
+    { limit: 5, used: 2 }),
   scenario("pause with completed work", [{ control: "pause" }, {}],
     { turns: "IR", used: 1 }, { release: "pause" }),
   scenario("stop before dispatch", [{ control: "stop", result: "incomplete", child: "", taskId: "" }],
@@ -174,15 +195,18 @@ const scenarios = [
   scenario("contradictory approval and stopped", [{}, { open: ["F1"], control: "stop" }],
     { turns: "IR", used: 1, phase: "review", control: "stop", hold: "blocked", open: ["F1"] }),
   scenario("pause during repeated dispute", [{}, dispute, {}, { ...dispute, control: "pause" }],
-    { turns: "IRIR", used: 2, phase: "implement", control: "pause", hold: "dispute", open: ["F1"] }),
+    { turns: "IRIR", used: 2, phase: "implement", control: "pause", hold: "dispute", open: ["F1"] },
+    { limit: 3 }),
   scenario("review blocked after dispatch", [{}, { result: "blocked" }],
     { turns: "IR", used: 1, phase: "review", hold: "blocked" }),
   scenario("interrupted review", [{}, {}], { turns: "IR", used: 1 }, { interrupt: "review-2" }),
+  scenario("interrupted attempt exhausts budget", [{}, { result: "incomplete", control: "pause" }],
+    { turns: "IR", used: 1, phase: "review", hold: "limit", control: "pause" }),
   scenario("interrupted re-review", [{}, changes, {}, fixed],
-    { turns: "IRIR", used: 2, pending: ["F1"] }, { interrupt: "review-4" }),
+    { turns: "IRIR", used: 2, pending: ["F1"] }, { limit: 2, interrupt: "review-4" }),
   scenario("late child result", [{}, {}], { turns: "IR", used: 1 }, { late: "review-2" }),
   scenario("forgotten finding", [{}, changes, {}, { resolved: [] }],
-    { turns: "IRIR", used: 2, phase: "review", hold: "blocked", open: ["F1"] }),
+    { turns: "IRIR", used: 2, phase: "review", hold: "blocked", open: ["F1"] }, { limit: 2 }),
   scenario("stale approval", [{}, { snapshot: "other" }],
     { turns: "IR", used: 1, phase: "implement", hold: "stale" }),
   scenario("snapshot changed before dispatch", [{}, { result: "stale", taskId: "", child: "", snapshot: "changed" }],
@@ -191,17 +215,25 @@ const scenarios = [
     { turns: "IR", used: 1, phase: "review", hold: "blocked", open: ["F1"] }),
   scenario("pause after last review", [{}, { control: "pause" }],
     { turns: "IR", used: 1 }, { limit: 1, release: "pause" }),
+  scenario("new total at handback", [{}, {}],
+    { turns: "IR", used: 1, limit: 10 }, { finish: { limit: 10 } }),
+  scenario("invalid total at handback", [{}, {}],
+    { turns: "IR", ...stopped }, { finish: { limit: 0 } }),
   scenario("stale at delivery", [{}, {}],
-    { turns: "IR", used: 1, phase: "implement", hold: "stale" }, { finish: "stale" }),
+    { turns: "IR", used: 1, limit: 3, phase: "implement", hold: "stale" },
+    { finish: { result: "stale", limit: 3 } }),
   scenario("delivery blocked and stopped", [{}, {}],
     { turns: "IR", used: 1, phase: "finish", control: "stop", hold: "blocked" },
-    { finish: "blocked", finishControl: "stop" }),
-  scenario("budget carried", [], { turns: "", used: 5, phase: "implement", hold: "limit" }, { used: 5 }),
-  scenario("invalid cap", [], { turns: "", ...stopped }, { limit: 0 }),
+    { finish: { result: "blocked", control: "stop" } }),
+  scenario("budget carried", [], { turns: "", used: 5, phase: "implement", hold: "limit" },
+    { limit: 5, used: 5 }),
+  ...[0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1].map(limit =>
+    scenario("invalid cap " + limit, [], { turns: "", ...stopped }, { limit })),
   scenario("wrong request", [{ dispatch: "other" }], { turns: "I", ...stopped }),
-  scenario("second writer", [{}, changes, { child: "other" }], { turns: "IRI", ...stopped }),
+  scenario("second writer", [{}, changes, { child: "other" }], { turns: "IRI", ...stopped }, { limit: 2 }),
   scenario("writer self-review", [{}, { child: "writer" }], { turns: "IR", ...stopped }),
-  scenario("reviewer reused", [{}, changes, {}, { child: "reader-review-2" }], { turns: "IRIR", ...stopped }),
+  scenario("reviewer reused", [{}, changes, {}, { child: "reader-review-2" }],
+    { turns: "IRIR", ...stopped }, { limit: 2 }),
   {
     name: "independent budgets in one store",
     agent() { throw new Error("No work allowed at either cap") },

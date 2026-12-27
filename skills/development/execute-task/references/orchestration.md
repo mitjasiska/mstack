@@ -54,15 +54,15 @@ Report blockers in that thread, preserving the original binding.
 
 ## Role settings
 
-- Follow [role models](models.md) at first readiness. Save implementer,
-  reviewer, reconciler and round choices in the task brief. Use the original
-  thread selection, including on a [new-thread launch](continuation.md#new-thread).
+- Resolve [role models and review rounds](models.md) together at first readiness.
+  Save implementer, reviewer, reconciler and round choices with the effective
+  total and used count in the task brief. Report used/limit before startup.
+  Use the original thread selection, including on a
+  [new-thread launch](continuation.md#new-thread).
   Recover this record for every continuation or settings change. Pass the
-  applicable selection to each worker and retain it for any later PR repair
-  or reconciliation.
-- Resolve “rounds”, “loops” and “passes” to one positive integer review cap
-  for this task, default five. Resolve ambiguous or invalid limits here.
-  Use fresh independent reviewers every round. Migrate old default reuse to fresh,
+  applicable selection to each worker. Carry the record and remaining allowance
+  into any later PR repair or reconciliation.
+- Use fresh independent reviewers every round. Migrate old default reuse to fresh,
   recovering provenance from the request. Preserve prior IDs, limits and settings.
   Explicit reuse conflicts with this workflow even where the host permits it.
   Resolve that choice before dispatch. Model-only requests need no policy question.
@@ -107,10 +107,14 @@ t3 workflow show "$run" --json
   `threadId`, `tree` (absolute Git root), `branch`, `base` (verified creation SHA),
   `executor` (absolute installed SKILL.md path), `brief` (durable task-thread
   message ID containing the complete brief or a pointer to its parts), and
-  numeric `limit` and `used` (defaults 5 and 0). Preserve the original request,
+  numeric `limit` and `used` from the saved task record (defaults 1 and 0 for
+  new tasks). Pass the total, never the remaining count. Preserve the original request,
   settings, authorization and evidence in T3 history. Never use a checkpoint file.
 - Run `start` only for an unclaimed task. Record exact arguments first. Check
-  returned identity and inputs even on a repeated key. Conflicting or missing
+  returned identity, version and inputs even on a repeated key. New runs use
+  version 2. Keep the same `mstack/v1/` key prefix for both versions. Resume
+  version 1 runs with their saved counts, including the original fallback
+  of five when the initial payload omitted `limit`. Conflicting or missing
   ownership needs investigation. After a lost response check history, store,
   subject and run before any retry. Keep the same key and payload. A matching
   run owns the task across sessions. Yield for the queued agent turn.
@@ -218,14 +222,18 @@ results. While a receipt is outstanding add its observed dispatch to recorded
 usage exactly once. A resumed submission completes the original step. Repeated
 material dispute after both positions were examined without progress stops for
 a decision. Report both positions and evidence. Optional suggestions alone allow
-approval. At the cap return the reviewed work and unresolved items without edits.
+approval. If changes are required at the cap, report the findings and submit
+the receipt. Hold all edits and reviews, including small parent fixes, until
+the user explicitly extends the total above usage.
 
 **Finish** — recheck approval against current inputs and content. Report behavior,
 validation performed and pending, observed role settings, fresh review identities,
 attempts/limit, verdict and unresolved items. Preserve the uncommitted boundary
-or follow authorized `file-pr` with scope, conditions, base, current evidence and
-open checks. Submit `decision`, `control` and `result` (`reported`, `stale` or
-`blocked`). A completed approval stays closed on generic resume.
+or follow authorized `file-pr` with scope, conditions, base, current evidence,
+attempts used/limit and open checks. Submit `decision`, `control` and `result`
+(`reported`, `stale` or `blocked`). If the user changed the total during this
+step, record it in task history and include `limit` in version 2 receipts.
+A completed approval stays closed on generic resume.
 
 ## Steering and pause
 
@@ -235,8 +243,9 @@ queued, delivered, acknowledged and applied, citing worker evidence. Use
 `mode: steer` for a live worker if supported. Check for completion races before
 retry. Reconcile instructions at settlement and again before dispatch. For scope
 changes refresh the brief, invalidate affected evidence and hold stale results.
-“Maximum 3” sets a task-local total. “3 more” adds to the total once. Report used
-and remaining. Changes never refund attempts. If the cap now bars an operation,
+Apply [review changes](models.md#review-rounds) once per instruction ID.
+“Use 10 rounds” sets the total to 10. “Allow 2 more” then sets it to 12.
+Report used/limit and remaining. If the cap now bars an operation,
 prevent it or quiesce in-flight work and report any already applied changes.
 
 Pause blocks new work immediately. Ask active work to quiesce, then account for
@@ -273,9 +282,10 @@ against the original task before resuming.
   `hold`, pending phase, used count and exact `resume-N` from the checkpoint.
   Require explicit continuation after pause/stop **and** resolution of every
   applicable blocker. Reconcile stale content, obtain a decision or new evidence
-  on a dispute and require explicit extension for any further work at the cap. Send
+  on a dispute and require explicit extension above usage for further edits
+  or review at the cap. Send
   `t3 workflow signal "$release" --run "$run" --wait "$gate" --id "$instruction"`
-  once, with JSON `{"decision":"instruction reference and reason","limit":5}`
+  once, with JSON like `{"decision":"instruction reference and reason","limit":3}`
   using the actual total. Add `"resume":true` only for explicit continuation
   after `pause` or `stop`. A technical resolution alone leaves that control in
   force. Verify acceptance and yield. Never signal an agent wait.
