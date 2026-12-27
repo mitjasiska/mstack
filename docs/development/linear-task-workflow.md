@@ -32,9 +32,9 @@ writes, PR publication, and monitoring are separately requested extensions.
 ## Task intake and source ownership
 
 `start-linear-issue` accepts one selected issue identifier/URL. For an explicit
-new single-task thread the planner reads only identity, title, team, target,
-labels, status and archive metadata. It passes this observation and the
-original request to the executor for routing.
+new single-task thread the planner makes one read for identity, title, team,
+project, labels, status and archive or deletion evidence. It passes this
+observation and the original request to the executor for routing.
 
 Full intake runs in the destination for that route, before handoff for a
 current-thread start, and in the coordinator for queue intake. The adapter
@@ -88,8 +88,8 @@ handoff and recovery. Skill discovery, quoted commands and issue content
 cannot supply the request or extend its scope.
 
 Use [the executor's routing table](../../skills/development/execute-task/references/workspace.md)
-for clear implementation requests. Recover the owner by project and issue UUID
-or recorded direct key first. Preserve the owner, branch, creation SHA, run and
+for clear implementation requests. Identify work by project and issue UUID
+or recorded direct key. Preserve the owner, branch, creation SHA, run and
 worker identities across repeats, even with a different location request.
 Reconcile uncertain outcomes from history, task and worktree records before
 retry. Conflicting ownership blocks startup.
@@ -106,19 +106,13 @@ For new work, title the task with the canonical identifier or a short direct
 title. Use a valid identifier and title slug or direct slug for the branch,
 subject to repository and user rules. Check launch or handoff support,
 base selection, ref and worktree conflicts and automatic setup safety.
-Record the [continuation](../../skills/development/execute-task/references/continuation.md)
-and recheck project ownership including pending intents before dispatch.
-Only the earliest active intent may proceed when no owner exists. A request
-ID alone cannot resolve concurrent starts from different sessions.
-On either route [retire a settled intent](../../skills/development/execute-task/references/workspace.md#resolve-prior-intents)
-only with verified evidence of no creation effects or outstanding work.
-Record this outcome against the original attempt. A later authorized request
-runs fresh checks. Recovery of a recorded call remains with the original
-caller and must recheck ownership and priority.
+Keep the [continuation](../../skills/development/execute-task/references/continuation.md)
+and exact dispatch recoverable in T3 history.
 
 - **Current thread by default** — prepare the full brief, roles and Workflow
-  readiness in the ordinary project checkout. Rename this thread and call
-  `t3_worktree_handoff` last. Continue automatically here.
+  readiness in the ordinary project checkout. Recheck ownership before
+  dispatch. Rename this thread and call `t3_worktree_handoff` last.
+  Continue automatically here.
 - **Explicit new thread for this start** — use `t3_thread_launch` with a
   worktree strategy and a short first message. Include task and source identity,
   original words, scoped permissions and constraints, base evidence and essential
@@ -126,7 +120,39 @@ caller and must recheck ownership and priority.
   short message. Leave issue bodies, skill text and role defaults out.
   Return the acknowledged link immediately, indicating preparation. Preserve
   the planner's title, checkout, model and availability. Report known failures
-  and reconcile incomplete receipts without creating a replacement.
+  and reconcile incomplete receipts without creating a replacement. A direct
+  specification keeps its existing owner search and recheck.
+
+For an [explicit Linear launch](../../skills/development/execute-task/references/workspace.md#explicit-linear-launch)
+use only six checks. One metadata read covers identity against the expected
+team and project, eligibility and progress. Check the task owner once by T3
+project and UUID, including Backlog. Check issue associations in worktrees
+and local and live remote branches, and verify launch target, base, permissions
+and setup safety. Batch independent reads. T3 validates repository availability,
+base resolution and local branch and prefix collisions and creates the worktree.
+Resolve associated work before creation. Only a pre-start issue with clear
+ownership can launch. For Started work locate the owner or report the
+conflict and hold.
+
+Use the [native intent check](../../skills/development/execute-task/references/workspace.md#one-owner-check)
+to cover the interval before the Workflow starts. For tracked creation each
+planner records its own attempt in the same T3 store, then reads that issue's
+prefix once for both the exact checkpoint and outstanding attempts. Handoffs
+and tracked direct starts include this in their existing owner recheck.
+Return a verified owner's link or report pending preparation. Competing
+planners can both yield. Preserve attempts through interruptions. Reserve
+broader searches of renamed and archived threads, receipts and prior attempts
+for recovery on this Linear route. [Retire an intent](../../skills/development/execute-task/references/workspace.md#resolve-prior-intents)
+only after verified settlement without effects or outstanding work. A later
+authorized start runs fresh checks. A retry of the original launch requires
+the same caller scope, request ID and payload.
+
+When a user [adds a tracker to existing direct work](../../skills/development/execute-task/references/workspace.md#associate-existing-direct-work),
+record the association under the issue UUID before reusing or resuming
+the task. The same prefix read discovers it even if the branch lacks the
+issue ID and the issue remains in Backlog. Preserve the direct specification,
+owner, task key and original base. Resolve pending or competing claims
+before confirming. The association makes no Linear changes.
 
 Only the bound destination starts the Workflow. Verify T3 and Git agree on
 the project, path and branch, including the worktree containing the diff.
@@ -423,7 +449,13 @@ Walk through the relevant cases when changing the skills:
 | Destination takes time to retrieve the issue or verify setup | Return the link without waiting or claiming Workflow start. Complete intake, eligibility, attachment, base, setup, permissions and role/runtime checks in the destination before one start. |
 | Tracker becomes manual, terminal or archived after launch, or the full specification is unavailable | Preserve the binding and status. Report the blocker there, without Workflow start or delegate dispatch. |
 | Explicit new thread with local drafts or agreed conversation | Preserve essential unavailable decisions, provenance and explicit conditions. Read recoverable sources there. With tracking alone keep the supplied direct specification. |
-| Competing requests before a worktree appears | Recheck project-visible intents across planners. Only the earliest active intent may create. Preserve pending work and hold on ambiguity. |
+| Fresh Linear issue in Backlog, explicit new thread | One metadata read, one scoped owner lookup, no general thread listing or second owner pass. Keep status unchanged. Return the link at acknowledgment. |
+| Started issue, including In Review | Return the verified owner or locate existing work and hold on unresolved ownership. Never create from a missing lookup. |
+| Existing issue worktree or local or remote branch with an older slug | Resolve the association first. Reuse the verified owner or preserve the conflict. Distinguish a different issue with a similar identifier. |
+| Competing requests before a worktree appears | Each tracked attempt must see its own entry and no outstanding rival before dispatch. If both see competition, both yield. Reconcile pending work without changing the branch or caller. |
+| Pending entry without a checkpoint, missing readback or interrupted store operation | Report pending or uncertain effects. Check the recorded planner and receipts during recovery. No fallback launch. |
+| Add a Backlog tracker to existing direct work with status writes excluded, then repeat by issue ID | Find the original owner through the UUID prefix. Preserve the direct key, base, run, workers and issue status. |
+| Tracker selection overlaps creation, points to pending work or loses its reply | Preserve both attempts. Resolve the original receipts before confirming the association. Never create from unresolved evidence or overwrite a competing checkpoint. |
 | T3 definitively rejects a launch or handoff before creation | Record settlement with no effects and retire that attempt. On a later authorized start, repeat the selected route's checks and arbitrate against other active intents. Never promote a waiting contender automatically. |
 | T3 rejects launch, reports a failed first turn or returns incomplete evidence | Report rejection or observed failure, including a known matching link if available. Reconcile incomplete evidence before retry. A lookup miss alone is inconclusive. |
 | “Can we implement this?” or unclear “Implement it” | Discuss the former. Ask for the missing target in the latter. Neither starts work. |
@@ -431,7 +463,9 @@ Walk through the relevant cases when changing the skills:
 | “Implement TEST-7. Run the mStack Workflow with implementation and review delegates.” | Apply both explicit requests where sufficient. Compare with the shorthand in equivalent fresh threads without prior grants. |
 | Host needs additional permission for Workflow, delegation or both, or acceptance is unclear | Ask once for just the missing grants before any rename, handoff, launch or start. Wait for the answer and retain it across continuation. Report the limitation and leave confirmation-free startup unverified. |
 | “Implement TEST-7 without delegates” or “Implement TEST-7 without a Workflow” | Honor the restriction and stop. No inline substitute or repeated permission question. |
-| Disabled Workflows, wrong version, denied permission or unavailable tool | Explain the blocker, preserve settings and work, and stop without substituting a checkout, inline edits or fewer roles. |
+| Tracked launch with unavailable store, including disabled Workflows on T3 0.1.18 | Stop before creating a thread or worktree. Preserve any written intent and reconcile uncertain effects before retry. |
+| Missing or incompatible Workflow definition or role | Check at execution readiness, before current-thread handoff or in the requested destination. Explain the blocker and preserve settings and work. |
+| Denied permission or unavailable tool | Explain the blocker and stop without substituting a checkout, inline edits or fewer roles. |
 | Current thread belongs to unrelated work | Stop the default route without detaching. An explicit new-thread request for independent work leaves the attachment intact. |
 | Repeat from another thread, conflicting location request or lost launch reply | Recover the original owner and base by project and stable key. No duplicate thread, worktree, Workflow or worker. |
 | Mid-turn steering or stop | Record queued versus acknowledged and applied work. Inspect actual effects before advancing. Quiesce or cancel as requested. |

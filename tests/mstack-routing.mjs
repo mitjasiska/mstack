@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import test from "node:test"
-import { setTimeout as delay } from "node:timers/promises"
+import { isDeepStrictEqual } from "node:util"
 
 const source = new URL("../skills/development/execute-task/references/workspace.md", import.meta.url)
 const guide = readFileSync(source, "utf8")
@@ -28,10 +28,14 @@ function decisions(markdown) {
 const decide = decisions(guide)
 const priorIntent = decisions(guide.split("## Resolve prior intents")[1])
 const launchDecision = decisions(guide.split("## Launch result")[1])
+const linearDecision = decisions(guide.split("## Explicit Linear launch")[1] ?? "")
+const associationDecision = decisions(guide.split("## Associate existing direct work")[1])
 const permission = decisions(readFileSync(new URL("orchestration.md", source), "utf8"))
 const eligibility = decisions(readFileSync(new URL("linear-start.md", source), "utf8"))
 const continuation = readFileSync(new URL("continuation.md", source), "utf8")
 const adapter = readFileSync(new URL("../../start-linear-issue/SKILL.md", source), "utf8")
+const progress = new Map(rows(adapter, "Status type")
+  .flatMap(([types, result]) => types.split(", ").map(type => [type, result])))
 const routes = Object.fromEntries(rows(guide, "Route").map(([route, sender, destination]) =>
   [route, { sender: sender.split(" → "), destination: destination.split(" → ") }]))
 
@@ -165,7 +169,8 @@ for (const [request, key, title, branch] of [
   }
 }
 
-const newThread = routes["Explicit new thread"]
+const newThread = routes["Explicit Linear thread"]
+const directThread = routes["Explicit direct thread"]
 const current = routes["Current thread"]
 const request = "Implement TEST-7 in a new thread"
 const receipt = { status: "preparing", threadId: "new", projectId, link: "fixture-link" }
@@ -206,11 +211,10 @@ test("Current thread completes intake and readiness, then ends the turn with han
   assert.equal(preflight(["Implement command"]).action, handoff)
 })
 
-test("Linear planner returns the acknowledgment while destination intake is suspended", async t => {
+test("Linear planner returns the acknowledgment while destination intake is suspended", async () => {
   const planner = [], destination = []
   const intake = Promise.withResolvers()
-  let args, work, link, sent, ack
-  const before = performance.now()
+  let args, work, link, caller
   async function prepare() {
     for (const step of newThread.destination) {
       destination.push(step)
@@ -220,20 +224,23 @@ test("Linear planner returns the acknowledgment while destination intake is susp
   }
   for (const step of newThread.sender) {
     planner.push(step)
-    if (step === "Identify") {
+    if (step === "Identity") {
       assert.deepEqual(template(adapter).selectByType.Issue, {
         identifier: true, title: true, team: true, project: true, labels: true,
         status: true, statusType: true, archivedAt: true,
       })
     }
     if (step === "Eligibility") assert.equal(eligibility("Complete active evidence"), "Eligible")
-    if (step === "Permissions") assert.equal(preflight(["Implement command", "Explicit new thread"]).action, launch)
+    if (step === "Progress") assert.equal(progress.get("backlog"), "Pre-start")
+    if (step === "Launch target") assert.equal(preflight(["Implement command", "Explicit new thread"]).action, launch)
+    if (step === "Task thread") {
+      caller = attempt("first", new Map())
+      caller.publish()
+      assert.equal(caller.check(), "Launch")
+    }
     if (step === "Short message") args = launchArgs(request, ...issue)
     if (step === "Launch") {
       assert.ok(args.message)
-      sent = performance.now()
-      await delay(20) // Simulated host latency. No live T3, Linear or Git calls.
-      ack = performance.now()
       work = prepare()
     }
     if (step === "Return link") {
@@ -241,21 +248,16 @@ test("Linear planner returns the acknowledgment while destination intake is susp
       link = receipt.link
     }
   }
-  const returned = performance.now()
-  assert.deepEqual(planner, ["Identify", "Eligibility", "Owner", "Permissions", "Binding",
-    "Short message", "Recheck owner", "Launch", "Return link"])
+  assert.deepEqual(planner, ["Identity", "Eligibility", "Progress", "Worktree and branch",
+    "Launch target", "Task thread", "Short message", "Launch", "Return link"])
+  assert.deepEqual(caller.calls, ["set", "list"])
+  assert.ok(directThread.sender.includes("Recheck owner"))
   assert.equal(link, receipt.link)
   assert.deepEqual(destination, ["Verify", "Full intake"])
   assert.ok(args.message.length < 1000, "Simple launch should fit in a short message")
-  await delay(100)
   intake.resolve()
   await work
   assert.deepEqual(destination, ["Verify", "Full intake", "Eligibility", "Permissions", "Readiness", "Start once"])
-  const elapsed = time => +(time - before).toFixed(2)
-  t.diagnostic(JSON.stringify({ simulation: request, planner, chars: args.message.length,
-    ms: { request: 0, send: elapsed(sent), ack: elapsed(ack), link: elapsed(returned),
-      host: +(ack - sent).toFixed(2), planner: +(sent - before + returned - ack).toFixed(2),
-      destinationStartWorkflow: elapsed(performance.now()) } }))
 })
 
 test("Only a matching launch acknowledgment takes the immediate link path", () => {
@@ -270,6 +272,7 @@ test("Only a matching launch acknowledgment takes the immediate link path", () =
   }
   assert.equal(launchResult({ ...receipt, projectId: "another" }), "Stop")
   assert.equal(launchDecision("Rejected without creation"), "Report failure")
+  assert.equal(launchDecision("Collision", "Rejected without creation"), "Reconcile")
   assert.equal(launchDecision(), "Reconcile")
 })
 
@@ -277,7 +280,7 @@ test("Missing or ineligible tracker evidence blocks both creation and destinatio
   for (const facts of [[], ...["Manual Testing", "Terminal", "Archived", "Deleted", "Identity mismatch"]
     .map(reason => [reason, "Complete active evidence"])]) {
     assert.equal(eligibility(...facts), "Stop")
-    for (const route of [current, newThread]) {
+    for (const route of [current, newThread, directThread]) {
       for (const steps of [route.sender, route.destination]) {
         const attempted = steps.slice(0, steps.indexOf("Eligibility") + 1)
         assert.ok(attempted.includes("Eligibility"))
@@ -287,12 +290,381 @@ test("Missing or ineligible tracker evidence blocks both creation and destinatio
   }
 })
 
-test("Unavailable Workflow or role settings block before handoff or in the launched thread", () => {
+test("A missing Workflow definition or unsupported role blocks at execution readiness", () => {
   assert.ok(!newThread.sender.includes("Readiness"))
   for (const [steps, effect] of [[current.sender, "Handoff"], [newThread.destination, "Start once"]]) {
     assert.ok(steps.includes("Readiness") && steps.indexOf("Readiness") < steps.indexOf(effect))
     assert.equal(decide("Startup blocked", "Verified destination", "Explicit new thread"), "Stop")
   }
+})
+
+// Model 0.1.18 store set (unconditional replacement) and list (prefix read).
+// Use the planner's actual key and command templates. Each write and read
+// is a separate event so both planners can enter before either checks.
+const ownerGuide = guide.split("### One owner check")[1].split("\n## ")[0]
+const ownerKey = ownerGuide.match(/`(mstack\/v1\/[^\s`]+)`/)[1]
+  .replace("<project>", projectId).replace("<uuid>", tracker.uuid)
+const operations = ownerGuide.split("```sh")[1].trim().split(/\r?\n/)
+function attempt(planner, store, { type = "backlog", workspace = "Clear workspace",
+  authorized = true, retired = new Set(), id = planner, unavailable,
+  associate, history = new Map(), reuse = false, statusWrites = true } = {}) {
+  const state = progress.get(type)
+  const canPublish = authorized && (associate ? !reuse && ["Pre-start", "Started"].includes(state)
+    : state === "Pre-start" && workspace === "Clear workspace")
+  const intent = associate ? { planner, turn: origin.turn, route: "associate", task: associate.task,
+    branch: associate.branch, original: associate.threadId ?? associate.pending } : { planner }
+  const calls = []
+  let published
+  function command(index) {
+    const [, action, path] = operations[index].match(/^t3 workflow store (set|list) "([^"]+)"/)
+    calls.push(action)
+    if (action === unavailable) return
+    return path.replace("$key", ownerKey).replace("$attempt", id)
+  }
+  return {
+    calls,
+    publish() {
+      if (!canPublish) return
+      published = command(0)
+      if (published) store.set(published, intent)
+    },
+    check() {
+      if (!state || state === "Stop") return "Stop"
+      const facts = [state, workspace, authorized && "Authorized"]
+      if (canPublish && !published) return linearDecision("Store unavailable", ...facts)
+      const prefix = command(1)
+      if (!prefix) return linearDecision("Store unavailable", ...facts)
+      const entries = [...store].filter(([key]) => key.startsWith(prefix))
+      const mine = entries.find(([key]) => key === published)
+      if (canPublish && !isDeepStrictEqual(mine?.[1], intent)) facts.push("Uncertain")
+      const active = entries.filter(([key]) => key.startsWith(ownerKey + "/intent/") && !retired.has(key))
+      const record = entries.find(([key]) => key === ownerKey)?.[1]
+      const claims = active.filter(([, entry]) => entry.route === "associate")
+      if (associate || claims.length) {
+        const competing = active.some(([key, entry]) => key !== published && entry.route !== "associate")
+        const result = resolveAssociation(claims, history, associate, record, competing, facts)
+        if (result.action === "Confirm") {
+          history.set(id, { owner: associate, uuid: tracker.uuid, start: statusWrites ? "pending" : "skipped" })
+        }
+        this.owner = result.owner
+        return result.action
+      }
+      if (active.some(([key]) => key !== published)) facts.push("Pending")
+      else if (mine) facts.push("Sole intent")
+      if (record) facts.push(record.project === projectId && record.task === tracker.uuid && record.threadId
+        ? "Verified owner" : "Conflict")
+      return linearDecision(...facts)
+    },
+  }
+}
+
+// The ordinary lookup sees only the UUID prefix. Confirmations and the
+// original binding come from the named T3 receipt, never a project scan.
+function resolveAssociation(claims, history, request, checkpoint, competing, facts) {
+  if (checkpoint) facts.push("Conflict")
+  if (competing) facts.push("Rival creation")
+  if (request) facts.push("Association request")
+  let owner = request
+  const first = claims[0]?.[1]
+  for (const [path, claim] of claims) {
+    if (!claim.original || !claim.planner || !claim.turn) facts.push("Uncertain")
+    const receipt = history.get(path.split("/").at(-1))
+    if (receipt) {
+      if (receipt.uuid !== tracker.uuid) facts.push("Conflict")
+      owner ??= receipt.owner
+      if (owner?.base !== receipt.owner.base || owner?.threadId !== receipt.owner.threadId) facts.push("Conflict")
+      facts.push("Confirmed")
+    }
+    if (claim.task !== first.task || claim.branch !== first.branch || claim.original !== first.original) {
+      facts.push("Conflict")
+    }
+  }
+  if (first && owner) {
+    if (owner.project !== projectId || first.task !== owner.task || first.branch !== owner.branch ||
+        (first.original !== owner.threadId && first.original !== owner.pending)) facts.push("Conflict")
+    else facts.push("Exact readback", owner.threadId && owner.base ? "Verified binding" : "Direct pending")
+  }
+  const action = associationDecision(...facts)
+  return { action, owner: action === "Return owner" ? owner : undefined }
+}
+
+test("A fresh Linear launch uses one scoped owner lookup, including in Backlog", () => {
+  for (const type of ["triage", "backlog", "unstarted"]) {
+    const store = new Map([[ownerKey + "-other", {}], [ownerKey.replace(projectId, "another"), {}]])
+    const caller = attempt("first", store, { type })
+    caller.publish()
+    assert.equal(caller.check(), "Launch")
+    assert.deepEqual(caller.calls, ["set", "list"])
+    assert.deepEqual(store.get("mstack/v1/fixture/synthetic-uuid/intent/first"), { planner: "first" })
+  }
+})
+
+const directOwner = { project: projectId, task: "direct-1", threadId: "original", branch: "add-dao",
+  base: observedSha, run: "existing", implementer: "same" }
+const directKey = "mstack/v1/fixture/direct-1"
+const unchecked = ["Existing direct key", "Selected tracker", "Association unchecked"]
+
+test("Adding a Backlog tracker to existing direct work keeps its original owner on a Linear repeat", () => {
+  const store = new Map([[directKey, { ...directOwner }]])
+  const history = new Map()
+  assert.equal(decide(...unchecked, "Owner elsewhere", "Existing run"), "Check association")
+  const selection = attempt("attach", store, { associate: directOwner, history, statusWrites: false })
+  selection.publish()
+  assert.equal(selection.check(), "Confirm")
+  assert.equal(decide("Owner elsewhere", "Existing run"), "Return owner")
+  const repeat = attempt("other", store, { history, workspace: workspaceEvidence({ heads: ["add-dao"] }) })
+  repeat.publish()
+  assert.equal(repeat.check(), "Return owner")
+  assert.deepEqual(repeat.calls, ["set", "list"])
+  assert.deepEqual(repeat.owner, directOwner)
+  assert.equal(store.has(ownerKey), false)
+  assert.deepEqual(store.get(directKey), directOwner)
+  assert.equal(history.get("attach").start, "skipped")
+})
+
+test("A resume reuses a confirmed association and preserves the original direct key", () => {
+  assert.equal(decide(...unchecked, "Existing run", "Verified destination"), "Check association")
+  const store = new Map([[directKey, { ...directOwner }]])
+  const history = new Map()
+  const selection = attempt("first", store, { associate: directOwner, history, type: "started" })
+  selection.publish()
+  assert.equal(selection.check(), "Confirm")
+  for (const associate of [directOwner, undefined]) {
+    const resume = attempt("resume", store, { associate, history, reuse: true, type: "started" })
+    resume.publish()
+    assert.equal(resume.check(), "Return owner")
+    assert.deepEqual(resume.owner, directOwner)
+    assert.deepEqual(resume.calls, ["list"])
+  }
+  assert.equal(decide("Existing run", "Verified destination"), "Recover")
+  assert.equal(store.size, 2)
+})
+
+test("A lost association reply blocks a second launch until recovery verifies the original attempt", () => {
+  const store = new Map()
+  const selection = attempt("attach", store, { associate: directOwner, unavailable: "list" })
+  selection.publish()
+  assert.equal(selection.check(), "Stop")
+  const repeat = attempt("repeat", store)
+  repeat.publish()
+  assert.equal(repeat.check(), "Reconcile")
+  const retired = new Set([ownerKey + "/intent/repeat"]) // verified withdrawal without dispatch
+  const blocked = attempt("attach", store, { associate: directOwner, authorized: false, reuse: true, retired })
+  assert.equal(blocked.check(), "Reconcile")
+  const recovery = attempt("attach", store, { associate: directOwner, reuse: true, retired })
+  assert.equal(recovery.check(), "Confirm")
+  assert.deepEqual(recovery.calls, ["list"])
+  assert.equal(store.size, 2)
+})
+
+test("An association with an in-flight direct attempt follows its receipt without dispatching again", () => {
+  assert.equal(decide(...unchecked, "Earlier pending intent"), "Check association")
+  const store = new Map(), history = new Map()
+  const pending = { project: projectId, task: directOwner.task, branch: directOwner.branch, pending: "dispatch" }
+  const selection = attempt("attach", store, { associate: pending })
+  selection.publish()
+  assert.equal(selection.check(), "Wait")
+  const bound = { ...directOwner, pending: "dispatch" }
+  const recovery = attempt("attach", store, { associate: bound, history, reuse: true })
+  assert.equal(recovery.check(), "Confirm")
+  const repeat = attempt("other", store, { history })
+  repeat.publish()
+  assert.equal(repeat.check(), "Return owner")
+  assert.deepEqual(repeat.owner, bound)
+})
+
+test("A concurrent association and Linear launch cannot both proceed", () => {
+  for (const order of ["aAbB", "abAB", "abBA", "bBaA", "baBA", "baAB"]) {
+    const store = new Map(), history = new Map()
+    const association = attempt("a", store, { associate: directOwner, history })
+    const creation = attempt("b", store, { history })
+    const actions = {}
+    for (const event of order) {
+      if (event === "a") association.publish()
+      if (event === "b") creation.publish()
+      if (event === "A") actions.associate = association.check()
+      if (event === "B") actions.create = creation.check()
+    }
+    const expected = order === "aAbB" ? { associate: "Confirm", create: "Return owner" }
+      : order === "bBaA" ? { associate: "Wait", create: "Launch" }
+      : { associate: "Wait", create: "Reconcile" }
+    assert.deepEqual(actions, expected, order)
+  }
+})
+
+test("Two distinct direct owners or a conflicting UUID checkpoint hold the association", () => {
+  const store = new Map()
+  const one = attempt("one", store, { associate: directOwner })
+  const two = attempt("two", store, { associate: { ...directOwner, threadId: "other", task: "direct-2" } })
+  one.publish()
+  two.publish()
+  assert.equal(one.check(), "Stop")
+  assert.equal(two.check(), "Stop")
+  assert.equal(attempt("repeat", store, { type: "started" }).check(), "Stop")
+  assert.equal(store.size, 2)
+
+  const checkpoint = { project: projectId, task: tracker.uuid, threadId: "linear", base: observedSha }
+  const claimed = new Map([[ownerKey, { ...checkpoint }]])
+  const late = attempt("late", claimed, { associate: directOwner })
+  late.publish()
+  assert.equal(late.check(), "Stop")
+  assert.deepEqual(claimed.get(ownerKey), checkpoint)
+})
+
+test("Terminal and unrecognized categories never publish an intent", () => {
+  for (const type of ["completed", "canceled", "duplicate", "unknown", "Unknown or inconsistent"]) {
+    const caller = attempt("first", new Map(), { type })
+    caller.publish()
+    assert.equal(caller.check(), "Stop")
+    assert.deepEqual(caller.calls, [])
+  }
+})
+
+test("In Progress and later Started work needs an owner even with a clear checkout", () => {
+  const store = new Map()
+  const caller = attempt("second", store, { type: "started" })
+  caller.publish()
+  assert.equal(caller.check(), "Reconcile")
+  assert.deepEqual(caller.calls, ["list"])
+  const owner = { project: projectId, task: tracker.uuid, threadId: "renamed", base: observedSha }
+  store.set(ownerKey, owner)
+  for (const type of ["started", "backlog"]) {
+    const repeat = attempt("repeat", store, { type })
+    repeat.publish()
+    assert.equal(repeat.check(), "Return owner")
+    assert.deepEqual(store.get(ownerKey), owner)
+  }
+  store.set(ownerKey, { ...owner, project: "other" })
+  assert.equal(attempt("second", store, { type: "started" }).check(), "Stop")
+})
+
+// This fixture repository puts the issue at the start of the branch or
+// after "feature/". The worktree folder can also identify a detached tree.
+function workspaceEvidence({ worktrees = [], heads = [], remote = [] }) {
+  const associated = name => /^(?:feature\/)?test-7(?:[-/]|$)/i.test(name)
+  const branch = "feature/test-7-repair"
+  if (worktrees.some(tree => associated(tree.branch) || associated(tree.path.split("/").at(-1)))) {
+    return "Issue worktree"
+  }
+  if (!remote) return "Uncertain"
+  if (remote.some(ref => ref === branch || ref.startsWith(branch + "/") || branch.startsWith(ref + "/"))) {
+    return "Remote collision"
+  }
+  if ([...heads, ...remote].some(associated)) return "Issue branch"
+  return "Clear workspace"
+}
+
+test("Worktree, local or live remote issue matches require resolution before creation", () => {
+  for (const input of [
+    { worktrees: [{ path: "/checkout", branch: "test-7-previous-title" }] },
+    { worktrees: [{ path: "/work/test-7-repair", branch: null }] },
+    { heads: ["test-7"] }, { remote: ["feature/TEST-7-previous-title"] },
+    { remote: ["feature/test-7-repair"] }, { remote: ["feature/test-7-repair/nested"] },
+    { remote: ["feature"] }, { remote: null },
+  ]) {
+    const caller = attempt("second", new Map(), { workspace: workspaceEvidence(input) })
+    caller.publish()
+    assert.equal(caller.check(), "Reconcile", JSON.stringify(input))
+    assert.deepEqual(caller.calls, ["list"])
+  }
+  const unrelated = workspaceEvidence({ heads: ["test-70"], remote: ["test-2-mentions-test-7"] })
+  const fresh = attempt("first", new Map(), { workspace: unrelated })
+  fresh.publish()
+  assert.equal(fresh.check(), "Launch")
+})
+
+test("Missing launch or automatic setup authority prevents intent publication", () => {
+  const denied = attempt("first", new Map(), { authorized: false })
+  denied.publish()
+  assert.equal(denied.check(), "Stop")
+  assert.deepEqual(denied.calls, ["list"])
+})
+
+test("Unavailable Workflow store blocks tracked creation before launch", () => {
+  for (const unavailable of ["set", "list"]) {
+    const store = new Map()
+    const caller = attempt("first", store, { unavailable })
+    caller.publish()
+    assert.equal(caller.check(), "Stop")
+    assert.deepEqual(caller.calls, unavailable === "set" ? ["set"] : ["set", "list"])
+    assert.equal(store.size, unavailable === "set" ? 0 : 1)
+  }
+  const started = attempt("repeat", new Map(), { type: "started", unavailable: "list" })
+  assert.equal(started.check(), "Stop")
+  assert.deepEqual(started.calls, ["list"])
+})
+
+test("Missing readback and unresolved effects block a fresh launch", () => {
+  const store = new Map()
+  const first = attempt("first", store)
+  first.publish()
+  store.clear() // Wrong server or lost store write.
+  assert.equal(first.check(), "Reconcile")
+  for (const guard of ["Uncertain", "Pending", "Issue branch", "Issue worktree", "Remote collision", "Started", "Conflict"]) {
+    assert.notEqual(linearDecision("Pre-start", "Sole intent", "Clear workspace", "Authorized", guard), "Launch")
+  }
+})
+
+test("All interleavings of two callers before any checkout or Workflow preserve at most one dispatch", () => {
+  // Lowercase publishes an attempt, uppercase reads the shared prefix.
+  for (const order of ["aAbB", "abAB", "abBA", "bBaA", "baBA", "baAB"]) {
+    const store = new Map()
+    const callers = { a: attempt("a", store), b: attempt("b", store) }
+    const actions = []
+    for (const event of order) {
+      const caller = callers[event.toLowerCase()]
+      if (event === event.toLowerCase()) caller.publish()
+      else actions.push(caller.check())
+    }
+    assert.equal(store.size, 2)
+    assert.deepEqual(actions, order[1] === order[0].toUpperCase() ? ["Launch", "Wait"] : ["Wait", "Wait"], order)
+  }
+})
+
+test("A lost acknowledgment keeps a pending owner through preparation, then reuses its run and base", () => {
+  const store = new Map()
+  const effects = { threads: [], worktrees: [], runs: [], workers: [] }
+  function dispatch(caller) {
+    caller.publish()
+    const result = caller.check()
+    if (result !== "Launch") return result
+    effects.threads.push(receipt.threadId)
+    effects.worktrees.push(launchArgs(request, ...issue).workspaceStrategy.branch)
+    return launchResult(undefined)
+  }
+  assert.equal(dispatch(attempt("a", store)), "Reconcile")
+  assert.equal(dispatch(attempt("b", store)), "Wait")
+  assert.equal(linearDecision("Pending", "Verified owner"), "Return owner")
+  const owner = { project: projectId, task: tracker.uuid, threadId: receipt.threadId, base: observedSha }
+  for (const phase of ["prepared", "lost Workflow reply", "resumed"]) {
+    const action = decide("Verified destination", ...(store.has(ownerKey) ? ["Existing run"] : []))
+    if (action === start) {
+      store.set(ownerKey, { ...owner, run: "one", implementer: "same" })
+      effects.runs.push("one")
+      effects.workers.push("same")
+    } else assert.equal(action, "Recover", phase)
+    const repeat = attempt(phase, store, { workspace: "Issue worktree" })
+    assert.equal(dispatch(repeat), "Return owner")
+    assert.equal(store.get(ownerKey).base, observedSha)
+  }
+  assert.deepEqual(effects, { threads: ["new"], worktrees: ["test-7-fix-login"], runs: ["one"], workers: ["same"] })
+})
+
+test("A failed dispatch leaves a persistent intent until proven to have had no effect", () => {
+  const store = new Map()
+  const retired = new Set()
+  const failed = attempt("failed", store)
+  failed.publish()
+  assert.equal(failed.check(), "Launch")
+  assert.equal(launchDecision("Failed or interrupted"), "Report failure")
+  assert.equal(priorIntent("Settled", "Partial effects"), "Partial binding")
+  assert.equal(attempt("repeat", store, { type: "started" }).check(), "Wait")
+  assert.equal(priorIntent("Settled", "No effects"), "Retire")
+  retired.add(ownerKey + "/intent/failed")
+  const fresh = attempt("failed", store, { retired, id: "fresh" })
+  fresh.publish()
+  assert.equal(fresh.check(), "Launch")
+  assert.equal(store.size, 2)
 })
 
 // Ordered T3 intent records for one project/task across planner sessions.
@@ -308,7 +680,7 @@ function nextStart(tool, history, { permissions = acceptsBoth, gates = [] } = {}
   return preflight(facts, permissions).action
 }
 
-test("Concurrent planners share a launch key but only the earliest active intent may dispatch", () => {
+test("A later planner sees an earlier active intent even with the same client request ID", () => {
   const first = launchArgs(request, ...issue)
   const second = launchArgs("Implement the selected task in a new thread", ...issue)
   assert.equal(first.clientRequestId, second.clientRequestId)

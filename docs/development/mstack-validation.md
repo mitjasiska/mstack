@@ -3,7 +3,7 @@
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 51 cases passed on Node 24.21.0. The nine
+repository root. All 67 cases passed on Node 24.21.0. The nine
 [model checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and [README example](../../README.md#choose-role-models). They also verify
@@ -20,14 +20,14 @@ Static [walkthroughs](linear-task-workflow.md#verification-cases) traced
 the Linear and PR callers, stack recovery, dispatch eligibility and active
 settings checks. These checks do not establish live file access, model
 activation, delegation or cross-provider availability. The separate offline
-engine suite passed 30 scenarios using simulated agent replies and stubs
-for interactive services.
+engine suite previously passed 30 scenarios using simulated agent replies
+and stubs for interactive services. It was not rerun for the planner change.
 
 ## Single-task startup
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 42
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 58
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
@@ -37,45 +37,85 @@ and [short message](../../skills/development/execute-task/references/continuatio
 They simulate
 handoff and launch, lost replies, destination checks, one start in the bound
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
-Linear.
+Linear. The [workflow walkthroughs](linear-task-workflow.md#verification-cases)
+also traced remote advancement and fallback, incomplete setup, role inheritance,
+read-only worker readiness before the status change, and the unchanged stack
+and review paths. These were static checks.
 
 | Simulated request or condition | Expected outcome |
 | --- | --- |
 | “Implement TEST-7”, “Implement the selected task” or “Implement the DAO we discussed” with one target and both actions accepted | Use the current thread without a permission question. |
 | Add “in a new thread” | Send a short message and return the link while full intake is suspended. A repeat keeps the owner. |
-| Competing planners, missing acknowledgment or launch failure | Respect the earliest active intent, reconcile unknown effects and distinguish failure from acknowledgment. |
+| Started or later active issue | Reuse a verified owner. Reconcile missing ownership without creating a checkout. |
+| Existing issue worktree or local or remote branch | Resolve the association first. Hold on incomplete evidence. |
+| Add a tracker to existing direct work | A repeat by UUID finds the direct owner, including a Backlog issue with status writes excluded. Pending attempts and lost replies require recovery. |
+| Competing planners, missing acknowledgment or launch failure | Yield to a pending attempt, reconcile unknown effects and distinguish failure from acknowledgment. |
 | Launch or handoff settles without creating anything | Retire just that attempt. A later request on either route faces fresh gates and yields to any new active intent or owner. Preserve partial effects. |
-| Ineligible tracker or missing execution support | Block ineligible work before creation and on destination recheck. Check execution support before current-thread handoff or in the launched destination. |
+| Ineligible tracker | Block before creation and on destination recheck. |
+| Store write or read unavailable | Stop before tracked launch. Preserve any written intent for recovery. |
+| Store accessible but definition or roles unavailable | Stop before current-thread handoff or in the launched destination. |
 | Host needs more for one or both actions, or acceptance is unclear | Ask once for only the missing grants and wait. Preserve the answer across continuation. |
 | “Implement TEST-7. Run the mStack Workflow with implementation and review delegates.” | Same route without a question when the explicit requests satisfy both requirements. |
 | Feasibility question, ambiguous target, quoted example, issue text alone or prohibited action | No startup. Clarify an ambiguous target before evaluating permission. |
 
+### Native ownership and recovery
+
+Read-only inspection of the installed T3 **0.1.18** CLI, bundled server and
+tool schemas showed these boundaries.
+
+- Launch and request-ID lookup derive an ID from the caller's request
+  namespace and `clientRequestId`. Another planner can get a different thread
+  for the same client ID. An active-thread search can miss earlier work.
+- `checkWorktreeBase` checks Git availability, the base and local branch
+  names including slash-prefix collisions. Preparation can continue after
+  thread creation. These checks cover neither remote issue branches nor
+  simultaneous attempts before any branch exists.
+- Disabled Workflows prevent both store operations. With Workflows enabled,
+  store `set` replaces a key unconditionally and `list` reads a prefix.
+  The [launch procedure](../../skills/development/execute-task/references/workspace.md#one-owner-check)
+  writes a distinct entry per attempt before one read on the same server.
+  The Workflow's idempotency key and [atomic checkpoint](../../skills/development/execute-task/workflows/mstack-implementation.ts)
+  protect run ownership only once the destination starts it.
+
+The simulation exercised all six orderings of two planners' writes and
+reads against one store before a checkout existed. At most one dispatched.
+If both read both entries, both yielded. A simulated lost reply retained
+the initial branch, base, run and implementer through recovery.
+
+The same six orderings paired a direct task's tracker selection with a
+Linear launch. At most one proceeded. If the launch read first, the
+later association held for recovery. T3 cannot retroactively prevent
+a launch authorized before the association became visible. Conflicting
+owners require resolution. Live tracker association remains unverified.
+
+T3 exposes no atomic project-and-issue reservation with thread launch here.
+Safety relies on cooperating planners and complete shared-store visibility.
+Older attempts without entries can require recovery from Git and T3 history.
+If an older direct task lacks both a UUID entry and a recognizable issue
+branch or worktree, the ordinary lookup can miss it until direct reuse
+or resume records the association.
+An invisible, unrecorded attempt on another client cannot be excluded by
+this lookup. Hold on evidence of mixed protocols or uncertain ownership.
+Live store access, contention, lost replies and actual duplicate counts
+remain unverified.
+
 ### Request to link
 
-One offline run of `Implement TEST-7 in a new thread` produced an 803-character
-message. The simulated planner selected metadata, checked eligibility,
-ownership, permission and binding, built the message, rechecked ownership,
-launched and returned the link. Times below are elapsed milliseconds from
-the simulated request, measured with Node's monotonic clock.
+**The under-10-second live target remains open.** Live measurement was
+deferred. The earlier DEV-231 observation reported 50.6 seconds to the link,
+45.6 seconds to thread creation and 18 planner calls, including six thread
+listings. The revised offline test checks ordering only. It returns the
+link at acknowledgment while destination intake is suspended, without
+measuring model, Linear, Git or T3 latency.
 
-| Request | Launch call | Acknowledgment | Link returned | Destination reached Workflow start |
-| --- | --- | --- | --- | --- |
-| 0 | 0.64 | 22.82 | 23.06 | 124.27 |
-
-The simulated host took 22.18 ms (20 ms injected delay). The rest of the
-fixture took 0.88 ms through link return. Destination intake remained suspended
-until 100 ms after the link. The test asserts ordering, independent of clock
-speed. These measurements exclude real model, Linear, Git and T3 costs.
-
-**The live target of under 10 seconds for a straightforward Linear launch
-under normal T3 and Git conditions remains unverified.** No designated test
-issue and isolated repository were available. For a live trial record the
-original request, planner calls, message length, launch send, T3 acknowledgment,
-first returned link and destination outcome. Report total request-to-link time,
-time inside the launch call, other tool delays including Git, and remaining
-planner time separately. Identify overlap, approval waits and unknowns.
-Check concurrent starts across sessions and lost replies against actual
-thread, worktree, Workflow and worker counts.
+For a future trial use a fresh, user-designated eligible issue and an isolated
+repository under normal Git and T3 conditions. Record the T3 version, model,
+exact request, planner calls with start and end times, launch dispatch,
+acknowledgment, first response containing the correct link and destination
+outcome. Measure from the request to that response. Separate launch time,
+overlapping tool waits, approvals, other planner time and unknowns. Verify
+the owner, original base, worktree, Workflow and worker identities and counts
+on repeats, simultaneous starts in separate sessions and lost replies.
 
 ### Live comparison pending
 

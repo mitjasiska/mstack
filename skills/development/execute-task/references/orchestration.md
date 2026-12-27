@@ -82,7 +82,9 @@ t3 workflow show "$run" --json
 ```
 
 - `key` is `mstack/v1/<project>/<task>`, each segment encoded with
-  `encodeURIComponent`. Match the exact key in prefix results. `thread` is the
+  `encodeURIComponent`. Match the exact key in prefix results. Separate
+  [launch intents](workspace.md#one-owner-check) under `/intent/` belong
+  to preparation. Resolve competing claims before starting. `thread` is the
   verified task thread ID. `run` is the returned workflow run ID.
 - `payload` is a JSON object with strings `project` (T3 ID), `task` (stable key),
   `threadId`, `tree` (absolute Git root), `branch`, `base` (verified creation SHA),
@@ -104,6 +106,10 @@ thread, Git root, branch, ancestry, setup, selection and ownership before acting
 Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
 tracked implementation. Observe existing work before any write. Read the
 [role contracts](roles.md) before dispatch.
+
+On steering or recovery with a selected tracker for direct work, verify
+or [record the association](workspace.md#associate-existing-direct-work)
+before applying it. Continue under the original direct Workflow key.
 
 **Pending Linear start only** — first give the persistent implementer a read-only
 readiness assignment using the settings below and `<dispatch>/readiness` as
@@ -220,6 +226,8 @@ launch/send receipts and worker state. Check completed results via child history
 or `task_status` after completion. A dispatch key alone cannot prove absence
 across sessions. Reconcile worker, actual diff, spec, user controls and budget
 before any new effect. If ownership is uncertain, preserve work and escalate.
+For tracked direct work [verify the association](workspace.md#associate-existing-direct-work)
+against the original task before resuming.
 
 - **Running or waiting for agent output** — reuse live work and its wake.
   Recover the completed result even after a clear. If idle, request the owed

@@ -82,12 +82,21 @@ and moves to an isolated T3 worktree before implementation.
 | “Can we implement this?” | Discuss feasibility. No startup. |
 | “Implement it” with several possible targets | Ask which task you mean. |
 
-**A launch acknowledgment means T3 accepted the request.** Look in the task
-thread for preparation, blockers and confirmation that the Workflow started. For an
-explicit new thread the planner checks task identity, eligibility, ownership,
-permission and safe worktree creation. It passes your request, constraints,
-base evidence and any essential local context. The destination reads the full
-specification, verifies setup, resolves roles and checks Workflow support.
+**A launch acknowledgment means T3 accepted the request.** The planner returns
+the link while the task thread prepares. Look there for blockers and confirmation
+that the Workflow started. The [under-10-second goal](docs/development/mstack-validation.md#request-to-link)
+for a fresh Linear launch still needs a live measurement.
+
+For an explicit new thread with a Linear issue, the planner reads metadata
+once for identity, eligibility and progress. It checks for an owner even in
+Backlog, looks for related worktrees and local or remote branches, and
+verifies the repository, base and permissions including automatic setup.
+It returns an existing owner's link or reports a pending launch. In Progress
+or later work with unclear ownership stays on hold.
+
+The destination receives your request, constraints, base evidence and any
+essential local context. It reads the full issue and repository guidance,
+verifies skills, worktree and setup, resolves roles and checks Workflow support.
 Current-thread starts keep full preparation before handoff.
 
 When the host accepts the shorthand for both actions, the skill proceeds
@@ -110,12 +119,17 @@ is selected. See the [validation record](docs/development/mstack-validation.md)
 for tested scenarios and live coverage.
 
 Repeating a start uses the existing owner and original base, even after a
-title change or a different thread request. Concurrent requests and lost
-replies are reconciled before another launch can be attempted. A new task needs an unattached
+title change or a different thread request. For tracked work, planners
+record [individual launch attempts](skills/development/execute-task/references/workspace.md#one-owner-check)
+in T3's native store before creating a checkout. This requires access to the
+same store. Competing attempts can both pause for recovery. A lost reply
+alone never authorizes another launch. A new task needs an unattached
 project thread for the default handoff. An unrelated attachment stays intact.
 
 Direct work needs no Linear access. You can explicitly select a tracker while
-supplying your own specification. For tracked work the task thread takes the
+supplying your own specification. Adding one later links the issue UUID in
+T3 to the original task, even if you exclude status changes. A repeat by
+issue ID returns that owner. For tracked work the task thread takes the
 canonical identifier as its title. After setup and read-only implementer readiness,
 immediately before implementation, its orchestrator verifies eligibility and moves it to
 In Progress, preserving a Started status or your instruction to skip the write.
@@ -355,9 +369,12 @@ available to the server.
    Keep the installed skill and active definition in sync. Preserve registered
    versions needed by existing runs.
 3. Start through a skill. It verifies the destination before starting the run.
-   The workflow continues that existing thread. A disabled or missing workflow
-   blocks handoff on the default route or stops preparation in a requested new
-   thread. Stack coordination and standalone PR skills keep their own entry points.
+   The workflow continues that existing thread. Tracked starts need the shared
+   store before workspace creation. On T3 0.1.18, disabling Workflows also
+   disables the store, so the planner stops before launch. With store access,
+   a missing or incompatible definition blocks current-thread handoff or stops
+   preparation in the requested new thread. Stack coordination and standalone
+   PR skills keep their own entry points.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>
