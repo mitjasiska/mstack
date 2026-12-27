@@ -188,9 +188,11 @@ The orchestrator distinguishes queued instructions from confirmed effects. A
 running operation can finish before a message arrives. Pausing preserves its
 result. Stopping cancels unnecessary workers and preserves partial work.
 
-One implementer makes changes and validates them. The orchestrator evaluates
-findings and returns corrections to the same worker, handling small fixes
-itself where T3 requires. A fresh reviewer checks each snapshot in the shared
+After a correction and a second review, the task has three child threads
+named `Implementer`, `Reviewer 1` and `Reviewer 2`. Each task starts its own
+sequence. The orchestrator evaluates findings and sends corrections back to
+the same implementer for changes and validation, handling small fixes itself
+where T3 requires. A fresh reviewer checks each snapshot in the shared
 worktree. For web work both roles exercise the required browser flows.
 
 The default limit is five reviews per task. A dispatched attempt counts even if interrupted.
@@ -269,8 +271,10 @@ rebase, or merge according to your instructions and repository policy. By defaul
 it preserves published history and permits rebasing unpublished work. A clean Git
 operation alone does not establish compatibility.
 
-The reconciliation worker starts fresh with the [reconciler selection](#choose-role-models).
-Existing reviewer settings, policy and remaining budget carry through.
+The first reconciliation worker is `Reconciler`. It starts fresh with the
+[reconciler selection](#choose-role-models). Existing reviewer settings,
+policy, numbering and remaining budget carry through. After two task reviews,
+the next review during reconciliation is `Reviewer 3`.
 Standalone review uses fresh reviewers with at most five attempts.
 The skill preserves user changes and active
 workspace ownership, and reports the exact source/target commits, adaptations,

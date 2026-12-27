@@ -113,10 +113,11 @@ Started statuses are preserved. Done remains owned by Linear's GitHub automation
 when the linked PR merges, rather than by implementation completion.
 
 In a single task, the visible orchestrator assigns implementation and validation
-to one persistent delegate. Each round a fresh independent reviewer checks the
-same worktree with the writer idle. For web tasks both roles exercise affected
-flows in a browser. The orchestrator weighs evidence, gives the implementer
-actionable corrections, and handles small fixes itself when required by T3.
+to one persistent `Implementer`. Fresh independent reviewers (`Reviewer 1`,
+`Reviewer 2`, and so on per task) check the same worktree with the writer idle.
+For web tasks both roles exercise affected flows in a browser. The orchestrator
+weighs evidence, gives the implementer actionable corrections, and handles
+small fixes itself when required by T3.
 Rechecks carry the original brief and any host-required findings and objections.
 Reviewers establish their own evidence.
 
@@ -177,8 +178,9 @@ unpublished work, and avoid a history update when unnecessary.
 
 Reconciliation uses the saved reconciler and reviewer choices. A standalone
 caller resolves both from its own starting selection and one optional personal
-lookup. A fresh worker owns adaptations, validation and corrections. Meaningful
-adaptations receive independent review within the existing policy and budget.
+lookup. A fresh `Reconciler` owns adaptations, validation and corrections.
+Meaningful adaptations receive independent review within the existing policy
+and budget. Reviews continue the task's numbering.
 The result records the exact reconciled content and
 validated target commit; target movement qualifies or invalidates current
 compatibility. Existing commit/publication authority is preserved, with observed-head

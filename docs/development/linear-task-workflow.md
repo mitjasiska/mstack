@@ -192,12 +192,13 @@ or a change, [restore the affected instructions](../../skills/development/execut
 before acting or stop safely. Every step still checks the brief, latest user
 directions, task and worktree ownership, active step, Git and prior effects.
 
-The implementer receives corrections in the same shared child thread. A follow-up
-can have a new task ID. A fresh reviewer inspects the full change with the writer
-idle. Preserve independent judgment by keeping implementation reports and the
-parent conversation out of reviews. Include prior findings and objections as
-separate evidence when required by T3. The parent handles host-required small
-fixes only within a budgeted implementation step.
+Use [role titles](../../skills/development/execute-task/references/orchestration.md#delegate-titles)
+for new child threads only. The same `Implementer` handles readiness, implementation
+and corrections even when a follow-up has a new task ID. A fresh reviewer inspects
+the full change with the writer idle. Keep implementation reports and the parent
+conversation out of reviews. Include prior findings and objections as separate
+evidence when required by T3. The parent handles host-required small fixes only
+within a budgeted implementation step.
 
 The default cap is five reviews per task. For web changes
 both workers separately exercise required flows. Preserve validation requests
@@ -321,8 +322,9 @@ The caller establishes repository/source/target identity, intent, authorization,
 and exclusive workspace ownership, then dispatches a fresh worker using the
 bundled [agent contract](../../skills/development/reconcile-branch/references/agents.md).
 Use the [reconciler and reviewer selections](#role-models) independently.
-Preserve existing review policy and remaining budget. Standalone review uses
-fresh reviewers and at most five attempts. The worker owns review
+The first worker is `Reconciler`. Preserve the task's review numbering, policy
+and remaining budget. A new standalone task starts with `Reviewer 1` and uses
+fresh reviewers for at most five attempts. The worker owns review
 coordination and makes corrections itself; only review is delegated from that role.
 Recovery retains settings, observations, ownership, IDs, and consumed attempts.
 
@@ -530,7 +532,7 @@ Walk through the relevant cases when changing the skills:
 | Request a new thread, then change the planner selection | Carry the original instance, model and options through launch and retry. Zero planner file reads. Verify the destination and resolve once there before starting. |
 | Personal reviewer override only | Change just the reviewer. Implementation and reconciliation retain the starting selection. Check that the orchestrator stays unchanged. |
 | Switch from Codex to Claude or back | Send only the new provider’s option keys. Verify target defaults for unspecified values. Explicit empty options clear inherited values. |
-| Override review attempt one, then resume after an interrupted dispatch | Recover the dispatch with its original selection. Count it once. Attempt two uses a fresh reviewer with the saved task selection. |
+| Override review attempt one, then resume after an interrupted dispatch | Recover `Reviewer 1` by child ID with its original selection. Count it once. `Reviewer 2` uses the saved task selection. |
 | Edit the file between preparation and resume or PR repair | Use saved choices with zero further reads. Honor an explicit change prospectively. A new task reads the edited file. |
 | Invalid JSON, unreadable file, unknown role, ambiguous provider, unsupported model or option | Identify the failing path or selection and stop before dependent work. No substitution, installation or config creation. |
 | User requests only supported models for implementation and review | Preserve those models and compatible options. Use five attempts and fresh reviewers without requesting a reviewer-policy override. |
@@ -544,10 +546,11 @@ Walk through the relevant cases when changing the skills:
 | Configuration changed while this run still uses the old model | Report the distinction and defer dependent implementation until the subsequent run is verified; never claim retroactive activation. |
 | Worker selection or activation cannot be verified | Hold dependent work without substituting a worker. Record the observed Linear start if already dispatched. |
 | First review approves | Stop after one round when acceptance and required checks are satisfied; no extra reviewer or correction. |
-| Review requires corrections with budget remaining | Weigh findings, send required corrections and evidence to the same implementer, validate and request fresh review. |
+| Review requires corrections with budget remaining | Weigh findings from `Reviewer 1`, send required corrections and evidence to the same `Implementer`, validate and request `Reviewer 2`. These reviews can occur at Workflow steps `review-2` and `review-4`. |
 | Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
 | Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
-| Review fails or is interrupted after dispatch | Retain the consumed attempt; report the failure without resetting the cap. |
+| First review fails before dispatch | No attempt consumed. The first successful dispatch still uses `Reviewer 1`. |
+| Review fails or is interrupted after dispatch | Report the failure and retain the consumed attempt. If `Reviewer 1` failed, the next permitted fresh dispatch is `Reviewer 2`. |
 | User explicitly requests reviewer reuse under current T3 instructions | Resolve the conflict with mstack’s fresh-review requirement before dispatch. |
 | User says "use a fresh reviewer each round" at startup | Record the explicit choice. No policy confirmation. Follow host recheck requirements. |
 | User changes reviewer model/options | Verify support and apply the selection to subsequent fresh reviewers without resetting attempts. |
@@ -653,6 +656,7 @@ These are static verification cases, not permission to mutate example branches.
 | Worker matches the caller's current model | Still start a fresh context with authoritative intent and neutral branch/base metadata; configuration changes alone do not create a new active model. |
 | Meaningful reconciliation adaptations require review | Worker delegates only review, supplies uncontaminated intent/metadata, and makes corrections itself. Include uncommitted files and required combined/browser validation. |
 | Worker model overridden, caller already has review settings/budget | Preserve independent reviewer selection and remaining budget; no new nested allowance or default reset. |
+| Reconciliation after two reviews, followed by a permitted retry | `Reconciler` requests `Reviewer 3` if review is needed. Recovering either child keeps its title. If a distinct worker is authorized after that dispatch, it is `Reconciler 2` and the next fresh review is `Reviewer 4`. |
 | Lost dispatch/operation reply or resume while worker/reviewer is live | Recover IDs and actual state; keep one writer and reuse completion events instead of duplicate work or polling. |
 | Resume after interruption with custom settings | Preserve original observations, effective/requested configuration, authority, findings, attempts, and ownership; inspect completed Git operations before retry. |
 | Stop, review limit, unresolved decision, or generic resume of terminal result | Preserve/report the explicit outcome without extra agents or unreviewed corrections; reopening needs the relevant decision/evidence or explicit extension. |
@@ -713,6 +717,7 @@ Success traces assume a host with the required completion and terminal PR events
 | --- | --- |
 | Three-task success with mixed input | Capture A/B Linear briefs and C's direct specification. Fetch target T0; launch only A at T0. After approved delivery, follow merge-pr with applicable existing evidence; verify PR A merged as M1 and fetched target T1 contains M1 before launching B at freshly verified T1. Apply the same shared procedure to verify B's M2 in T2 before C at T2, then C's M3 in T3 before completion. No merge-stage duplicate suites. |
 | Stack, item and round choices | Read once for the queue. Personal reconciler and reviewer apply to both items. Override review for the stack, again for B and again for B's first round. A uses the stack reviewer. B's second round uses B's reviewer. Reconciliation uses the saved reconciler even if B changed implementers. Retain the remaining budget and avoid all item lookups. |
+| Item A used two reviews before item B starts | Keep each task's main thread title for inline implementation. B's first reviewer is `Reviewer 1` and its first reconciliation worker is `Reconciler`, independent of A's history. |
 | One item or more than three | Apply the same current-index/predecessor gate for every position; the final verified merge completes the queue. No special two-item branch or premature thread creation. |
 | Pending versus failing gates | Pending required CI/review checkpoints waiting, watches, and yields; B stays queued. Failed required CI or requested changes records a concrete blocker, removes obsolete watches on handback, and starts no repair/retry/downstream task automatically. |
 | External merge before or after a wake | Freshly observe PR A as merged; perform no merge mutation. Verify intended target and landed result in fetched history before advancement. A merge-only event after yielding needs supported terminal waking; absent support is the explicit runtime blocker. |
