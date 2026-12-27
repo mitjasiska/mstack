@@ -207,18 +207,27 @@ conversation out of reviews. Include prior findings and objections as separate
 evidence when required by T3. The parent handles host-required small fixes only
 within a budgeted implementation step.
 
-The default cap is five reviews per task. For web changes
-both workers separately exercise required flows. Preserve validation requests
-and access requirements through handoffs.
+Resolve the [review limit](../../README.md#set-review-rounds) in the same lookup
+as role models. An explicit task total wins over the optional top-level
+`maxReviewRounds` in `~/.mstack/config.json`. The default is one review per task.
+Validate the file before work, even when the task overrides the limit. Record
+the effective total and usage in the brief and show them at startup. Keep both
+through handoff, retry, resume and follow-up work. Apply instructions once by ID.
+“Use 10 rounds” sets the total. “Allow 2 more” then increases it to 12 without
+resetting usage.
+
+For web changes both workers separately exercise required flows. Preserve
+validation requests and access requirements through handoffs.
 
 | Event | Decision |
 | --- | --- |
-| Implementation validated | Record the exact content and specification. Request independent review. |
-| Review dispatched | Count it once even on failure. Until settlement, include the live dispatch in status alongside the last accepted count. |
+| Implementation validated | Record the exact content and specification. Request independent review if allowance remains. |
+| Review dispatched | Count it once even on failure or interruption. Until settlement, include the live dispatch in status alongside the last accepted count. |
 | Approval | Reconcile the current snapshot, open findings and required evidence. Report only valid approval and honor delivery conditions. |
 | Changes required | Weigh evidence, map stable finding IDs and pass actionable corrections to the implementer only within budget. |
 | Disagreement repeats without progress | Hold for a decision with both positions, retaining unused attempts. |
-| Missing prerequisite or exhausted cap | Hold with unresolved items and no further edits. |
+| Missing prerequisite | Hold with unresolved items until resolved. |
+| No attempts left and changes required | Report findings and hold all edits and reviews until the user explicitly raises the total above usage. |
 | Steering or pause | Record receipt and actual effect separately. Quiesce work, reconcile late results and hold at an accepted boundary. |
 
 The run journal holds settled receipts. A task-specific native store entry keeps
@@ -329,7 +338,7 @@ bundled [agent contract](../../skills/development/reconcile-branch/references/ag
 Use the [reconciler and reviewer selections](#role-models) independently.
 The first worker is `Reconciler`. Preserve the task's review numbering, policy
 and remaining budget. A new standalone task starts with `Reviewer 1` and uses
-fresh reviewers for at most five attempts. The worker owns review
+the same review limit rules and fresh reviewers. The worker owns review
 coordination and makes corrections itself; only review is delegated from that role.
 Recovery retains settings, observations, ownership, IDs, and consumed attempts.
 
@@ -474,15 +483,22 @@ Walk through the relevant cases when changing the skills:
 | Label resolution is ambiguous or scoped mutation unsupported | Stop the write and identify the limitation. |
 | Concurrent edit or ambiguous creation response | Refresh and verify; avoid overwrite repairs or duplicate issues. |
 | Repository requires a role or readiness gate | Follow that boundary without inventing a role or larger workflow. |
-| Start in the current thread with Codex or Claude and no file | Check once before handoff. Preserve the exact instance, model and options for all three roles, including boolean values. Keep five attempts and independent reviewers even with the same model. |
+| Start in the current thread with Codex or Claude and no file | Check once before handoff. Preserve the exact instance, model and options for all three roles, including boolean values. Show 0/1 and require independent review even with the same model. |
+| Personal file sets only models | Apply the role settings and show 0/1. |
+| Set `{"maxReviewRounds":20}` alone or alongside models | Show 0/20 without confirmation. Keep role selection independent. |
+| Personal total is 5, then start tasks with “Use 10 rounds”, “Use 2 rounds” and no override | Start at 0/10, 0/2 and 0/5 respectively. Leave the file unchanged. |
+| At 2/5, say “Use 10 rounds”, then “Allow 2 more” | Report 2/10 then 2/12. Replaying the same instruction after interruption keeps 2/12. |
+| Change the file after the first lookup | Preserve the saved total and usage on handoff, retry, resume and reconciliation. Use the changed file only on a new start. |
+| Upgrade with an interrupted version 1 implementation | Retry the same key and resume the same run with its original count and explicit limit or five if omitted. New keys select version 2 and default to one. |
+| Zero, negative, fractional, string, boolean or null `maxReviewRounds`, even with a valid task override | Identify the invalid setting and stop before work. |
 | Request a new thread, then change the planner selection | Carry the original instance, model and options through launch and retry. Zero planner file reads. Verify the destination and resolve once there before starting. |
 | Personal reviewer override only | Change just the reviewer. Implementation and reconciliation retain the starting selection. Check that the orchestrator stays unchanged. |
 | Switch from Codex to Claude or back | Send only the new provider’s option keys. Verify target defaults for unspecified values. Explicit empty options clear inherited values. |
-| Override review attempt one, then resume after an interrupted dispatch | Recover `Reviewer 1` by child ID with its original selection. Count it once. `Reviewer 2` uses the saved task selection. |
+| Allow two rounds, override attempt one, then resume after an interrupted dispatch | Recover `Reviewer 1` by child ID with its original selection. Count it once. `Reviewer 2` uses the saved task selection. |
 | A task overrides personal reviewer settings and later needs reconciliation | Apply a round override only on the named attempt. Reuse the saved reconciler and reviewer, including prior attempts and the remaining budget, without another lookup. |
 | Edit the file between preparation and resume or PR repair | Use saved choices with zero further reads. Honor an explicit change prospectively. A new task reads the edited file. |
 | Invalid JSON, unreadable file, unknown role, ambiguous provider, unsupported model or option | Identify the failing path or selection and stop before dependent work. No substitution, installation or config creation. |
-| User requests only supported models for implementation and review | Preserve those models and compatible options. Use five attempts and fresh reviewers without requesting a reviewer-policy override. |
+| User requests only supported models for implementation and review | Preserve those models and compatible options. Keep the personal or default limit and fresh reviewers without requesting a reviewer-policy override. |
 | User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
 | User supplies per-role models/options and a limit | Verify each role independently and retain settings and cap across continuation. |
 | Requested model/options or an explicitly requested reviewer policy is unavailable | Report before current-thread handoff or in the launched destination before Workflow start. Resolve the conflict without substitution. |
@@ -495,8 +511,9 @@ Walk through the relevant cases when changing the skills:
 | First review approves | Stop after one round when acceptance and required checks are satisfied; no extra reviewer or correction. |
 | Review requires corrections with budget remaining | Weigh findings from `Reviewer 1`, send required corrections and evidence to the same `Implementer`, validate and request `Reviewer 2`. These reviews can occur at Workflow steps `review-2` and `review-4`. |
 | Start a separate task after two reviews on the first | The new task starts with `Implementer` and `Reviewer 1`. Its first reconciliation worker, if needed, is `Reconciler`. Leave existing titles unchanged. |
-| Limit is one and first review requests changes | Return findings and the reviewed diff; make no extra correction pass. |
-| Last allowed review still has findings | Report the exhausted limit and unresolved findings without approval or new agents. |
+| Default first review requests changes | Return findings and the reviewed diff at 1/1. Hold all edits and reviews, including parent corrections. |
+| At 1/1 with findings, resume then say “Allow 2 more” | Resume alone preserves the hold. Apply the extension once to reach 1/3. With other holds resolved, correct and validate before `Reviewer 2`. |
+| Last allowed review still has findings | Report the exhausted limit and unresolved findings. Wait for an explicit extension before further edits or reviews. |
 | First review fails before dispatch | No attempt consumed. The first successful dispatch still uses `Reviewer 1`. |
 | Review fails or is interrupted after dispatch | Report the failure and retain the consumed attempt. If `Reviewer 1` failed, the next permitted fresh dispatch is `Reviewer 2`. |
 | User explicitly requests reviewer reuse under current T3 instructions | Resolve the conflict with mstack’s fresh-review requirement before dispatch. |
@@ -543,7 +560,8 @@ Walk through the relevant cases when changing the skills:
 | User requests only PR text, without publication | Prepare the concrete proposal without committing, pushing, or creating a PR. |
 | A matching PR already exists or the creation reply is lost | Verify actual head/base and reread current PR state before reuse/retry; avoid duplicate creation or unrelated metadata changes. |
 | GraphQL is rate-limited while a creation outcome is unknown | Use a read-only lookup through an available transport such as REST; retry creation only after confirmed absence, otherwise report uncertainty. |
-| Reviewed content changed before publication, including commit-hook edits | Report stale evidence and return for execution/review; file-pr does not launch another review loop or claim approval. |
+| Reviewed content changed before publication, including commit-hook edits | Return stale evidence with the task's current limit and usage to its owner. The publication skill neither starts a new loop nor claims approval. |
+| Explicit limit change during the final handoff | Record the new total with unchanged usage on completion or a stale result. Preserve it for any follow-up. |
 | Standalone PR request has no tracker or execution review | Follow the target repository's requirements and report actual validation/review; require neither Linear nor an invented execution pass. |
 | Implementer report predates later corrections | file-pr derives the summary from the final specification/diff and current evidence, rather than copying the outdated report. |
 | No implementer report is available | Reconstruct intent from the request/conversation/Git/code, ask only about material gaps, and describe observed or unverified validation honestly. |
@@ -598,13 +616,13 @@ These are static verification cases, not permission to mutate example branches.
 | Worker produces an isolated result while original source advances | Preserve both; transfer only after verifying the original source and ownership, otherwise report the result location and blocker. |
 | Remote source diverged, advanced during work, or explicit push lease fails | Inspect concurrent work before a new decision; do not overwrite it or merely refresh the lease and retry. |
 | Target commit or PR base moves during reconciliation/review | Record old/new observations, invalidate an unqualified current-compatibility claim, and reassess within the existing bound or return target moved. |
-| Standalone reconciliation without an executor | One lookup for both roles. Verify the fresh worker and independent reviewer against the caller's selection, applying any reconciler or reviewer overrides separately. Retry from the ledger without a lookup. |
+| Standalone reconciliation without an executor | One lookup for both roles and the review total. Default to one attempt. Verify the fresh worker and independent reviewer against the caller's selection. Retry from the ledger without a lookup. |
 | Caller selects another supported provider/model/options | Dispatch fresh with that exact selection and retain it through retries/resumes; verify actual configuration before edits. |
 | Requested/default model, provider, option, or fresh-context mechanism is unavailable | Report the unsupported selection before dependent work; no silent substitution or inline execution. |
 | Worker matches the caller's current model | Still start a fresh context with authoritative intent and neutral branch/base metadata; configuration changes alone do not create a new active model. |
 | Meaningful reconciliation adaptations require review | Worker delegates only review, supplies uncontaminated intent/metadata, and makes corrections itself. Include uncommitted files and required combined/browser validation. |
 | Worker model overridden, caller already has review settings/budget | Preserve independent reviewer selection and remaining budget; no new nested allowance or default reset. |
-| Reconciliation after two reviews, followed by a permitted retry | `Reconciler` requests `Reviewer 3` if review is needed. Recovering either child keeps its title. If a distinct worker is authorized after that dispatch, it is `Reconciler 2` and the next fresh review is `Reviewer 4`. |
+| Reconciliation after two of four reviews, followed by a permitted retry | `Reconciler` requests `Reviewer 3` if review is needed. Recovering either child keeps its title. If a distinct worker is authorized after that dispatch, it is `Reconciler 2` and the next fresh review is `Reviewer 4`. |
 | Lost dispatch/operation reply or resume while worker/reviewer is live | Recover IDs and actual state; keep one writer and reuse completion events instead of duplicate work or polling. |
 | Resume after interruption with custom settings | Preserve original observations, effective/requested configuration, authority, findings, attempts, and ownership; inspect completed Git operations before retry. |
 | Stop, review limit, unresolved decision, or generic resume of terminal result | Preserve/report the explicit outcome without extra agents or unreviewed corrections; reopening needs the relevant decision/evidence or explicit extension. |
@@ -620,7 +638,7 @@ These are static verification cases, not permission to mutate example branches.
 | An incoming contributor PR lacks applicable review | Assess the current diff, task or explicit scope, and repository checks. Report readiness if it passes. When the branch cannot be written, return actionable findings or locally prepared corrections for the contributor. |
 | Required host or fixture is unavailable | Report the precise prerequisite and preserve applicable evidence. Keep the check pending. |
 | Read-only contributor assessment or review with no repository reviewer workflow | Use the evidence contract with read access. If independent review is needed, use the installed reviewer contract. Return a review-only verdict and findings even when there are defects. |
-| Required review remains and the existing review budget is exhausted | Recover the limit and consumed attempts before dispatch. Report the open items and owner decision. |
+| Required review remains and the existing review budget is exhausted | Recover the limit and consumed attempts. Report open items and await explicit extension before corrections or review. |
 | A correction is needed and the T3 thread has an unrelated worktree | Preserve the attachment. Report the verified PR head and finding, and resume from a matching or unattached thread in the target project. |
 | A commit hook changes reviewed content | Stop before push and reassess affected evidence and review. Once publication is valid, push to the existing PR branch, link it immediately in T3, and verify the new head. |
 

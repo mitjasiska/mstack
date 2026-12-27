@@ -1,16 +1,19 @@
 # mstack validation
 
-The current offline checks covered routing and role selection. All seven
-skills passed the bundled `quick_validate.py`. Local links and anchors,
-the repository reference audit and `git diff --check` passed.
+Offline checks covered routing, role selection and review rounds. The
+[Workflow grader](#workflow-validation) ran the bundled definition with
+simulated replies. All seven skills passed `quick_validate.py`. Local links,
+anchors and `git diff --check` passed. Live results below predate configurable
+review limits.
 
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 69 cases passed on Node 24.21.0. The nine
-[model checks](../../tests/mstack-models.mjs) use the
+repository root. All 73 cases passed on Node 24.21.0. The 13
+[settings checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
-and [README example](../../README.md#choose-role-models). They also verify
+and README examples for [models](../../README.md#choose-role-models) and
+[rounds](../../README.md#set-review-rounds). They also verify
 that standalone reconciliation carries the same rules.
 
 The simulation supplied Codex and Claude catalogs, file contents and saved
@@ -21,14 +24,20 @@ Nested reconciliation reused the saved reconciler and the task's reviewer
 for attempt two without another lookup. Recovery ignored a file edit that
 a new task picked up. Other cases covered option resets and invalid input.
 
+The settings fixtures covered one review with no file or only models,
+20 with or without models, invalid totals, higher and lower task overrides,
+and changing the total from 5 to 10 to 12 with two attempts already used.
+The [engine scenarios](../../tests/mstack.mjs) checked the one-review fallback,
+approval before the cap, exhaustion before edits, an explicit extension,
+interrupted dispatch, reducing a limit below usage and changing the total
+during the final handoff.
+
 Static [walkthroughs](linear-task-workflow.md#verification-cases) traced
 the Linear and PR callers, dispatch eligibility, settings checks, publication,
 reconciliation and forge merge verification. They covered role titles across
 corrections, interrupted reviews, retries, reconciliation and a second task.
-These checks do not establish live file access, model activation, delegation
-or cross-provider availability.
-The [engine and live results](#workflow-validation) below are from earlier
-runs. Neither was rerun for these routing and model checks.
+These checks do not establish live file access, startup reporting, model
+activation, delegation or cross-provider availability.
 
 ## Single-task startup
 
@@ -170,18 +179,33 @@ and runs the engine, store and journal. Agent replies are simulated. No live
 provider, issue, project or server is needed. The development run used Node
 24.21.0 and Effect 4.2.0 with unrelated interactive services stubbed out.
 
+### Upgrade and replay
+
+The three `v1 replay` cases start the bundled version 1 explicitly and
+interrupt the first implementation. A second engine loads the same file
+and journal, retries the key without specifying a version and resumes the
+original run. The saved checkpoint and resumed prompt must agree. With no
+explicit limit, 0/5 and 1/5 advance through a correction to approval at 2/5
+and 3/5. An explicit 1/8 reaches 3/8. A fresh unversioned start uses version 2
+and holds at 1/1 when the reviewer requests changes.
+
+A separate offline upgrade check loaded the original file from `51c74fbc`
+for the first engine and the updated bundle for the second. All three cases
+and an explicit limit of five retained their counts and limits across restart.
+The regression suite itself needs no Git history.
+
 ### Orchestrator prompts
 
-All 31 offline scenarios passed. Append scenario names to print the actual
+All 45 offline scenarios passed. Append scenario names to print the actual
 engine prompts with their full JSON checkpoints.
 
 ```sh
 node tests/mstack.mjs /path/to/t3code correction "interrupted re-review" "late child result"
 ```
 
-In `correction`, the engine generated `implement-1`, `review-2`, `implement-3`,
-`review-4` and `finish-5`. All five used this opening. None requested an
-unconditional read. The JSON is omitted here.
+In `correction`, with two reviews allowed, the engine generated `implement-1`,
+`review-2`, `implement-3`, `review-4` and `finish-5`. All five used this opening.
+None requested an unconditional read. The JSON is omitted here.
 
 > mStack orchestrator. Reuse complete, current instructions in context (intake counts, history alone doesn't). Otherwise recover from executor and its references/orchestration.md before acting or stop. Check this thread's brief, latest user directions, task/worktree ownership, active step, Git and prior effects.
 >

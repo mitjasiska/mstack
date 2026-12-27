@@ -187,6 +187,27 @@ keep saved choices unless you explicitly change them. An unreadable or
 malformed file, ambiguous provider, unsupported choice or unverifiable
 active selection stops dependent work and identifies the problem.
 
+### Set review rounds
+
+mStack shows the effective limit at startup. **Each new task gets one
+independent review by default**, including when the file only sets models.
+To allow up to 20 attempts per task, put this in `~/.mstack/config.json`.
+
+```json
+{"maxReviewRounds": 20}
+```
+
+You can also put `maxReviewRounds` alongside `models` in the same JSON object.
+Use a positive integer. mStack reports invalid settings such as zero, negative
+numbers, fractions or quoted numbers before work starts.
+
+With a personal limit of 5, “Implement TEST-7. Use 10 rounds” sets the total
+to 10 for this task alone. “Use 2 rounds” lowers it to 2. The next task
+still gets 5. During a task, “Use 10 rounds” sets the total and “Allow 2 more”
+then raises it to 12. If two reviews have already run, ten remain.
+Handoffs, retries and resumes keep the task's total and count, even if the
+file changes.
+
 ### Steer and resume
 
 Use the task thread for progress and decisions. For example, say “Show the
@@ -203,13 +224,16 @@ the same implementer for changes and validation, handling small fixes itself
 where T3 requires. A fresh reviewer checks each snapshot in the shared
 worktree. For web work both roles exercise the required browser flows.
 
-The default limit is five reviews per task. A dispatched attempt counts even if interrupted.
-Approval with all required checks ends the loop. A repeated material dispute
-without progress, blocker or exhausted budget holds the task with open findings
-and no extra correction. Say “Resume this task” in the task thread
-after interruption or pause. Repeat the Linear starter for a source refresh.
-A dispute needs a decision or new evidence and an exhausted budget needs an
-explicit extension. A generic resume preserves completed and stopped outcomes.
+Each dispatched review counts once, even if interrupted. Approval with
+all required checks ends the loop early. If the last review requests changes,
+mStack reports the findings and pauses before any further edits or reviews.
+Explicitly extend the limit to continue, for example “Allow 2 more”.
+
+Say “Resume this task” in the task thread after interruption or pause.
+A generic resume preserves the limit and completed or stopped outcomes.
+Resolve blockers before continuing. A repeated material dispute without
+progress needs a decision or new evidence. Repeat the Linear starter for
+a source refresh.
 
 See the [workflow contract](docs/development/linear-task-workflow.md#single-task-routing)
 for checkpoints and recovery and the [validation record](docs/development/mstack-validation.md)
@@ -282,8 +306,9 @@ operation alone does not establish compatibility.
 The first reconciliation worker is `Reconciler`. It starts fresh with the
 [reconciler selection](#choose-role-models). Existing reviewer settings,
 policy, numbering and remaining budget carry through. After two task reviews,
-the next review during reconciliation is `Reviewer 3`.
-Standalone review uses fresh reviewers with at most five attempts.
+the next permitted review during reconciliation is `Reviewer 3`.
+A new standalone reconciliation uses the same [review limit](#set-review-rounds)
+and fresh reviewers.
 The skill preserves user changes and active
 workspace ownership, and reports the exact source/target commits, adaptations,
 checks, review, and remaining decisions. Commit and publication authority are
@@ -342,8 +367,11 @@ available to the server.
    place the reviewed file in the server's workflows directory (normally
    `~/.t3/workflows`, subject to `T3CODE_HOME` and `T3CODE_WORKFLOWS`). Verify
    registration without errors and confirm `t3 workflow list --json` succeeds.
-   Keep the installed skill and active definition in sync. Preserve registered
-   versions needed by existing runs.
+   Keep the installed skill and active definition in sync. The file registers
+   both versions. For an upgrade, update the existing mStack file in place
+   so version 1 stays available exactly once. Preserve any unrelated definitions.
+   New runs use version 2. Existing runs keep their original version, task key
+   and budget, including the five-review fallback for version 1.
 3. Start through a skill. It verifies the destination before starting the run.
    The workflow continues that existing thread. Tracked starts need the shared
    store before workspace creation. On T3 0.1.18, disabling Workflows also

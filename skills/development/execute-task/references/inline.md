@@ -16,8 +16,9 @@ dependency, Workflow receipts, separate writer or new task thread.
    base and setup. Apply [base verification](base-verification.md) for a task
    branch. For PR work use the caller's verified PR head and checkout procedure.
    Reuse matching attachments. Preserve unrelated work and stop on ambiguity.
-3. Use the [role settings](orchestration.md#role-settings) from the caller.
-   Only a new PR assignment without a prior record needs initial resolution.
+3. Use the [role settings](orchestration.md#role-settings) and review counts
+   from the caller. Only a new PR assignment needs initial resolution.
+   Apply [review rounds](models.md#review-rounds) at startup and on steering.
    Preserve existing review choices and verify support for the roles needed.
    The implementation selection belongs to this task
    thread. Before edits compare the actual run/session settings with the request
@@ -35,6 +36,9 @@ dependency, Workflow receipts, separate writer or new task thread.
 
 ## Execute within the assignment
 
+- Before edits or review, check the current total against all dispatched
+  attempts, including interrupted ones. At the limit return open findings and
+  hold until the user explicitly extends it above usage.
 - For authorized implementation, perform the conditional [Linear start](linear-start.md)
   immediately before the first pass. Implement and validate in this main
   thread following the [implementer contract](roles.md#implementer). For a
@@ -56,7 +60,7 @@ dependency, Workflow receipts, separate writer or new task thread.
   checks without extra edits. Otherwise make required corrections in this
   main thread, validate and repeat review within the remaining allowance.
 - Hand the result back in the caller's format, including current evidence,
-  settings, attempts, verdict and unresolved work. Honor conditional delivery
+  settings, attempts used/limit, verdict and unresolved work. Honor conditional delivery
   through `file-pr` for authorized legacy task publication. An existing PR
   stays with its repair owner and branch. Preserve the uncommitted boundary
   until the relevant user authorization and delivery conditions hold.

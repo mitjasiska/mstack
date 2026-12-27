@@ -62,7 +62,7 @@ needed: requirement/affected scope, evidence and invalidation reason, still-vali
 coverage, current head/target/specification, and next action. Explicit user or
 repository requirements for additional validation must be identified and satisfied
 by that owning workflow before merging. Preserve its role selections, authority,
-findings and consumed review attempts. Merging creates no new allowance.
+findings, review limit and consumed attempts. Merging creates no new allowance.
 
 For source/specification gaps, return to the implementation owner. For relevant
 target movement or compatibility gaps, return to the reconciliation owner (use

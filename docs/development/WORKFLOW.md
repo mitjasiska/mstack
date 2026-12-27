@@ -87,10 +87,12 @@ continues the task conversation. See [examples](../../README.md#start-a-single-t
 and [runtime setup](../../README.md#mstack-setup).
 
 Each role inherits the initiating thread's provider, model and options.
-During readiness the executor applies [personal and explicit choices](../../README.md#choose-role-models)
-and saves the results in the brief. On a new-thread launch, carry the original
-selection and leave that work to the destination. Preserve the orchestrator's
-own model and the saved roles across retries and resume.
+During readiness the executor resolves [role models](../../README.md#choose-role-models)
+and the [review limit](../../README.md#set-review-rounds) in one personal lookup.
+Save both in the brief and show the effective limit at startup.
+On a new-thread launch, carry the original selection and leave that work
+to the destination. Preserve the orchestrator's own model and the saved
+roles across retries and resume.
 
 Use the same single-task workflow for a dependent change. Before starting,
 [verify its prerequisites](../../skills/development/execute-task/references/workspace.md#required-changes)
@@ -118,9 +120,11 @@ Reviewers establish their own evidence.
 
 The task thread accepts progress queries, scope changes, pauses and decisions.
 A checkpoint and the thread history identify outstanding work after interruption.
-The review limit defaults to five per task. Stop early on valid approval or
-hold for blockers, repeated material disputes without progress or exhaustion.
-Retain all consumed attempts and open findings. Every change needs review before
+An explicit task total overrides personal `maxReviewRounds`, which defaults to
+one review per task. Count each review dispatch once, even on interruption. Stop early
+on valid approval or hold for blockers or repeated material disputes without
+progress. At exhaustion report open findings and pause edits and reviews until
+the user explicitly extends the limit. Every change needs review before
 approval. See [the workflow contract](linear-task-workflow.md#single-task-routing)
 for roles, controls, handoff and recovery.
 
@@ -171,9 +175,9 @@ It checks conceptual interactions as well as Git conflicts. Explicit strategy an
 repository policy govern; otherwise preserve published history, permit rebasing
 unpublished work, and avoid a history update when unnecessary.
 
-Reconciliation uses the saved reconciler and reviewer choices. A standalone
-caller resolves both from its own starting selection and one optional personal
-lookup. A fresh `Reconciler` owns adaptations, validation and corrections.
+Reconciliation uses the saved reconciler and reviewer choices and remaining
+attempts. A standalone caller resolves both roles and the review limit from
+the same settings. A fresh `Reconciler` owns adaptations, validation and corrections.
 Meaningful adaptations receive independent review within the existing policy
 and budget. Reviews continue the task's numbering.
 The result records the exact reconciled content and
