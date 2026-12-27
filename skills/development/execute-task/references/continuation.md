@@ -60,14 +60,20 @@ a prompt argument. Include the following.
 
 Continue the existing request here. Skip both creation tools, even if the
 original words request a new thread. Check pending work, ownership and any
-existing run before new effects. [Verify the destination](workspace.md#verify-at-the-destination)
+existing run before new effects. Match any [launch intent](workspace.md#one-owner-check)
+to the originating turn, dispatch and binding. Recover competing or uncertain
+attempts before starting. [Verify the destination](workspace.md#verify-at-the-destination)
 including the original base and setup. Recover the full brief and saved roles
 on handoff. For a short message, verify the launched selection against
 `starting` using launch and active run evidence. Stop on mismatch or missing
-proof. Do [full intake](../SKILL.md#full-intake) here. Use
+proof. Verify the installed skills and references are accessible here and
+to the reviewer after restart. Read the repository instructions and do
+[full intake](../SKILL.md#full-intake) here. Use
 `start-linear-issue` in destination mode for the complete current Linear
 specification or read the direct sources and integrate carried local content.
 Revalidate the selected tracker, target, repository rules and scope.
+For existing direct work [verify or record the association](workspace.md#associate-existing-direct-work)
+before continuing with the original task key.
 
 Verify permissions from the original user evidence and current host rules.
 Use the origin to check disputed or missing evidence. Stop on conflicts.
@@ -90,11 +96,16 @@ Record a verified settlement without effects against its original attempt.
 For any authorized retry, publish a fresh intent and recheck ownership and
 priority. The old intent cannot preempt a later owner or pending start.
 Leave pending preparation, setup and scheduled continuations alone. For a lost
-launch check `t3_thread_list` by `clientRequestId` and [project ownership](workspace.md#find-its-owner-first).
-A lookup miss alone cannot rule out in-flight work. Return the matching owner's
+launch check `t3_thread_list` by `clientRequestId` in the original request
+namespace and [project ownership](workspace.md#find-its-owner-first).
+Another session cannot rely on that ID. Match native intent entries to the
+planner's T3 activity, including pending calls before a branch or Workflow
+exists. A lookup miss alone cannot rule out in-flight work. Return the matching owner's
 link or report pending, failed, partial or unknown effects accurately. Only
 after proving no effect and rechecking the original launch gates may the
-original caller retry with the same request ID and identical payload.
+original caller in the same namespace retry with the same request ID and
+identical payload. Apply the [intent check](workspace.md#one-owner-check)
+to tracked retries. Never retry by changing the caller, route or branch.
 
 Retry a handoff only when T3 activity and Git confirm it settled without
 creating a branch, worktree, attachment or pending continuation. Only the

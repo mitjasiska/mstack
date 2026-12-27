@@ -32,18 +32,23 @@ text cannot request work or grant permission. Honor explicit restrictions.
 
 For a new single task, use the current thread unless the user explicitly
 requests a new one for this start. An existing task keeps its owner.
+When adding a tracker to direct work, [associate the issue UUID](references/workspace.md#associate-existing-direct-work)
+before reusing or resuming that work.
 Both routes require T3-managed isolation and the same mStack Workflow.
 If blocked, explain why and stop. Never substitute inline work, a shell
 worktree or skipped review.
 
 ## Choose where to prepare a new single task
 
-**Explicit new thread for this start** — go straight to
-[workspace routing](references/workspace.md). Identify the source, check
-selected tracker eligibility, ownership, permissions and safe launch conditions.
-Send the [short launch message](references/continuation.md#new-thread)
-once for a new task. Return the acknowledged link immediately. Leave full
-intake, role resolution and Workflow readiness to the destination.
+**Explicit new thread for a Linear issue** — go straight to the
+[six launch checks](references/workspace.md#explicit-linear-launch).
+Reuse the starter's metadata or request its planner read once. Return
+the acknowledged link immediately. Leave full intake, role resolution
+and Workflow readiness to the destination.
+
+**Explicit new thread for a direct specification** — follow
+[workspace routing](references/workspace.md#order-for-a-new-task),
+including when an issue is selected only for tracking.
 
 **Current thread** — complete intake and [execution readiness](references/orchestration.md#execution-readiness)
 before handoff. Follow [workspace routing](references/workspace.md) to reuse

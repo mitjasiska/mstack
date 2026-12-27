@@ -63,15 +63,18 @@ reviewers. Keep the exact request separate from issue text and examples.
 Skill selection alone grants no permission. A question about feasibility stays
 a discussion. Resolve unclear targets before startup.
 
-Look up the original owner by project and Linear UUID or stable direct key
-before choosing a route. Repeats retain that owner and base. For a new task,
+Check ownership by project and Linear UUID or stable direct key as part
+of the selected route. Repeats retain the original owner and base. For a new task,
 the current thread prepares a full brief, verifies execution readiness and
 moves to an isolated T3 worktree by default.
 
-“In a new thread” keeps the planner available. It reads only essential Linear
-metadata, checks permission and safe creation, and sends a short request with
-the original wording, constraints, base evidence and any irreplaceable local
-context. Return the link on T3 acknowledgment. The destination retrieves
+“In a new thread” keeps the planner available. For a Linear specification
+use the [six launch checks](linear-task-workflow.md#single-task-routing).
+One metadata read covers identity, eligibility and progress. Check ownership
+once, including pending attempts, and resolve any related workspace or remote
+branch before launch. Send a short request with the original wording,
+constraints, base evidence and any irreplaceable local context. Return
+the link on T3 acknowledgment. The destination retrieves
 the full specification, resolves roles, checks Workflow readiness and reports
 blockers or confirms the start there.
 

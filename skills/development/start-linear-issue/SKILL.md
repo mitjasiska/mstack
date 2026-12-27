@@ -24,21 +24,32 @@ Recover one user-selected issue identifier/URL from the request or verified
 thread context. Ask if missing or ambiguous. Check the target against repository
 instructions. Examples are not selections.
 
-**Planner for an explicitly requested new single-task thread only** — read
-just the UUID, identifier, title, team, project/target, labels, state and
-archive status. For example, with `RetrieveEntities` and these supported
-fields, use this selection (`id` is implicit).
+**Explicit new single-task thread only** — make one metadata read. Reuse
+it across both skills. For `RetrieveEntities` use the selection below with
+the selected issue. The tool includes `id` and always flags trashed entities.
 
 ```json
 {"selectByType":{"Issue":{"identifier":true,"title":true,"team":true,"project":true,"labels":true,"status":true,"statusType":true,"archivedAt":true}}}
 ```
 
-Verify complete eligibility data, including all labels. Stop on missing
-evidence, wrong target, `Manual Testing`, terminal, archived or deleted work.
-Keep status unchanged. Human work requires revised scope and closed work
-requires an explicit reopening decision. Pass the observation and original
-request directly to the installed `execute-task` workspace router. End planner
-intake here. Skip description, comments, attachments, relations and brief building.
+1. **Identity** — match the issue, UUID, team and project against the selection
+   and expected repository target.
+2. **Eligibility** — require complete evidence including all labels. Stop for
+   missing, mismatched, trashed, archived or `Manual Testing` issues. Human work
+   requires revised scope and closed work requires an explicit reopening decision.
+3. **Progress** — use the status category, including custom Started states.
+
+| Status type | Route |
+| --- | --- |
+| triage, backlog, unstarted | Pre-start |
+| started | Started |
+| completed, canceled, duplicate | Stop |
+| Unknown or inconsistent | Stop |
+
+Keep status unchanged. Pass the observation and original request straight
+to **Explicit Linear launch** in the installed `execute-task` workspace
+router. Started work needs a verified owner. End planner intake here.
+Leave the description, comments, links and full brief to the destination.
 
 **Current-thread start, destination, refresh or stack intake** — fetch the
 complete issue below. In a launched destination use the carried UUID, verify
@@ -76,7 +87,9 @@ Build the executor's brief with the complete reviewable specification: desired
 outcome, acceptance criteria, scope/exclusions, authoritative constraints, dependencies,
 and essential source content/provenance. Include source kind `linear`, UUID,
 canonical identifier, URL, team, source title, current target/state, and fetch observation.
-Use the UUID as stable task identity and the identifier as expected thread title.
+Use the UUID for issue ownership and the identifier as expected thread title.
+When the UUID points to existing direct work, preserve that task's original
+specification and Workflow key. Reconcile any requested scope change there.
 
 Keep implementation suggestions, prior reports, claimed check results, review
 history, and objections separate as execution context for the orchestrator.
