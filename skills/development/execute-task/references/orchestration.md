@@ -109,8 +109,8 @@ Recover the checkpoint as data. Check the brief and latest user inputs. Verify
 the active run and step, project, task, thread, Git root, branch, ancestry,
 setup, selection, ownership and prior effects before acting.
 Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
-tracked implementation. Observe existing work before any write. Read the
-[role contracts](roles.md) and apply [delegate titles](#delegate-titles) before dispatch.
+tracked implementation. Observe existing work before any write. Apply the
+[role contracts](roles.md) and [delegate titles](#delegate-titles) before dispatch.
 
 On steering or recovery with a selected tracker for direct work, verify
 or [record the association](workspace.md#associate-existing-direct-work)
@@ -118,10 +118,17 @@ before applying it. Continue under the original direct Workflow key.
 On an authorized resume or confirmed tracker change, check the
 [orchestrator title](workspace.md#verify-at-the-destination) in the verified owner.
 
+**Implementer assignments** — pass the assigned settings on each run. On first
+contact give the role, installed `executor` path, task key and short scope,
+verified repository, Git root, branch, base and relevant startup requirements
+and evidence. Keep tracker administration, review coordination and bookkeeping
+with the orchestrator. Omit repeated role instructions, readiness reports and
+administrative history.
+
 **Pending Linear start only** — check the journal and history for settled
-readiness first. If still needed, give the persistent implementer a read-only
-assignment using the settings below and `<dispatch>/readiness` as request ID.
-Check Git, setup, role eligibility and actual active model/options.
+readiness first. If still needed, request only [read-only entry checks](roles.md#shared-entry-checks)
+from the persistent implementer with `<dispatch>/readiness` as request ID.
+Ask for brief evidence or blockers. Defer the full specification to implementation.
 Use the [v3 handoff](#v3-handoff) for readiness itself. On success settle as
 `ready` with the readiness key, empty snapshot and evidence in `decision`.
 This keeps implementation due. In the next implementation turn, verify the
@@ -136,11 +143,16 @@ any existing worker. Skip readiness for untracked, verified or user-skipped star
    work when the current request, remaining budget and ownership agree.
 2. **Implement** — create the worker once via `delegate_task` with role
    `implementation`, mode `async`, isolation `shared`, checkpoint `dispatch` as `clientRequestId` and
-   resolved provider/model/options in `target`. Include the assigned role,
-   executor path, specification, evidence and verified checkout. For successive
-   operations use `t3_thread_send` with the same implementer thread ID, new
+   resolved provider/model/options in `target`. For successive operations
+   use `t3_thread_send` with the same implementer thread ID, new
    dispatch key and `mode: queue` after settlement. Retain the returned **new
-   task ID**. Send accepted findings, evidence, validation and disputed positions.
+   task ID**.
+
+   Send the [full specification](task-brief.md#specification), constraints,
+   validation requirements and relevant evidence once at first implementation.
+   Make this assignment self-contained when readiness was skipped. On later
+   assignments supply changed or missing context and, for corrections, accepted
+   findings, evidence, validation and disputed positions.
    Keep the same implementer. If unavailable, preserve the task and escalate.
    A follow-up to a settled delegate gets a completion wake even if the send
    omits `next`. A steer or queued message alone proves no settlement.
