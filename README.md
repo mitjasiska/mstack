@@ -24,6 +24,31 @@ are optional.
 
 ## Skills
 
+### General
+
+[research](skills/general/research/SKILL.md) keeps one Markdown note per topic
+across projects, even outside a repository. A fresh background agent checks
+sources while you keep talking. Only the main agent updates the note.
+You can use it independently of Linear and the development workflow.
+
+After discussing ways to search your notes offline, say “Let's research this.”
+You'll get a short comparison of approaches, examples and trade-offs. Choose
+one with “Go deeper into the second approach.” A focused request like
+“Research how SQLite FTS5 handles prefix searches” goes straight to the
+evidence. Brainstorming and quick lookups leave files untouched.
+
+The first clear request automatically creates `~/.mstack/research/` in the
+agent user's home on that machine. No storage configuration is needed. The
+agent searches subfolders for existing topics and saves cited findings,
+decisions, rejected options and next steps locally. Changing the subject pauses
+updates. “That's enough for today” saves your conclusions and stops updates.
+In a new conversation, say “Continue our research on offline search” to pick
+up from the last save.
+
+Before [installing](#installation), check for another skill named `research`.
+If you find one, skip `research` in the installer until you've compared the
+two and decided which to keep.
+
 ### Development
 
 Development skills are grouped under `skills/development/`.
