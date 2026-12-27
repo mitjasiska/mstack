@@ -11,10 +11,10 @@ new T3 thread and worktree, in this order. After independent approval and requir
 checks, commit, push, open or reuse its PR, monitor it, and merge under repo policy.
 Start the next task only after the preceding merge is verified.
 
-Defaults: Codex Astra Extra High implementation, Codex Sol Extra High review,
-maximum 5 review rounds per task. Allow 2 recovery/reconciliation cycles per task.
-1. DEV-201 — implementation Codex Sol Extra High.
-2. DEV-202 — implementation Codex Astra Extra High; reviewer Codex Astra Extra High.
+Use Codex Sol for reviews across this stack. Maximum 5 reviews per task.
+Allow 2 recovery/reconciliation cycles per task.
+1. DEV-201 — implement with Codex Sol.
+2. DEV-202 — review with Codex Astra. Use Codex Sol for reconciliation.
 3. Implement docs/export-summary.md — use the queue defaults.
 ```
 
@@ -28,7 +28,7 @@ actions; ask only about material gaps:
   dependencies, and provenance. Reject accidental duplicate identities and orders
   that contradict known dependencies; report unmet external prerequisites. Read
   all source documents and preserve essential local drafts across worktrees.
-- Per-item requested and resolved implementation and reviewer provider/model/options,
+- Per-item requested and resolved implementer, reviewer and reconciler settings,
   reviewer policy, review cap, recovery cap, and their explicit/default provenance.
 - Scoped authority for new top-level task threads/worktrees, execution, commits,
   pushes, PR publication, monitoring, merge, and reconciliation, including conditions
@@ -52,28 +52,24 @@ before its eventual launch, reconciling changed requirements. For direct items u
 the executor's task-brief contract without inventing a tracker. Each task thread
 owns its conditional Linear start; intake does not move queued issues In Progress.
 
-Reviewers receive only specification, genuine constraints, and neutral metadata
+Reviewers receive only assigned settings, specification, genuine constraints and neutral metadata
 under the executor contract. Queue checkpoints and earlier task reports belong to
 execution context, not fresh reviewer briefs. Relevant landed requirements may be
 supplied as source facts with provenance.
 
 ## Resolve settings and limits
 
-Use per-item values over queue defaults over the installed executor's defaults.
-An implementation override never changes reviewer selection. Merge option keys
-only within a compatible provider/model; on provider changes retain explicit
-choices and use provider defaults for unspecified options rather than carrying
-foreign keys. An explicitly empty option set clears inherited options.
+Use the installed `execute-task` contract in `references/models.md` once for
+the whole stack during intake. Start each role from the initiating coordinator's
+selection. Apply personal settings once across the queue, then stack, item
+and round choices. Check all items before launch, including reviewer dispatch
+from each selected implementer and reconciler. Store the result in the
+[checkpoint](checkpoint.md). Pass each item's record through launches, repairs
+and retries. Verify availability again when acting. Refreshing a brief or
+changing one selection never triggers another file lookup.
 
-Read current host capabilities under its once-per-thread rule. Resolve natural
-names to actual model and option identifiers; verify all queued selections before
-launch, and recheck availability when acting without redundant capability calls.
-Unsupported providers, options, runtime modes, or reviewer independence stop
-dependent work without substitution. Defaults are selections too. At authoring,
-the executor defaults are Astra implementation, Sol review, both Extra High, five
-review rounds, and a fresh independent reviewer each round; the installed contract
-remains authoritative. Record the resolved values instead of silently inheriting
-the coordinator's model in launches.
+Apply item review limits over stack limits, then the executor's five attempts.
+Keep fresh independent reviewers each round.
 
 Review attempts are a single per-item allowance shared by execution and later
 reconciliation/review; carry consumed attempts, findings, and policy throughout.

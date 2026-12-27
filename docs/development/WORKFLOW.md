@@ -83,14 +83,21 @@ T3 binding, Git base and setup before the same
 continues the task conversation. See [examples](../../README.md#start-a-single-task-with-mstack)
 and [runtime setup](../../README.md#mstack-setup).
 
+Each role inherits the initiating thread's provider, model and options.
+During readiness the executor applies [personal and explicit choices](../../README.md#choose-role-models)
+and saves the results in the brief. On a new-thread launch, carry the original
+selection and leave that work to the destination. Preserve the orchestrator's
+own model and the saved roles across retries and resume.
+
 For an ordered queue outside mstack, use
 [execute-task-stack](../../skills/development/execute-task-stack/SKILL.md) in a
 coordinator thread. It resolves Linear or direct task briefs and launches each
 item in its own top-level T3 thread with a worktree bound to a freshly fetched,
 pinned integration commit. The task's executor verifies that attachment and owns
-implementation/review. Per-task role overrides inherit queue defaults and then
-executor defaults. Later items have no task thread until the preceding merge is
-verified; the queue supports any positive length in one repository/target branch.
+implementation/review. Resolve all items at intake from one personal settings
+lookup, then apply queue, item and round overrides. Each later task thread
+starts after the preceding merge is verified. The queue supports any positive
+length in one repository and target branch.
 
 ### 4. Implement and validate
 
@@ -165,11 +172,11 @@ It checks conceptual interactions as well as Git conflicts. Explicit strategy an
 repository policy govern; otherwise preserve published history, permit rebasing
 unpublished work, and avoid a history update when unnecessary.
 
-Reconciliation runs in a fresh selectable worker, defaulting to Codex GPT-6.1 Sol
-Extra High. Its worker owns adaptations, validation, and corrections; meaningful
-adaptations receive independent review with separately selected reviewer settings.
-Existing review policy and budget carry through. These defaults do not change the
-executor's role selections. The result records the exact reconciled content and
+Reconciliation uses the saved reconciler and reviewer choices. A standalone
+caller resolves both from its own starting selection and one optional personal
+lookup. A fresh worker owns adaptations, validation and corrections. Meaningful
+adaptations receive independent review within the existing policy and budget.
+The result records the exact reconciled content and
 validated target commit; target movement qualifies or invalidates current
 compatibility. Existing commit/publication authority is preserved, with observed-head
 leases for authorized publication of rewritten history. `execute-task-stack` owns

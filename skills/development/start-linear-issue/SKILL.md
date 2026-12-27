@@ -84,7 +84,8 @@ Comments that establish actual specification decisions belong in the specificati
 with their provenance; implementation narrative does not. If the
 distinction changes scope and is unclear, resolve it before dependent implementation.
 
-Carry the user's implementation/reviewer models/options, reviewer policy, pass
+Pass through the user's role and round choices. Leave personal settings to the
+executor or stack owner. Carry reviewer policy, pass
 limit, base choice, exclusions, and other constraints unchanged, including browser
 validation and neutral tools/access/setup instructions. For a resume retain verified
 branch/workspace/base, role selections, worker identities, round counts and

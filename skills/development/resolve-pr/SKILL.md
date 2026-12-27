@@ -29,10 +29,12 @@ Flag missing task context when it prevents a specific acceptance decision.
 Run only the required checks that lack applicable results. If independent review
 is needed, use the repository's reviewer workflow or the installed `execute-task`
 role and orchestration contracts when the repository has no reviewer workflow.
-Before each dispatch, resolve reviewer settings, policy, and the review budget.
-Recover the existing limit and consumed attempts on continuation. Use the
-selected workflow's defaults for a first review. At the limit, stop and report
-open items and the owner decision needed before another round.
+Recover the owner's role choices, policy, limit and consumed attempts. For a
+first review use the selected workflow's policy and budget. When using
+`execute-task` for a new PR task, apply its `references/models.md` at first
+readiness and retain the record in PR task history. Verify the selected
+reviewer for each attempt. At the limit, report open items and stop for
+the owner's decision.
 
 When existing review covers the change and a native acceptance check is the only
 gap, scope verification to that check and use its required platform and fixture.
@@ -47,7 +49,9 @@ verdict here. In resolution mode, take a confirmed defect to implementation.
 
 ## Correct a confirmed defect
 
-Before changing files, prepare a separate worktree based on the verified current
+Before handoff or edits, recover the role record or prepare it once under
+`execute-task` for a new repair. Carry it through the continuation.
+Prepare a separate worktree based on the verified current
 PR head, or resume a matching worktree already assigned to this PR. Preserve other
 work and record the PR identity, head repository and ref, baseline SHA, and
 unresolved findings. In T3 check the attachment before creating a worktree.

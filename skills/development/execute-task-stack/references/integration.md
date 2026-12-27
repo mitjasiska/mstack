@@ -49,9 +49,8 @@ and a clean selected branch as required by reconciliation; preserve dirty work.
 Consume a recovery cycle before an authorized bounded repair request. Pass the pinned new
 target, source/publication heads, task intent, coverage gap and retained evidence,
 existing authority, remaining review attempts, reviewer policy, and role selections.
-Explicitly select the item's implementation provider/model/options for the fresh
-reconciliation worker and retain its independent reviewer settings; its standalone
-worker default must not override the item's choices. Reconciliation owns adaptations,
+Use the item's saved **reconciler** instance/model/options for the fresh worker.
+Carry its separate reviewer and round choices from the checkpoint. Reconciliation owns adaptations,
 validation, reviews, and corrections. Ordinary implementation stays in the task's
 main thread.
 

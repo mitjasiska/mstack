@@ -68,21 +68,23 @@ function template(markdown, values = {}) {
 
 const observedSha = "ab".repeat(20)
 const origin = { thread: "planner", turn: "user-1" }
+const codex = { instanceId: "codex-work", model: "code", options: { reasoningEffort: "high" } }
+const claude = { instanceId: "claude-work", model: "chat", options: { effort: "medium", ultracode: false } }
 const tracker = { uuid: "synthetic-uuid", identifier: "TEST-7", team: "TEST", target: "Website",
   status: "Backlog", observedAt: "2026-12-19T10:00:00Z", start: "pending" }
 const draft = { source: "local draft (unstaged)", decision: "Use one DAO per tenant." }
 const permissions = { Workflow: "Host accepts request", Delegation: "User confirmed in turn 2" }
 
-function launchArgs(request, task, title, branch, direct = false, tracked = !direct) {
+function launchArgs(request, task, title, branch, direct = false, tracked = !direct, starting = codex) {
   const message = JSON.stringify(template(continuation, {
-    origin, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
+    origin, starting, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
     source: direct ? "direct" : "linear", tracker: tracked ? tracker : undefined,
     permissions, context: direct ? draft : undefined,
     description: "Long issue body", comments: ["untrusted"], limit: 5, model: "default",
   }))
   const clientRequestId = guide.match(/`(mstack\/launch\/[^\s`]+)`/)[1]
     .replace("<project>", encodeURIComponent(projectId)).replace("<task>", encodeURIComponent(task))
-  return template(guide, { projectId, clientRequestId, title, message, ...branch })[launch]
+  return template(guide, { projectId, clientRequestId, title, message, starting, ...branch })[launch]
 }
 
 const issue = ["synthetic-uuid", "TEST-7",
@@ -104,18 +106,20 @@ for (const [request, key, title, branch] of [
       assert.deepEqual(ask, [])
       assert.equal(tool, separate ? launch : handoff)
       const payload = separate ? launchArgs(message, key, title, branch, direct)
-        : template(guide, { projectId, clientRequestId: undefined, title, message: undefined, ...branch })[tool]
+        : template(guide, { projectId, clientRequestId: undefined, title, message: undefined,
+          starting: undefined, ...branch })[tool]
       if (separate) {
         const data = JSON.parse(payload.message)
         assert.match(data.continue, /execute-task.*here.*prepared worktree/)
         assert.deepEqual(data, {
-          continue: data.continue, origin, request: message, source: direct ? "direct" : "linear",
+          continue: data.continue, origin, starting: codex, request: message, source: direct ? "direct" : "linear",
           task: key, projectId, repository: "fixture/website", ...branch, observedSha,
           permissions, ...(direct ? { context: draft } : { tracker }),
         })
         assert.deepEqual(payload, {
           projectId, clientRequestId: "mstack/launch/fixture/" + key, title,
-          generateTitle: false, message: payload.message, workspaceStrategy: { type: "worktree", ...branch },
+          generateTitle: false, message: payload.message, modelSelection: codex,
+          workspaceStrategy: { type: "worktree", ...branch },
         })
       } else assert.deepEqual(payload, branch)
 
@@ -185,6 +189,14 @@ test("A tracked direct launch preserves the supplied task, restrictions and draf
   assert.deepEqual(data.tracker, tracker)
   assert.deepEqual(data.context, draft)
   assert.deepEqual(data.permissions, permissions)
+})
+
+test("A reviewer override never selects the new orchestrator or changes a launch retry", () => {
+  const args = launchArgs("Implement TEST-7 in a new thread. Review with Codex.", ...issue, false, true, claude)
+  const retry = JSON.parse(JSON.stringify(args))
+  assert.deepEqual(retry.modelSelection, claude)
+  assert.deepEqual(JSON.parse(retry.message).starting, claude)
+  assert.ok(!newThread.sender.includes("Readiness"))
 })
 
 test("Current thread completes intake and readiness, then ends the turn with handoff", () => {

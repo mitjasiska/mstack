@@ -50,8 +50,8 @@ affected implementation, without asking the user to repeat available context.
 
 Keep the user's original words and the scope and source of any thread choice,
 Workflow and delegation permissions or restrictions. Preserve answers across
-startup and recovery for this task only. Record requested implementer/reviewer
-models/options, reviewer policy, pass limit, selected base and naming rules,
+startup and recovery for this task only. Include the [role record](models.md)
+from readiness, reviewer policy, pass limit, selected base and naming rules,
 verified workspace/base/setup evidence, and existing/unrelated work.
 Preserve any explicit Linear tracking selection, verified
 issue identity, user status constraints, and start outcome separately from source

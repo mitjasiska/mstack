@@ -11,8 +11,10 @@ owns implementation and review within the caller’s scope.
 
 Confirm the assigned task, actual Git top-level, branch, repository identity, and
 starting commit against the brief. Verify the commit remains in branch history
-and the active model and options match the assignment. Preserve work and report
-mismatches before editing or reviewing. Operate in the shared
+and the active provider instance, model and options match the assignment.
+Use runtime evidence and T3 configuration readback. Leave personal settings
+to the assigning owner. Preserve work and report mismatches before editing
+or reviewing. Operate in the shared
 task worktree, not a default project checkout. A delegate may lack its own T3
 worktree attachment; verify its actual filesystem/Git state against the supplied
 main-thread evidence rather than trying a handoff.
@@ -61,8 +63,8 @@ uncommitted during the loop.
 
 ## Reviewer
 
-Start fresh each round. Receive the original specification, acceptance criteria,
-user/repository constraints, validation and access requirements, instruction
+Start fresh each round. Receive the assigned settings, original specification,
+acceptance criteria, user/repository constraints, validation and access requirements, instruction
 pointers and neutral workspace/base/snapshot metadata. When the host requires
 prior findings and objections on rechecks, receive them separately as claims
 to verify independently. Exclude implementation reports, claimed checks,

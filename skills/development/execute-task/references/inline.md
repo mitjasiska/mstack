@@ -16,8 +16,10 @@ dependency, Workflow receipts, separate writer or new task thread.
    base and setup. Apply [base verification](base-verification.md) for a task
    branch. For PR work use the caller's verified PR head and checkout procedure.
    Reuse matching attachments. Preserve unrelated work and stop on ambiguity.
-3. Apply the [role defaults and capability checks](orchestration.md#role-settings)
-   only for the roles needed. The implementation selection belongs to this task
+3. Use the [role settings](orchestration.md#role-settings) from the caller.
+   Only a new PR assignment without a prior record needs initial resolution.
+   Preserve existing review choices and verify support for the roles needed.
+   The implementation selection belongs to this task
    thread. Before edits compare the actual run/session settings with the request
    and `t3_thread_configure` readback. For a supported change, configure this
    thread while preserving modes. Verify readback, queue the continuation on
@@ -41,7 +43,7 @@ dependency, Workflow receipts, separate writer or new task thread.
   HEAD, staged, unstaged and relevant untracked content. Dispatch only a fresh
   [reviewer](roles.md#reviewer) in the shared checkout with verified settings
   and no inherited conversation. In T3 use `delegate_task` with role `review`,
-  shared isolation and the selected target/options when required. Check caller
+  shared isolation and the saved reviewer target/options for this attempt. Check caller
   and host brief restrictions before dispatch. Resolve conflicts explicitly.
   Charge each dispatch once, including failures. Follow `next` and completion
   events, preserving IDs through interruptions. Never edit during review.

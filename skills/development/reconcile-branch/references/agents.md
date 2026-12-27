@@ -6,29 +6,23 @@ reconciliation does not require the executor or its workspace provenance.
 
 ## Selection and dispatch
 
-Resolve worker and reviewer settings independently before dispatch or mutation.
-The reconciliation worker defaults to Codex `gpt-6.1-sol`, Extra High (`xhigh`).
-Honor caller overrides for provider, model, reasoning, and supported options;
-record explicit/default provenance. Preserve the caller's existing review policy,
-model, options, and remaining budget. Without one, use fresh independent Codex Sol
-(`gpt-6.1-sol`) Extra High reviewers and at most five review attempts. Worker
-overrides never implicitly change reviewer settings or executor defaults.
+Before dispatch or mutation, follow the bundled [role models](models.md).
+For standalone work resolve `reconciler` and `reviewer` independently from
+the initiating caller and record both in the ledger. For task, stack or PR
+continuations reuse the caller's saved reconciler, reviewer and round choices.
+The worker's own model never determines who reviews its work.
+
+Preserve the caller's review policy and remaining budget. Standalone review
+uses fresh independent reviewers and at most five attempts.
 Resolve an invalid or exhausted review budget before starting adaptations that
 require review. By default reconcile one captured target; reassessing a newer
 target needs room in the caller's explicit bound, otherwise return `target moved`.
 
-In T3, read `orchestrator_capabilities` once per thread before its first
-`delegate_task`, again only after an error or user-named provider change. Verify
-the requested providers are runnable and every requested model/option supported.
-Defaults are selections too: report unavailable settings without substitution or
-a fallback mechanism. Resolve incompatibilities before starting dependent work.
-
 Choose the host-required fresh-agent mechanism: native delegation only when the
 provider, model, options, and lifecycle qualify; T3 `delegate_task` for user-asked
 settings, another provider, background work, or when requested by name. Native
-Codex uses `fork_turns: none`. T3 supplies only `task`; use `role: implementation`,
-the resolved provider/model in `target`, and options in `target.options` (Codex's
-current Extra High option is `reasoningEffort: "xhigh"`, subject to capabilities).
+Codex uses `fork_turns: none`. T3 supplies only `task`. Use `role: implementation`
+with the **reconciler** selection in `target`.
 Do not substitute an inline skill call or configuration change for fresh context.
 A configured next-run model is not evidence that the active model changed.
 
@@ -65,8 +59,8 @@ to the original implementation conversation:
   merge base/`B`, PR/head/base identities when applicable, publication ref/`R`,
   observation times, strategy constraints, and workspace ownership.
 - Exact authorization and conditions for local changes, history updates, commits,
-  ref transfer, and publication; setup/access/browser requirements; independently
-  resolved role settings and bounded review policy. Pass the caller's remaining
+  ref transfer, and publication; setup/access/browser requirements; resolved
+  reconciler, reviewer and round settings and review policy. Pass the caller's remaining
   budget rather than creating an extra allowance inside a larger workflow.
 
 Keep implementation history separate from requirements. The worker can inspect
@@ -76,12 +70,14 @@ to the caller before dependent changes.
 ## Independent review
 
 The worker dispatches each review fresh with `role: review`, shared access to the
-actual result including uncommitted files, and the independently resolved reviewer
-selection. Explicitly assign read-only review with no further delegation. In T3,
-every review/recheck uses a new `delegate_task`; resolve an explicit reuse request's
-conflict before dependent work. Native review requires a context without history.
+actual result including uncommitted files, and the saved [reviewer selection](models.md)
+for that attempt in `target`. Assign read-only review without further delegation.
+Include that selection and require active provider, model and option verification
+before review. In T3 use a new `delegate_task` for every review and recheck.
+Resolve an explicit reuse request's conflict before dependent work. Native
+review requires a context without history.
 
-Give the reviewer only the authoritative intent/acceptance criteria, repository
+Alongside the assigned settings, give only the intent/acceptance criteria, repository
 rules, required validation/access, and neutral source/target/base and result snapshot
 metadata. Exclude worker reports, claimed checks, rationales, previous findings or
 verdicts, and implementation conversation. Reviewers independently inspect the

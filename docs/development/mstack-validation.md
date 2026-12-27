@@ -1,10 +1,33 @@
 # mstack validation
 
+## Role models
+
+Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
+repository root. All 51 cases passed on Node 24.21.0. The nine
+[model checks](../../tests/mstack-models.mjs) use the
+[selection tables](../../skills/development/execute-task/references/models.md)
+and [README example](../../README.md#choose-role-models). They also verify
+that standalone reconciliation carries the same rules.
+
+The simulation supplied Codex and Claude catalogs, file contents and saved
+records. It counted zero planner lookups, one at task readiness, one for a
+whole stack and one for standalone reconciliation. Recovery reused saved
+roles after a file edit. A new task picked up the edit. Cases covered
+role-specific settings, explicit changes, round expiry, option resets,
+provider switches and invalid input.
+
+Static [walkthroughs](linear-task-workflow.md#verification-cases) traced
+the Linear and PR callers, stack recovery, dispatch eligibility and active
+settings checks. These checks do not establish live file access, model
+activation, delegation or cross-provider availability. The separate offline
+engine suite passed 30 scenarios using simulated agent replies and stubs
+for interactive services.
+
 ## Single-task startup
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 41
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 42
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
@@ -14,7 +37,7 @@ and [short message](../../skills/development/execute-task/references/continuatio
 They simulate
 handoff and launch, lost replies, destination checks, one start in the bound
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
-Linear. The Workflow engine suite below was not rerun for this skill change.
+Linear.
 
 | Simulated request or condition | Expected outcome |
 | --- | --- |
@@ -29,7 +52,7 @@ Linear. The Workflow engine suite below was not rerun for this skill change.
 
 ### Request to link
 
-One offline run of `Implement TEST-7 in a new thread` produced a 712-character
+One offline run of `Implement TEST-7 in a new thread` produced an 803-character
 message. The simulated planner selected metadata, checked eligibility,
 ownership, permission and binding, built the message, rechecked ownership,
 launched and returned the link. Times below are elapsed milliseconds from
@@ -37,10 +60,10 @@ the simulated request, measured with Node's monotonic clock.
 
 | Request | Launch call | Acknowledgment | Link returned | Destination reached Workflow start |
 | --- | --- | --- | --- | --- |
-| 0 | 0.50 | 20.52 | 21.02 | 122.02 |
+| 0 | 0.64 | 22.82 | 23.06 | 124.27 |
 
-The simulated host took 20.02 ms (20 ms injected delay). The rest of the
-fixture took 1.00 ms through link return. Destination intake remained suspended
+The simulated host took 22.18 ms (20 ms injected delay). The rest of the
+fixture took 0.88 ms through link return. Destination intake remained suspended
 until 100 ms after the link. The test asserts ordering, independent of clock
 speed. These measurements exclude real model, Linear, Git and T3 costs.
 

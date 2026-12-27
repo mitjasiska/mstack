@@ -54,16 +54,12 @@ Report blockers in that thread, preserving the original binding.
 
 ## Role settings
 
-- Read `orchestrator_capabilities` once per thread before its first delegation,
-  again only after an error or user-named provider change. Resolve Codex Astra
-  (`gpt-6.3-astra`) for implementation and Sol (`gpt-6.2-sol`) for review, both
-  `reasoningEffort: xhigh`, unless overridden. Verify actual provider IDs, model
-  IDs and options in the host catalog. Record explicit/default provenance,
-  compatible unrelated options and any per-round review choices (then revert
-  to the resolved review default). Use provider defaults for unspecified options
-  on provider switches. No silent substitution. In mstack the orchestrator
-  keeps its own selection. [Skill discovery](https://learn.chatgpt.com/docs/build-skills)
-  does not select a runtime model.
+- Follow [role models](models.md) at first readiness. Save implementer,
+  reviewer, reconciler and round choices in the task brief. Use the original
+  thread selection, including on a [new-thread launch](continuation.md#new-thread).
+  Recover this record for every continuation or settings change. Pass the
+  applicable selection to each worker and retain it for any later PR repair
+  or reconciliation.
 - Resolve “rounds”, “loops” and “passes” to one positive integer review cap
   for this task, default five. Resolve ambiguous or invalid limits here.
   Use fresh independent reviewers every round. Migrate old default reuse to fresh,
@@ -139,7 +135,8 @@ untracked, verified or user-skipped starts.
    including any parent edits as context, sequentially. Every correction needs
    fresh review. Never classify material work as small to bypass the writer.
 4. **Review** — use a new `delegate_task` with role `review`, the same shared
-   isolation, async mode and this step's key and selections. Supply the original
+   isolation, async mode and this step's key. Set `target` from the saved reviewer
+   for this attempt under [role models](models.md). Supply the original
    [review brief](roles.md#reviewer), including prior findings and objections
    where T3 requires them. No inherited conversation. Verify current HEAD, diff
    since base, index, relevant untracked content and specification before and

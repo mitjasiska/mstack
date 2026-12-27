@@ -53,8 +53,10 @@ The launch message carries:
   with execution history separated; installed skill/instruction locations.
 - Expected project/repository/branch, pinned creation SHA `T`, fetched integration
   ref/time, predecessor evidence, and setup/access/browser requirements.
-- Requested and resolved role settings, reviewer policy, remaining review/recovery
-  budgets, authorization text/conditions, and pending/verified Linear start state.
+- Saved role record including the independent reconciler and review rounds.
+  Only the item's implementer sets the launch `modelSelection`. Carry reviewer
+  policy, remaining review/recovery budgets, authorization text/conditions,
+  and pending/verified Linear start state.
 - Assignment to follow `execute-task` as main implementer in the already attached
   worktree, verifying T3/Git/base/setup and actual active model/options before edits.
   The launch receipt establishes the task association for direct tasks as well as

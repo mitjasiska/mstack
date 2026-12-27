@@ -59,7 +59,7 @@ destination may [start once](orchestration.md#start-once).
   Apply both [permission decisions](orchestration.md#preflight) to the original
   request and answers. **Readiness** includes the [Workflow and role checks](orchestration.md#execution-readiness).
   The new-thread planner needs only launch support. Defer full intake,
-  model selection, role defaults, Workflow listing and definition checks.
+  personal settings, role resolution, Workflow listing and definition checks.
 
 ## Find its owner first
 
@@ -173,6 +173,7 @@ its original caller and must compete again before dispatch.
   },
   "t3_thread_launch": {
     "projectId": "<projectId>", "clientRequestId": "<clientRequestId>",
+    "modelSelection": "<starting>",
     "title": "<title>", "generateTitle": false, "message": "<message>",
     "workspaceStrategy": {
       "type": "worktree", "branch": "<branch>", "baseRef": "<baseRef>", "startFromOrigin": "<startFromOrigin>"
@@ -188,8 +189,13 @@ its original caller and must compete again before dispatch.
   When it accepts a continuation prompt, include the recorded brief there too.
   Call `t3_worktree_handoff` last and end the turn. Continue only at the destination.
 - **New thread** — launch one ordinary visible thread with the
-  [short message](continuation.md#new-thread). Inherit orchestrator settings,
-  preserving explicit selections for verification. Omit `workflowRun`.
+  [short message](continuation.md#new-thread). Pin the initiating selection
+  as `starting` in both arguments and message. Use the inherited instance,
+  model and full options from the original request, in T3
+  `{instanceId, model, options}` form. Convert `{id, value}` lists to option
+  maps, preserving booleans. Reuse session evidence or batch
+  read-only `t3_thread_configure` with identity checks. Resolve any uncertainty
+  before launch. Keep role overrides separate and omit `workflowRun`.
   Leave the planner's title, checkout and model intact and available.
   [Handle the acknowledgment](#launch-result) immediately.
 
