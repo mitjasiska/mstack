@@ -78,7 +78,8 @@ implementation work; an agent implementation needs an explicitly revised scope.
 
 ## Pass a task brief to the executor
 
-Locate and read the installed `execute-task` and its bundled task-brief contract.
+Locate the installed `execute-task`. Reuse its complete, current instructions
+in this task conversation or read them if needed. Read its bundled task-brief contract.
 Confirm its references remain readable after restart and to the reviewer; a copy only
 in the old checkout is insufficient. Report missing/ambiguous installation without
 installing, replacing, or falling back to `execute-linear-issue`.

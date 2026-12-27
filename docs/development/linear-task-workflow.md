@@ -185,6 +185,13 @@ user changes apply prospectively within the existing budget.
 The [orchestration contract](../../skills/development/execute-task/references/orchestration.md)
 owns settings, requests, receipts and recovery. T3 agent steps address the existing
 visible task thread. That orchestrator owns the [workers](../../skills/development/execute-task/references/roles.md).
+
+Load the installed executor and contract once in that conversation, counting
+intake. Reuse each while complete and current in context. After context loss
+or a change, [restore the affected instructions](../../skills/development/execute-task/references/orchestration.md#one-operation-per-turn)
+before acting or stop safely. Every step still checks the brief, latest user
+directions, task and worktree ownership, active step, Git and prior effects.
+
 The implementer receives corrections in the same shared child thread. A follow-up
 can have a new task ID. A fresh reviewer inspects the full change with the writer
 idle. Preserve independent judgment by keeping implementation reports and the
@@ -473,7 +480,9 @@ Walk through the relevant cases when changing the skills:
 | Pause on a completed operation then resume | Signal the named hold once. The next phase uses the accepted snapshot and current total. |
 | Stop or pause coincides with stale content, a dispute or a blocker | Retain both conditions. Resolving the technical issue alone leaves the user control in force. |
 | Existing stack task or PR repair invokes executor contracts | Keep the inline main-thread loop, verify actual model activation after continuation, and retain the caller’s scope and remaining budget without Workflows. |
-| Context cleared while child finishes | Recover the active dispatch from T3, verify the existing result and diff and answer the live output request. On rejection reuse that result on correction. |
+| Intake through implementation, review, correction and finish with unchanged instructions in context | Load each file once in the task conversation. Check current directions, ownership, step, Git and prior effects on every turn. |
+| Compaction, interruption or resume leaves one or both instructions missing, partial or stale | A past read alone is insufficient. Restore only affected instructions before acting. If unavailable, report the gap and preserve pending work and review counts without dispatch, edits or delivery. |
+| Context cleared while child finishes | Restore the instructions, recover the active dispatch from T3, verify the existing result and diff and answer the live output request. On rejection reuse that result on correction. |
 | Missing or ambiguous issue identifier | Ask before thread/workspace changes. |
 | Linear access unavailable | Stop the Linear adapter; authoring can return a draft. Direct execute-task input remains usable. |
 | Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |

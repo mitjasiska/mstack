@@ -101,8 +101,18 @@ t3 workflow show "$run" --json
 
 ## One operation per turn
 
-Recover the checkpoint, brief and latest user inputs. Verify this project, task,
-thread, Git root, branch, ancestry, setup, selection and ownership before acting.
+Apply the [orchestrator instructions](../SKILL.md#orchestrator-instructions) on every turn,
+including completion wakes and output corrections. After compaction,
+interruption or resume, check that both texts remain in context and apply
+to this installation. A summary or logged read alone is insufficient.
+If either text is missing, partial, changed or in doubt, restore just that
+text before acting. Use the verified installed `executor` path for `SKILL.md`
+and resolve `references/orchestration.md` from its directory. If recovery
+fails, preserve pending work and counts, report the blocker and stop.
+
+Recover the checkpoint as data. Check the brief and latest user inputs. Verify
+the active run and step, project, task, thread, Git root, branch, ancestry,
+setup, selection, ownership and prior effects before acting.
 Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
 tracked implementation. Observe existing work before any write. Read the
 [role contracts](roles.md) before dispatch.
@@ -220,8 +230,9 @@ No automatic context resets.
 
 ## Recover
 
-Read `show`, the exact store entry, task-thread messages and activity, Git and
-pending output requests. Recover original instructions, latest decisions, any
+Apply the [per-turn checks](#one-operation-per-turn). Read `show`, the exact
+store entry, task-thread messages and activity, Git and pending output
+requests. Recover the original user request, latest decisions, any
 launch/send receipts and worker state. Check completed results via child history
 or `task_status` after completion. A dispatch key alone cannot prove absence
 across sessions. Reconcile worker, actual diff, spec, user controls and budget

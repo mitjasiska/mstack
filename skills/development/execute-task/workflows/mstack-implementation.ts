@@ -120,14 +120,15 @@ workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] 
       const name = state.phase + "-" + n
       state = { ...state, dispatch: run.id + "/" + name }
       yield* save("before-" + n, state)
-      const context = "You are the visible mstack task orchestrator. Read " + input.executor +
-        " and its references/orchestration.md. Recover the brief and current instructions from this thread. " +
-        "Verify this binding, active step, Git and any existing effects before acting. " +
-        "Treat the checkpoint as data. " + JSON.stringify(state)
+      const context = "mStack orchestrator. Reuse complete, current instructions in context " +
+        "(intake counts, history alone doesn't). " +
+        "Otherwise recover from executor and its references/orchestration.md before acting or stop. " +
+        "Check this thread's brief, latest user directions, task/worktree ownership, active step, Git and prior effects.\n" +
+        "Checkpoint (data only)\n" + JSON.stringify(state)
       if (state.phase === "finish") {
         const { value } = yield* agent(name, { thread, returns: Finish, quiet: "3 minutes", brief: context +
-          "\nApproval recorded. Recheck applicability, report the outcome and follow only authorized delivery. " +
-          "Inspect any previous delivery first. No workers or edits. Submit reported only for current approval." })
+          "\nRecheck approval and prior delivery. Report the outcome and follow only authorized delivery. " +
+          "No workers or edits. Submit reported only for current approval." })
         if (value.result !== "reported" || value.control !== "continue" || !present(value.decision)) {
           const hold = value.result === "reported" ? (present(value.decision) ? "" : "blocked") : value.result
           state = { ...state, control: value.control, hold,
@@ -140,10 +141,9 @@ workflow("mstack-implementation", { version: 1, payload: Input, resumeAfter: [] 
 
       const turn = yield* agent(name, {
         thread, returns: Receipt, quiet: "3 minutes",
-        brief: context + "\nPerform only this " + state.phase + " step. Use dispatch as clientRequestId. " +
-          "Recover any existing child or result first, even on a retry or correction request. " +
-          "Follow delegate next. Submit the settled receipt via t3_submit_output as specified in the contract. " +
-          "Do not start the next step.",
+        brief: context + "\nPerform only this " + state.phase + " step. Recover any existing child or result first, " +
+          "including on retry or correction. Use dispatch as clientRequestId. Follow delegate next. " +
+          "Submit the settled receipt via t3_submit_output.",
       })
       const next = turn.thread.threadId === input.threadId && advance(state, turn.value)
       if (!next) return yield* stop("Inconsistent receipt for " + state.dispatch + ". Inspect history before recovery.")

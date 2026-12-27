@@ -50,7 +50,8 @@ a prompt argument. Include the following.
   Carry tracker identity, user status constraint and pending/verified/skipped
   start outcome only when tracked.
 - Assignment to be the **visible orchestrator of this already requested task**
-  in this thread. Read the executor, [verify the destination](workspace.md#verify-at-the-destination)
+  in this thread. [Reuse or restore the instructions](../SKILL.md#orchestrator-instructions),
+  [verify the destination](workspace.md#verify-at-the-destination)
   and continue through [start once](orchestration.md#start-once).
   The workflow owns sequencing here.
   Once attached, skip both creation tools. Only the orchestrator performs

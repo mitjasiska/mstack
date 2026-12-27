@@ -1,10 +1,11 @@
 // Run with Node 24 and a prepared T3 v0.1.17 source tree (see mstack-validation.md).
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
-import { resolve } from "node:path"
+import { dirname, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-if (!process.argv[2]) throw new Error("Usage: node tests/mstack.mjs <T3 source root>")
+if (!process.argv[2]) throw new Error("Usage: node tests/mstack.mjs <T3 source root> [scenarios to print...]")
 const grader = resolve(process.argv[2], "evals/workflow-authoring/grade.ts")
 const { grade } = await import(pathToFileURL(grader))
 const Effect = await import(pathToFileURL(createRequire(grader).resolve("effect/Effect")))
@@ -12,19 +13,54 @@ const workflow = "mstack-implementation"
 const source = fileURLToPath(new URL("../skills/development/execute-task/workflows/" + workflow + ".ts", import.meta.url))
 const input = {
   project: "project", task: "task", threadId: "visible", tree: "/work", branch: "task",
-  base: "ab".repeat(20), executor: "/skills/execute-task/SKILL.md", brief: "message-1",
+  base: "ab".repeat(20), executor: resolve(dirname(source), "../SKILL.md"), brief: "message-1",
+}
+
+function inspectPrompt({ prompt, origin: { runId, step } }) {
+  const [rules, marker, data, action, ...extra] = prompt.split("\n")
+  assert.equal(marker, "Checkpoint (data only)")
+  assert.deepEqual(extra, [])
+  assert.match(rules, /Reuse .*complete.*current.*context.*intake counts.*history alone doesn't/)
+  const recovery = rules.match(/Otherwise recover from executor and its (\S+) before acting or stop/)
+  assert.ok(recovery, "Missing conditional recovery or safe stop")
+  assert.doesNotMatch(rules + action, /\b(?:re)?(?:read|load)\b|SKILL\.md/i)
+  assert.match(rules, /brief, latest user directions, task\/worktree ownership, active step, Git and prior effects/)
+  const state = JSON.parse(data)
+  for (const [key, value] of Object.entries(input)) assert.equal(state[key], value)
+  assert.equal(state.dispatch, runId + "/" + step)
+  assert.equal(state.phase, step.split("-")[0])
+  if (state.phase === "finish") {
+    assert.match(action, /approval.*prior delivery.*only authorized delivery/)
+  } else {
+    assert.ok(action.includes("only this " + state.phase + " step"))
+    assert.match(action, /existing child or result first/)
+  }
+  return { state, reference: recovery[1] }
 }
 
 function scenario(name, replies, expected, options = {}) {
   const turns = []
   const effects = new Map()
-  let interrupted = false
+  let interrupted
   let late = false
   return {
     name,
-    agent({ origin: { runId, step }, thread, launch }) {
+    agent(turn) {
+      const { origin: { runId, step }, thread, launch } = turn
       assert.equal(thread, input.threadId)
       assert.equal(launch, undefined)
+      // T3 supplies its own output-correction message after a missing receipt.
+      const prompt = turn.key.includes("/correct/") ? undefined : inspectPrompt(turn)
+      if (step === options.interrupt && interrupted) {
+        // Simulate losing both texts. Locate the fixtures using only the resumed prompt.
+        const { state, reference } = prompt
+        assert.ok(readFileSync(state.executor, "utf8").includes("](" + reference + ")"))
+        assert.match(readFileSync(resolve(dirname(state.executor), reference), "utf8"), /^## Recover$/m)
+        assert.deepEqual(state, interrupted)
+        assert.equal(state.used, expected.used - 1)
+        assert.deepEqual(state.open, expected.pending ?? [])
+        assert.ok(effects.has(state.dispatch))
+      }
       if (step.startsWith("finish-")) {
         return { output: { result: options.finish ?? "reported",
           control: options.finishControl ?? "continue", decision: "handback" } }
@@ -43,7 +79,7 @@ function scenario(name, replies, expected, options = {}) {
         })
       }
       if (step === options.interrupt && !interrupted) {
-        interrupted = true
+        interrupted = prompt.state
         return { ending: "stopped", detail: "interrupted" }
       }
       if (step === options.late && !late) {
@@ -103,6 +139,9 @@ function scenario(name, replies, expected, options = {}) {
       const finish = options.finish || (!expected.phase && !expected.status)
       assert.equal(world.turns.length, replies.length + Number(!!options.interrupt) +
         Number(!!options.late) + Number(!!finish))
+      if (process.argv.includes(name, 3)) {
+        for (const turn of world.turns) console.log(turn.origin.step, "\n" + turn.prompt)
+      }
       return []
     }),
   }
@@ -139,6 +178,8 @@ const scenarios = [
   scenario("review blocked after dispatch", [{}, { result: "blocked" }],
     { turns: "IR", used: 1, phase: "review", hold: "blocked" }),
   scenario("interrupted review", [{}, {}], { turns: "IR", used: 1 }, { interrupt: "review-2" }),
+  scenario("interrupted re-review", [{}, changes, {}, fixed],
+    { turns: "IRIR", used: 2, pending: ["F1"] }, { interrupt: "review-4" }),
   scenario("late child result", [{}, {}], { turns: "IR", used: 1 }, { late: "review-2" }),
   scenario("forgotten finding", [{}, changes, {}, { resolved: [] }],
     { turns: "IRIR", used: 2, phase: "review", hold: "blocked", open: ["F1"] }),
