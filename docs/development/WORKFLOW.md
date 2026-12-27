@@ -70,10 +70,12 @@ moves to an isolated T3 worktree by default.
 
 “In a new thread” keeps the planner available. For a Linear specification
 use the [six launch checks](linear-task-workflow.md#single-task-routing).
-One metadata read covers identity, eligibility and progress. Check ownership
-once, including pending attempts, and resolve any related workspace or remote
-branch before launch. Send a short request with the original wording,
-constraints, base evidence and any irreplaceable local context. Return
+Overlap the metadata read for identity, eligibility and progress with T3
+and Git checks. Resolve related worktrees and local or remote branches.
+When the host supports conditional batches, record the intent, read ownership
+once and launch in the same batch only on an exact, uncontested result.
+Keep that order when separate calls are needed. Send a short request with
+the original wording, constraints, base evidence and irreplaceable local context. Return
 the link on T3 acknowledgment. The destination retrieves
 the full specification, resolves roles, checks Workflow readiness and reports
 blockers or confirms the start there.

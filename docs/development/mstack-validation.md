@@ -9,7 +9,7 @@ review limits.
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 73 cases passed on Node 24.21.0. The 13
+repository root. All 77 cases passed on Node 24.21.0. The 13
 [settings checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and README examples for [models](../../README.md#choose-role-models) and
@@ -43,15 +43,15 @@ activation, delegation or cross-provider availability.
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 60
+Run `node --test tests/mstack-routing.mjs` from the repository root. All 64
 [offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
-use the executor's [permission decisions](../../skills/development/execute-task/references/orchestration.md#preflight) and
+use the executor's [permission decisions](../../skills/development/execute-task/SKILL.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
 Fixtures supply interpreted intent and host requirements. They also use
-the [Linear metadata selection](../../skills/development/start-linear-issue/SKILL.md#choose-the-read)
-and [short message](../../skills/development/execute-task/references/continuation.md#new-thread) templates.
-They simulate
-handoff and launch, lost replies, destination checks, one start in the bound
+the [Linear metadata selection](../../skills/development/start-linear-issue/SKILL.md#choose-the-read),
+[launch batches, guard and Linear message](../../skills/development/execute-task/references/launch.md)
+and [direct message](../../skills/development/execute-task/references/continuation.md#new-thread).
+They simulate handoff and launch, lost replies, destination checks, one start in the bound
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
 Linear. The [workflow walkthroughs](linear-task-workflow.md#verification-cases)
 also traced verification of landed changes, explicit local and stacked bases,
@@ -65,7 +65,7 @@ main-thread tasks. These were static checks.
 | Add “in a new thread” | Send a short message and return the link while full intake is suspended. A repeat keeps the owner. |
 | Current-thread rename or separate launch, followed by recovery | Display `mStack · TEST-7` or `mStack · Implement DAO` exactly once. Reuse the binding after a manual rename or issue title edit and preserve a separate planner. |
 | Started or later active issue | Reuse a verified owner. Reconcile missing ownership without creating a checkout. |
-| Existing issue worktree or local or remote branch | Resolve the association first. Hold on incomplete evidence. |
+| Existing issue worktree, local or remote head, exact or slash-prefix collision in either direction | Resolve the association first. Hold on incomplete evidence. |
 | Add a tracker to existing direct work | A repeat by UUID finds the direct owner, including a Backlog issue with status writes excluded. Pending attempts and lost replies require recovery. |
 | Competing planners, missing acknowledgment or launch failure | Yield to a pending attempt, reconcile unknown effects and distinguish failure from acknowledgment. |
 | Launch or handoff settles without creating anything | Retire just that attempt. A later request on either route faces fresh gates and yields to any new active intent or owner. Preserve partial effects. |
@@ -91,7 +91,7 @@ tool schemas showed these boundaries.
   simultaneous attempts before any branch exists.
 - Disabled Workflows prevent both store operations. With Workflows enabled,
   store `set` replaces a key unconditionally and `list` reads a prefix.
-  The [launch procedure](../../skills/development/execute-task/references/workspace.md#one-owner-check)
+  The [launch procedure](../../skills/development/execute-task/references/launch.md#one-owner-check)
   writes a distinct entry per attempt before one read on the same server.
   The Workflow's idempotency key and [atomic checkpoint](../../skills/development/execute-task/workflows/mstack-implementation.ts)
   protect run ownership only once the destination starts it.
@@ -120,21 +120,66 @@ remain unverified.
 
 ### Request to link
 
-**The under-10-second live target remains open.** Live measurement was
-deferred. The earlier DEV-231 observation reported 50.6 seconds to the link,
-45.6 seconds to thread creation and 18 planner calls, including six thread
-listings. The revised offline test checks ordering only. It returns the
-link at acknowledgment while destination intake is suspended, without
-measuring model, Linear, Git or T3 latency.
+**Historical live baseline.** The DEV-235 launch after DEV-232 took **36.865 s**
+on T3 0.1.18 at `9a5d694` with Codex Astra at xhigh. The planner requested
+four instruction files totaling 44.7 KB and sent 1,310 characters. The earlier
+DEV-231 observation was 50.6 s to the link, 45.6 s to creation and 18 planner
+calls, including six thread listings.
 
-For a future trial use a fresh, user-designated eligible issue and an isolated
-repository under normal Git and T3 conditions. Record the T3 version, model,
-exact request, planner calls with start and end times, launch dispatch,
-acknowledgment, first response containing the correct link and destination
-outcome. Measure from the request to that response. Separate launch time,
-overlapping tool waits, approvals, other planner time and unknowns. Verify
-the owner, original base, worktree, Workflow and worker identities and counts
-on repeats, simultaneous starts in separate sessions and lost replies.
+| DEV-235 event, 2026-12-27 UTC | Time | Since previous event |
+| --- | --- | --- |
+| User request | 01:42:53.251 | — |
+| Round 1, initial checks complete | 01:43:05.770 | 12.519 s |
+| Round 2, ownership complete | 01:43:15.612 | 9.842 s |
+| Round 3, T3 acknowledged launch | 01:43:25.881 | 10.269 s |
+| First response containing the correct link | 01:43:30.116 | 4.235 s |
+
+These intervals include time between calls. Launch itself took 187 ms.
+About 31.8 s fell outside recorded calls, including 10.3 s before the first
+observed check. The trace cannot separate generation, provider latency and
+other overhead or recover every individual wait.
+
+**Revised offline path.** The [routing fixture](../../tests/mstack-routing.mjs)
+counts 17,862 UTF-8 bytes for the two skill entries and launch guide.
+The planner skips full intake, general workspace routing, continuation and
+orchestration documents on an ordinary start. The common permission decision
+lives in the executor entry. The synthetic message is 873 characters with
+the original selection, a remote base and request-based grants. It uses
+the tracker UUID once and leaves out empty context. Actual IDs, user wording,
+permission evidence and local content vary. The fixture uses synthetic IDs
+and content throughout.
+
+Count one round per batch returning control to the model, including any
+separate instruction load. The simulation assumes a host that can chain calls
+and conditionally dispatch in the same batch.
+
+| Round | Calls and waits on a fresh eligible issue |
+| --- | --- |
+| 1. Inputs | Overlap missing planner reads, one Linear `RetrieveEntities`, Git worktrees and local heads, live `ls-remote --symref` for HEAD and branches, and needed T3 thread, selection and project reads. Chain lookups that need an ID or remote. Wait for all evidence including target, setup, permissions and base before any intent. |
+| 2. Dispatch | Validate the derived branch with `git check-ref-format`. Await `t3 workflow store set`, then `list` on the same server. Only a complete, exact single-entry readback permits `t3_thread_launch` in this batch. Return its matching link immediately, with Workflow start unconfirmed. |
+
+This removes the model turn between ownership and launch. The write must
+precede the read for contenders to see each other. Dispatch must wait for
+the read to exclude another owner, pending attempt or direct association.
+The offline cases rejected absent, altered and extra entries and returned
+the matching link while destination intake was suspended. Branch checks,
+network waits and generating the reply still cost time. Cold skill discovery,
+missing conditional tooling, approvals, dependencies or ambiguous results
+can require extra rounds. Keep the initiating model and effort. No separate
+planner override was authorized. The trace gives no reason to introduce
+a custom launcher or change T3.
+
+**Timing deferred to normal mStack use.** DEV-237 has no live acceptance
+trial or fixed time limit. No live speedup has been established. For a
+comparable observation use a fresh user-designated eligible issue in an
+isolated project. Record versions, Git conditions, provider, model and options,
+exact request, instruction and message sizes, calls grouped by round with
+start/end times, launch dispatch, acknowledgment and destination outcome.
+Measure from request to first response with the correct link, excluding
+progress messages as endpoints. Count overlapping waits once, separate
+approvals and gaps, and compare with 36.865 s, explaining differences and
+uncertainty. On repeats, contention or lost replies check owner, base,
+worktree, Workflow and worker identities and counts.
 
 ### Live comparison pending
 

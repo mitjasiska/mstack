@@ -87,15 +87,16 @@ applies only to the orchestrator. Child threads keep names like `Implementer`,
 
 **A launch acknowledgment means T3 accepted the request.** The planner returns
 the link while the task thread prepares. Look there for blockers and confirmation
-that the Workflow started. The [under-10-second goal](docs/development/mstack-validation.md#request-to-link)
-for a fresh Linear launch still needs a live measurement.
+that the Workflow started. The [timing record](docs/development/mstack-validation.md#request-to-link)
+separates the earlier live baseline from the revised offline checks.
 
-For an explicit new thread with a Linear issue, the planner reads metadata
-once for identity, eligibility and progress. It checks for an owner even in
-Backlog, looks for related worktrees and local or remote branches, and
-verifies the repository, base and permissions including automatic setup.
-It returns an existing owner's link or reports a pending launch. In Progress
-or later work with unclear ownership stays on hold.
+For an explicit new thread with a Linear issue, the planner overlaps one
+metadata read for identity, eligibility and progress with T3 and Git checks.
+It checks worktrees, local and live remote branches, repository, base and
+permissions including automatic setup. Even in Backlog it checks ownership.
+Where the host supports conditional calls, a second batch records the attempt,
+reads it back and launches only if it stands alone. An existing owner keeps
+the task. Pending attempts and unclear In Progress work require resolution.
 
 The destination receives your request, constraints, base evidence and any
 essential local context. It reads the full issue and repository guidance,
@@ -123,7 +124,7 @@ for tested scenarios and live coverage.
 
 Repeating a start uses the existing owner and original base, even after a
 title change or a different thread request. For tracked work, planners
-record [individual launch attempts](skills/development/execute-task/references/workspace.md#one-owner-check)
+record [individual launch attempts](skills/development/execute-task/references/launch.md#one-owner-check)
 in T3's native store before creating a checkout. This requires access to the
 same store. Competing attempts can both pause for recovery. A lost reply
 alone never authorizes another launch. A new task needs an unattached

@@ -3,33 +3,7 @@
 Existing PR review/repair and earlier main-thread loops use
 [inline execution](inline.md). They share the role settings and reviewer titles below.
 
-## Preflight
-
-Check permission before renaming, preparing a workspace or starting work. Use the user's
-original words and answers for this task. Check the chosen route separately.
-“In a new thread” selects only that location. Apply higher-priority host
-instructions to **Workflow** and **delegation** independently. Use the first
-matching row for each.
-
-| First match | Result | Meaning |
-| --- | --- | --- |
-| Prohibited | Stop | The user or host forbids this action, including a refusal. |
-| Explicit grant | Satisfied | The user expressly requested or approved this action as required by the host. |
-| Implement command + User request suffices | Satisfied | The host accepts the user's [direct command](../SKILL.md#choose-the-entry-point) as a request for this action. |
-| No grant required | Satisfied | The host permits this action without a separate request. |
-| Default | Missing | The host requires more than the shorthand, acceptance is unclear, or no applicable grant exists. |
-
-With both satisfied, proceed without confirmation. If otherwise ready and
-permission is missing, explain the host limitation and ask **once** for only
-the missing actions together. If both are missing, ask “May I run the mStack
-Workflow with an implementation delegate and fresh review delegates for this
-task?” Keep the chosen route and wait for the answer. Carry the original words,
-restrictions and answers through handoff, launch and recovery. If confirmation
-was required, report confirmation-free startup as unverified.
-
-On refusal, a pending answer or any failed check, explain the specific gap
-and stop before dependent actions. Never change settings, switch routes,
-create a worktree in the shell or fall back to inline execution or fewer roles.
+Check [permissions](../SKILL.md#preflight) before rename, workspace changes or startup.
 
 ## Execution readiness
 
@@ -100,7 +74,7 @@ t3 workflow show "$run" --json
 
 - `key` is `mstack/v1/<project>/<task>`, each segment encoded with
   `encodeURIComponent`. Match the exact key in prefix results. Separate
-  [launch intents](workspace.md#one-owner-check) under `/intent/` belong
+  [launch intents](launch.md#one-owner-check) under `/intent/` belong
   to preparation. Resolve competing claims before starting. `thread` is the
   verified task thread ID. `run` is the returned workflow run ID.
 - `payload` is a JSON object with strings `project` (T3 ID), `task` (stable key),
