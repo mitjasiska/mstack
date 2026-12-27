@@ -62,9 +62,13 @@ implementation reports, validation claims, finding dispositions, and round count
 in the task thread. They are not part of the reviewer specification and must not be
 smuggled into it as acceptance criteria.
 
-The orchestrator receives both sections. Send the implementer the applicable
-instructions and evidence. Each reviewer receives the bounded independent
-[review brief](roles.md#reviewer), including any host-required recheck context.
+Keep [validation evidence](roles.md#validation-evidence) with the corresponding
+snapshots in task history. The orchestrator receives both sections. Send the
+implementer the applicable instructions and evidence. For each fresh
+[review brief](roles.md#reviewer), separate neutral check records from any
+host-required recheck context. Supply only the relevant output or a direct
+reference to it. Omit surrounding discussion and implementer browser results.
+Flag unverifiable coverage as a gap.
 
 For source changes, refresh through the adapter or actual document as appropriate.
 Record a revised specification and reconcile active work before dispatch; approval

@@ -31,8 +31,10 @@ dependency, Workflow receipts, separate writer or new task thread.
 4. Recover live or completed operations before retry, including pending setup,
    review, Git and publication results. Record task, branch, verified base,
    selections, phase, review IDs, attempts used/limit, snapshot and finding
-   dispositions in task history. Reuse an existing review and its completion
-   event. Preserve holds, exhausted limits and completed outcomes on resume.
+   dispositions in task history. Recover [check evidence](roles.md#validation-evidence)
+   and reassess it before reuse. Recheck affected behavior within the assignment.
+   Reuse an existing review and its completion event. Preserve holds,
+   exhausted limits and completed outcomes on resume.
 
 ## Execute within the assignment
 
@@ -45,9 +47,10 @@ dependency, Workflow receipts, separate writer or new task thread.
   review-only request skip edits and return the review result to the caller.
 - When review is required and budget remains, record the exact specification,
   HEAD, staged, unstaged and relevant untracked content. Dispatch only a fresh
-  [reviewer](roles.md#reviewer) in the shared checkout with verified settings
-  and no inherited conversation. In T3 use `delegate_task` with role `review`,
-  the [reviewer title](orchestration.md#delegate-titles) for this task's next
+  [reviewer](roles.md#reviewer) in the shared checkout with verified settings,
+  separate neutral check evidence and no inherited conversation. In T3 use
+  `delegate_task` with role `review`, the
+  [reviewer title](orchestration.md#delegate-titles) for this task's next
   attempt, shared isolation and the saved reviewer target/options. Check caller
   and host brief restrictions before dispatch. Resolve conflicts explicitly.
   Charge each dispatch once, including failures. Follow `next` and completion

@@ -118,7 +118,8 @@ For web tasks both roles exercise affected flows in a browser. The orchestrator
 weighs evidence, gives the implementer actionable corrections, and handles
 small fixes itself when required by T3.
 Rechecks carry the original brief and any host-required findings and objections.
-Reviewers establish their own evidence.
+[Validation handoffs](validation-handoffs.md) keep check output separate from
+implementation reports. Reviewers assess coverage independently and test gaps.
 
 The task thread accepts progress queries, scope changes, pauses and decisions
 while the Workflow waits quietly for the assigned delegate. A checkpoint and

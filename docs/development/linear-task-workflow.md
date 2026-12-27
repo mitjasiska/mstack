@@ -209,10 +209,11 @@ directions, task and worktree ownership, active step, Git and prior effects.
 Use [role titles](../../skills/development/execute-task/references/orchestration.md#delegate-titles)
 for new child threads only. The same `Implementer` handles readiness, implementation
 and corrections even when a follow-up has a new task ID. A fresh reviewer inspects
-the full change with the writer idle. Keep implementation reports and the parent
-conversation out of reviews. Include prior findings and objections as separate
-evidence when required by T3. The parent handles host-required small fixes only
-within a budgeted implementation step.
+the full change with the writer idle. Follow [validation handoffs](validation-handoffs.md)
+for focused checks, independent evidence assessment and reuse on resume.
+Keep implementation reports and the parent conversation out of reviews. Include
+prior findings and objections separately when required by T3. The parent handles
+host-required small fixes only within a budgeted implementation step.
 
 Resolve the [review limit](../../README.md#set-review-rounds) in the same lookup
 as role models. An explicit task total wins over the optional top-level
@@ -265,7 +266,8 @@ handoff, following the target repository's actual checks and review requirements
 `file-pr` owns final summary generation after implementation/corrections/review.
 Reports are inputs checked against the specification and final diff. Without a
 report, it reconstructs the purpose from the request, conversation, Git/code, and
-repository context, running applicable checks or reporting them as unverified.
+repository context. Verify results against publishable content, reuse unaffected
+coverage and run checks due here or needed for gaps. Report unverified items.
 Material ambiguity is resolved with a focused question; no report or review result
 is fabricated and no new review loop is introduced.
 
@@ -567,7 +569,7 @@ Walk through the relevant cases when changing the skills:
 | Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the full handoff brief or short launch message. |
 | Adapter reads comments with both decisions and implementation narrative | Retain authoritative specification decisions; keep narrative/history out of reviewer input. |
 | Direct task title changes on resume | Recover the stable task key and recorded branch association; preserve its workspace and budget. |
-| Fresh reviewer is about to start | Send original specification, constraints and neutral metadata plus host-required findings and objections on rechecks. Exclude reports and conversation history. |
+| Fresh reviewer is about to start | Send original specification, constraints, neutral metadata and verifiable check output. Separate host-required findings and objections on rechecks. Exclude reports, rationale, unsupported claims, prior verdicts and conversation history. |
 | Reviewer is assigned browser validation | Supply flows, environment/access requirements, and instruction pointers without implementer browser observations/results; each fresh reviewer exercises the flows independently. |
 | Host cannot provide a fresh reviewer context or requires inherited implementation discussion | Report the incompatibility before dispatch rather than claiming an independent review. |
 | Reviewer receives a contaminated brief | Return the boundary problem; the main agent may dispatch a new context within the remaining cap. Preserve consumed attempts. |

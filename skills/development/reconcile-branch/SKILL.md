@@ -104,11 +104,24 @@ not rerun a completed rebase/merge merely because its response was lost.
 
 ## Validate and review
 
-Run repository-required checks and focused tests of the combined behavior against
-the recorded `T`. Cover interactions and preserved outcomes on both sides, not
-only the lines resolving a conflict. For web behavior, exercise affected flows
-and carry browser/access requirements to independent review. Report actual
-results, pre-existing/infrastructure failures, and behavior left unverified.
+Run user and repository checks at the required stages, including mandatory
+full suites. Honor hooks and CI requirements. Choose the smallest additional
+set covering interactions and preserved outcomes on both sides against `T`.
+Test each correction and its interactions. Explain broader runs by requirement,
+failure or wider risk. For web behavior, exercise affected flows and carry
+browser/access requirements to independent review.
+
+On handoff and resume, inspect each result against the combined content and
+intent. Reuse verified, unaffected results across phases and equivalent commits.
+Recheck affected behavior for missing, incomplete or unreliable evidence or
+relevant changes to requirements, code, tests, dependencies, configuration,
+environment or target. Source-only passes cannot prove combined behavior.
+
+For each check identify the tested snapshot (including index, worktree and
+untracked content), `T`, command or scope, relevant environment, actual outcome
+and supporting output or accessible run. Distinguish new and reused results.
+Report failures including pre-existing or infrastructure problems, pending CI
+and unverified checks.
 
 Meaningful adaptations, including conflict resolutions affecting behavior, receive
 independent review under [the agent contract](references/agents.md). Retain any
