@@ -164,8 +164,8 @@ the confirmation-free path unverified.
 
 ### Reproduce the workflow checks
 
-The [scenarios](../../tests/mstack.mjs) use T3 Code v0.1.17's
-[workflow grader](https://github.com/pingdotgg/t3code/blob/v0.1.17/evals/workflow-authoring/grade.ts)
+The [scenarios](../../tests/mstack.mjs) use T3 Code v0.1.18's
+[workflow grader](https://github.com/pingdotgg/t3code/blob/v0.1.18/evals/workflow-authoring/grade.ts)
 with a temporary SQLite database per scenario. Use Node 24 and a prepared
 checkout of that release with its workspace dependencies available. Pass the
 path to the T3 source root.
@@ -177,7 +177,48 @@ node tests/mstack.mjs /path/to/t3code
 The grader loads the [actual definition](../../skills/development/execute-task/workflows/mstack-implementation.ts)
 and runs the engine, store and journal. Agent replies are simulated. No live
 provider, issue, project or server is needed. The development run used Node
-24.21.0 and Effect 4.2.0 with unrelated interactive services stubbed out.
+24.21.0 and Effect 4.2.2 with unrelated interactive services stubbed out.
+
+### Quiet delegate waits
+
+The v0.1.18 [thread adapter](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/workflows/WorkflowAgentThreads.ts#L270-L301)
+checks for owed output on the orchestrator thread. Its [agent step](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/workflows/workflowAgent.ts#L390-L425)
+accepts a turn without a return schema even if the delegate is still busy.
+The [named wait](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/workflows/workflow.ts#L571-L600)
+can consume an early signal. A [follow-up assignment](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/Orchestrator.ts#L12269-L12307)
+to a settled child gets its own task and completion wake.
+
+The [offline delegate cases](../../tests/mstack.mjs) keep simulated dispatches,
+edits, results and task-ID wakes outside the Workflow database. Effect's clock
+advanced four three-minute intervals each during readiness, implementation,
+review and correction. Each interval retained one named wait. The checkpoint,
+turns, delegate activity, accepted receipts and review count stayed unchanged.
+
+- A completion raced explicit recovery. After review the writer edited again.
+  The engine restarted before acknowledgment. At `assign-implement-3` it
+  rejected the first task and run IDs under the new dispatch key, including
+  a run first learned at settlement. The current assignment still succeeded.
+  Recovery reused its result after a lost wake. Two review results arrived
+  early, one stale and one current. T3 [keeps the first buffered value per ID](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/workflows/WorkflowStore.ts#L1749-L1768).
+  Distinct assignment identities kept the valid result available. Four
+  dispatches, two edits and five wakes produced four accepted receipts, two
+  charged reviews and one finish turn.
+- A readiness result preceded a new assignment with a pending run ID.
+  Stale buffered IDs and a reused run at settlement failed to release it.
+  The writer was interrupted after a partial edit. One recovery preserved
+  the edit and held the run with two accepted receipts and zero reviews.
+- With no readiness dispatch, three empty IDs admitted only `blocked` or
+  `incomplete`. An invalid `ready` left the settlement signal available.
+  Restart and a same-key retry kept the hold and usage at 1/3. Resolving
+  the blocker alone could not override pause or stop. After release a new
+  readiness step bound the simulated worker and run before implementation.
+
+The grader simulates the orchestrator, dispatch replies and wakes. Source
+inspection and static walkthroughs covered CLI signaling, immediate end-turn
+instructions, evidence checks, questions and steering. No isolated live fixture
+was designated. Actual notification delivery, provider behavior and live
+recovery on Windows and Linux remain unverified. A lost wake requires an
+event or explicit recovery in the task thread.
 
 ### Upgrade and replay
 
@@ -186,21 +227,25 @@ interrupt the first implementation. A second engine loads the same file
 and journal, retries the key without specifying a version and resumes the
 original run. The saved checkpoint and resumed prompt must agree. With no
 explicit limit, 0/5 and 1/5 advance through a correction to approval at 2/5
-and 3/5. An explicit 1/8 reaches 3/8. A fresh unversioned start uses version 2
-and holds at 1/1 when the reviewer requests changes.
+and 3/5. An explicit 1/8 reaches 3/8. A v2 review resumes on its original
+agent step. A fresh unversioned start uses v3 and holds at 1/1 when the
+reviewer requests changes.
 
 A separate offline upgrade check loaded the original file from `51c74fbc`
 for the first engine and the updated bundle for the second. All three cases
 and an explicit limit of five retained their counts and limits across restart.
+For the v3 upgrade, another check started the three v1 cases and the v2 review
+on the file from `d08d66c` and resumed all four with the new file. All passed.
 The regression suite itself needs no Git history.
 
 ### Orchestrator prompts
 
-All 45 offline scenarios passed. Append scenario names to print the actual
-engine prompts with their full JSON checkpoints.
+All 55 offline scenarios passed on v0.1.18 and in a compatibility run on
+v0.1.17 with Effect 4.2.0. Append scenario names to print the actual engine
+prompts with their full JSON checkpoints.
 
 ```sh
-node tests/mstack.mjs /path/to/t3code correction "interrupted re-review" "late child result"
+node tests/mstack.mjs /path/to/t3code correction "interrupted re-review" "v2 late child result"
 ```
 
 In `correction`, with two reviews allowed, the engine generated `implement-1`,
@@ -211,19 +256,15 @@ None requested an unconditional read. The JSON is omitted here.
 >
 > Checkpoint (data only)
 
-The correction, resumed review and finish prompts ended as follows.
-
-> Perform only this implement step. Recover any existing child or result first, including on retry or correction. Use dispatch as clientRequestId. Follow delegate next. Submit the settled receipt via t3_submit_output.
-
-> Perform only this review step. Recover any existing child or result first, including on retry or correction. Use dispatch as clientRequestId. Follow delegate next. Submit the settled receipt via t3_submit_output.
-
-> Recheck approval and prior delivery. Report the outcome and follow only authorized delivery. No workers or edits. Submit reported only for current approval.
+The implementation and review prompts identify the assignment and settlement
+gates for the [v3 handoff](../../skills/development/execute-task/references/orchestration.md#v3-handoff).
+Finish retains its structured output and prior-delivery checks.
 
 In `interrupted re-review`, the engine paused and reissued `review-4` after
 restart with the same dispatch, one settled review and open finding `F1`.
 To simulate lost context, the test read both source files using only the
 resumed prompt's paths before returning the existing simulated result.
-The run finished with two reviews counted. In `late child result`, T3 sent
+The run finished with two reviews counted. In `v2 late child result`, T3 sent
 its own output correction and the simulated worker result was reused.
 
 The [walkthroughs](linear-task-workflow.md#verification-cases) covered intake

@@ -210,6 +210,12 @@ file changes.
 
 ### Steer and resume
 
+While a delegate works, mStack waits for its completion notification.
+You can still ask questions or give instructions in the task thread.
+If a notification goes missing, “Resume this task” reconciles the current
+assignment with T3 history and reuses a finished result. An active assignment
+keeps its wait. When the evidence is inconclusive, mStack explains the gap.
+
 Use the task thread for progress and decisions. For example, say “Show the
 current step, review count and blockers”, “Pause after this operation”, “Stop
 now”, “Keep the API unchanged”, “Maximum 3 reviews total” or “Allow 2 more”.
@@ -367,11 +373,11 @@ available to the server.
    place the reviewed file in the server's workflows directory (normally
    `~/.t3/workflows`, subject to `T3CODE_HOME` and `T3CODE_WORKFLOWS`). Verify
    registration without errors and confirm `t3 workflow list --json` succeeds.
-   Keep the installed skill and active definition in sync. The file registers
-   both versions. For an upgrade, update the existing mStack file in place
-   so version 1 stays available exactly once. Preserve any unrelated definitions.
-   New runs use version 2. Existing runs keep their original version, task key
-   and budget, including the five-review fallback for version 1.
+   Keep the installed skill and active definition in sync. For an upgrade,
+   update the existing mStack file in place so each version registers once.
+   Preserve unrelated definitions. New runs use version 3 and named waits
+   for delegates. Versions 1 and 2 replay their original agent waits, task
+   key and budget, including the five-review fallback for version 1.
 3. Start through a skill. It verifies the destination before starting the run.
    The workflow continues that existing thread. Tracked starts need the shared
    store before workspace creation. On T3 0.1.18, disabling Workflows also

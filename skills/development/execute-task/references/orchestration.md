@@ -44,9 +44,9 @@ Report blockers in that thread, preserving the original binding.
   folder is `$T3CODE_HOME/workflows` (normally `~/.t3/workflows`), subject to
   `T3CODE_WORKFLOWS`. Report disabled, missing, conflicting or unverifiable
   configuration. Preserve settings, active runs and installed versions.
-- Require same-thread handoff if still needed, continued
-  agent turns, structured output, shared T3 delegates, follow-up, steering and
-  completion wakes. Check repository readiness for each role. A host requiring
+- Require same-thread handoff if still needed, continued agent turns, structured
+  output, named waits with buffered, idempotent CLI signals, shared T3 delegates,
+  follow-up, steering and completion wakes. Check repository readiness for each role. A host requiring
   **all** corrections in the parent conflicts with delegated correction.
   A mandatory parent fix for **small** findings is handled below. Resolve conflicts
   with explicit model/ownership or blind-review requirements before dependent work.
@@ -112,9 +112,9 @@ t3 workflow show "$run" --json
   settings, authorization and evidence in T3 history. Never use a checkpoint file.
 - Run `start` only for an unclaimed task. Record exact arguments first. Check
   returned identity, version and inputs even on a repeated key. New runs use
-  version 2. Keep the same `mstack/v1/` key prefix for both versions. Resume
-  version 1 runs with their saved counts, including the original fallback
-  of five when the initial payload omitted `limit`. Conflicting or missing
+  version 3. Keep the same `mstack/v1/` key prefix across versions. Resume
+  older runs on their original version with their saved counts. The fallback
+  when the payload omitted `limit` is five for v1 and one thereafter. Conflicting or missing
   ownership needs investigation. After a lost response check history, store,
   subject and run before any retry. Keep the same key and payload. A matching
   run owns the task across sessions. Yield for the queued agent turn.
@@ -144,17 +144,20 @@ before applying it. Continue under the original direct Workflow key.
 On an authorized resume or confirmed tracker change, check the
 [orchestrator title](workspace.md#verify-at-the-destination) in the verified owner.
 
-**Pending Linear start only** — first give the persistent implementer a read-only
-readiness assignment using the settings below and `<dispatch>/readiness` as
-request ID. Check Git, setup, role eligibility and actual active model/options.
-Recover that child from history on interruption. When settled, verify the run
-and unchanged configuration, perform the [conditional transition](linear-start.md)
-and retain the observed outcome. Only then send the implementation assignment
-to that same child with the original dispatch key. A failed gate preserves the
-worker and blocks edits. Record its IDs if blocked. Skip this extra turn for
-untracked, verified or user-skipped starts.
+**Pending Linear start only** — check the journal and history for settled
+readiness first. If still needed, give the persistent implementer a read-only
+assignment using the settings below and `<dispatch>/readiness` as request ID.
+Check Git, setup, role eligibility and actual active model/options.
+Use the [v3 handoff](#v3-handoff) for readiness itself. On success settle as
+`ready` with the readiness key, empty snapshot and evidence in `decision`.
+This keeps implementation due. In the next implementation turn, verify the
+settled run and unchanged settings, perform the [conditional transition](linear-start.md)
+and record its outcome immediately before sending work to that same child
+with the new step's key. On v1/v2 keep both assignments in the original step
+and send work with its unsuffixed key. A failed gate blocks edits. Preserve
+any existing worker. Skip readiness for untracked, verified or user-skipped starts.
 
-1. Report phase, active work, attempts used/limit, open findings and blockers.
+1. Report phase changes, attempts used/limit, open findings and blockers.
    Check the live dispatch and any newer instruction before each effect. Only
    work when the current request, remaining budget and ownership agree.
 2. **Implement** — create the worker once via `delegate_task` with role
@@ -165,8 +168,8 @@ untracked, verified or user-skipped starts.
    dispatch key and `mode: queue` after settlement. Retain the returned **new
    task ID**. Send accepted findings, evidence, validation and disputed positions.
    Keep the same implementer. If unavailable, preserve the task and escalate.
-   Follow-up sends can return without a delegation `next`. Use the host's
-   completion wake or supported thread wait and honor any end-turn instruction.
+   A follow-up to a settled delegate gets a completion wake even if the send
+   omits `next`. A steer or queued message alone proves no settlement.
 3. **Parent corrections** — where T3 directs the parent to fix small findings,
    make those scoped edits yourself only in a budgeted implementation step,
    with delegates idle, role authority and compatible active settings verified.
@@ -180,12 +183,9 @@ untracked, verified or user-skipped starts.
    where T3 requires them. No inherited conversation. Verify current HEAD, diff
    since base, index, relevant untracked content and specification before and
    after review against the recorded snapshot. Freeze writing throughout.
-5. Follow the delegate's `next` exactly, including ending the turn without
-   submitting output for a pending worker. Use completion events. No polling,
-   watchers or sleep loops. Check actual run settings and result on completion.
-   A question, queued send or approval request leaves the work pending. Keep
-   one active worker. Record task, child and run IDs, link, delivery and evidence
-   in thread history. Only the orchestrator submits workflow receipts.
+5. Keep one active worker. Retain the dispatch reply, link, delivery and evidence
+   in task history. Follow `next` exactly. On v3 use the handoff below. On
+   v1/v2 defer the pending output to the completion wake.
 
 Use `t3_thread_configure` readback and actual run/session evidence for model
 verification. Have workers confirm settings before editing or reviewing. Apply
@@ -193,6 +193,67 @@ changes prospectively. Reconfigure an idle implementer only where supported,
 preserving modes and verifying its next run. Check any required parent selection
 separately. Never count future configuration as active. Report unsupported or
 unverifiable settings and preserve the original worker and budget.
+
+## V3 handoff
+
+Only the owning orchestrator signals. Each implementation or review step
+has two named waits. The dispatch turn owes no structured output. Use the
+checkpoint's Workflow `run` and the step name in the dispatch prompt
+(e.g. `implement-1`). For each gate set `signalId` to the compact JSON array
+`[run,gate,dispatch,taskId,child,childRunId]` using the exact IDs in that
+signal. Reuse it across wakes and recovery. T3 keeps the first buffered
+value per ID, so a gate alone cannot distinguish stale mail.
+
+```sh
+t3 workflow signal "$value" --run "$run" --wait "$gate" --id "$signalId"
+```
+
+1. **Assign** — keep the exact request and `clientRequestId` in history before
+   sending. As soon as allowed signal `assign-<step>` with these four fields.
+   For readiness, `dispatch` includes `/readiness` and the gate name stays
+   unchanged. Acknowledgment records `pending` and counts a dispatched review once.
+   The phase stays open.
+
+   | Field | `delegate_task` | `t3_thread_send` to the settled implementer |
+   | --- | --- | --- |
+   | `dispatch` | Exact request key | New request key |
+   | `taskId` | Returned task ID | Returned **new** task ID |
+   | `child` | `childThreadId` | Same implementer `threadId` |
+   | `childRunId` | `childRunId` | New `runId` |
+
+   If T3 reports a starting task with a null run ID, record null and bind
+   the run from that task's evidence at settlement. A missing task or child
+   ID for dispatched work needs [recovery](#recover). For parent-only fixes
+   use the parent turn's run ID for both task and run, and the task thread for child.
+
+   Use three empty ID strings only for **confirmed no dispatch**. For a
+   rejected readiness request keep `/readiness` and settle `blocked` or
+   `incomplete` with the current control. After release, retry any required
+   readiness under the new step's key. If the send might have succeeded,
+   keep the assignment wait open and [reconcile](#recover).
+2. **Yield** — when `next` requires an immediate end, leave even the assignment
+   signal to the first permitted wake or recovery. The saved intent and T3
+   dispatch history bridge that gap. While work is active, including queued
+   work, pending questions, approvals and child work, yield silently. No timed
+   checks, status calls, thread waits, watchers, progress messages or pauses
+   for elapsed time. Handle [user input](#steering-and-pause) as it arrives.
+3. **Settle** — a completion wake identifies a task. Find the dispatch
+   reply that returned that task ID. Match its request key, child and
+   dispatch run to the active assignment. Ignore unrelated or settled
+   tasks even when the child is still the implementer.
+   Verify terminal task evidence and no live child work. For a task result
+   require `workState: result_available`. For later turns of that task, prove
+   the result belongs to it. Never substitute the latest result on the child
+   thread. Check the actual settings, Git, specification,
+   controls and result. Only after the writer is idle and the changes verified
+   may implementation return `ready`. Signal `settle-<step>` with the
+   [receipt](#assess-and-submit), including all four IDs. For immediate results,
+   no dispatch or parent-only work, send both signals in order in the same turn.
+
+T3 can buffer either signal before the wait opens. A kept signal needs no
+repeat. Delivered or already delivered ends that submission. Yield to the
+Workflow for the next operation. Never signal an agent wait or use a new
+signal ID to force a result.
 
 ## Assess and submit
 
@@ -204,24 +265,26 @@ Reconcile all previous defects and required checks independently of a new verdic
 Finish available verification and report missing evidence, environment and owner.
 Do not start a review solely to wait for access.
 
-After settlement, report the outcome and call `t3_submit_output` for the
-**current** request. Return these fields for implementation and review.
+Report the outcome once. Use the [v3 handoff](#v3-handoff) for implementation
+and review. Only v1/v2 use `t3_submit_output` for those receipts.
 
 | Field | Value |
 | --- | --- |
-| `dispatch` | Exact step key from the checkpoint. |
+| `dispatch` | Exact assignment key, including any v3 readiness suffix. |
 | `taskId`, `child` | Actual delegate task ID and persistent child thread ID. Both empty only before dispatch. For parent-only small corrections use the current run ID and task thread ID. |
-| `result` | `ready` after implementation and validation. Review returns `approved` only on current independent approval with required evidence, `changes` for material findings or `stale` for changed content/spec, even if discovered before dispatch. Either role can return `blocked` for failure/missing prerequisites or `incomplete` for interrupted work. |
-| `snapshot` | Evidence ID for the exact specification and Git content recorded in history. Echo on unchanged review. Record new identity on change. Empty only if unavailable on blocked/incomplete work. |
+| `childRunId` (v3) | Dispatch run from the assignment. Empty only for confirmed no dispatch. If it was null, supply the verified run or retain null only for a blocked or interrupted task that never started. |
+| `result` | `ready` after verified read-only readiness or implementation and validation. Review returns `approved` only on current independent approval with required evidence, `changes` for material findings or `stale` for changed content/spec, even if discovered before dispatch. Either role can return `blocked` for failure/missing prerequisites or `incomplete` for interrupted work. |
+| `snapshot` | Evidence ID for the exact specification and Git content recorded in history. Echo on unchanged review. Record new identity on change. Empty for readiness or when unavailable on blocked/incomplete work. |
 | `decision` | Compact outcome, reason and history pointer including latest applicable instruction, settings, start outcome and evidence. |
 | `open`, `disputed`, `progress`, `resolved` | Arrays of stable required finding IDs. Include all open items, the materially disputed subset, those with new relevant evidence or justified corrective action, and verified closures respectively. At review account for every retained ID, including fixes verified in the preceding implementation. Empty arrays when none. Rewording is never progress. |
 | `control`, `limit` | `continue`, `pause` or `stop` and the current positive integer total. Echo the checkpoint limit unless the user changed it for this task. |
 
 A dispatched review consumes one attempt even on failure, interruption or stale
-results. While a receipt is outstanding add its observed dispatch to recorded
-usage exactly once. A resumed submission completes the original step. Repeated
-material dispute after both positions were examined without progress stops for
-a decision. Report both positions and evidence. Optional suggestions alone allow
+results. Include an observed dispatch in status only once. The v3 `pending`
+checkpoint already includes it in `used`. A resumed submission completes the
+original step. If a material dispute repeats without progress after examining
+both positions, stop for a decision. Report both positions and the evidence.
+Optional suggestions alone allow
 approval. If changes are required at the cap, report the findings and submit
 the receipt. Hold all edits and reviews, including small parent fixes, until
 the user explicitly extends the total above usage.
@@ -232,12 +295,14 @@ attempts/limit, verdict and unresolved items. Preserve the uncommitted boundary
 or follow authorized `file-pr` with scope, conditions, base, current evidence,
 attempts used/limit and open checks. Submit `decision`, `control` and `result`
 (`reported`, `stale` or `blocked`). If the user changed the total during this
-step, record it in task history and include `limit` in version 2 receipts.
+step, record it in task history and include `limit` from version 2 onward.
+Use `t3_submit_output` for finish in every version.
 A completed approval stays closed on generic resume.
 
 ## Steering and pause
 
 Accept progress queries and decisions in the task conversation at any phase.
+Answer from the checkpoint and known events. Keep the current wait open.
 Record the instruction ID before forwarding it once. Distinguish received,
 queued, delivered, acknowledged and applied, citing worker evidence. Use
 `mode: steer` for a live worker if supported. Check for completion races before
@@ -268,16 +333,34 @@ before any new effect. If ownership is uncertain, preserve work and escalate.
 For tracked direct work [verify the association](workspace.md#associate-existing-direct-work)
 against the original task before resuming.
 
-- **Running or waiting for agent output** — reuse live work and its wake.
-  Recover the completed result even after a clear. If idle, request the owed
-  output in this task thread once. On `invalid_request` inspect acceptance.
-  If T3 issues a correction request, submit the same reconciled result to that
-  request. A quiet interval can expire while a delegate is working. Defer
-  the receipt until settlement even on a correction turn. If the engine pauses,
-  resume the step with the existing result. Never repeat edits, dispatch or
-  publication to recreate a receipt.
+- **V3 dispatch or named assignment wait** — reconcile once on completion,
+  interruption, restart or explicit recovery. A quiet thread alone needs no
+  action. Compare the journal and `gate` before signalling. At `assign-<step>`,
+  recover the reply for the exact `clientRequestId` from activity and child
+  history, including after a crash before acknowledgment. Never attach the
+  current key to IDs from a previous send. The journal excludes every settled
+  task and run ID, including runs first seen at settlement. Send only the
+  missing [handoff](#v3-handoff) signals. This also covers a completion before the
+  waits opened. If the original turn provably ended without dispatch, settle
+  with empty IDs and current controls. Use `blocked` for rejection and
+  `incomplete` for interruption. If a send might still have taken effect,
+  preserve the wait and explain what evidence is missing. Never infer absence
+  from a missing reply or resend the assignment to recover IDs.
+- **V3 `settle-<step>`** — match `pending`. For active work keep the existing
+  wait and wake. For a missed wake or interrupted submission, reuse the verified
+  result. After confirmed termination with no usable result, report the gap,
+  preserve partial changes and settle `incomplete` or `blocked` with current
+  controls. A concurrent recovery uses the same signal ID. After an uncertain
+  signal, inspect acceptance and retry the identical value and ID at most once.
+  If still unresolved, report the blocker once and wait for new evidence.
+- **Waiting for agent output (finish or legacy)** — reuse completed results
+  even after a clear. Defer legacy receipts while work remains active. If
+  idle with a missing result, request the owed output once. On `invalid_request`
+  inspect acceptance. Answer only a current correction request with the
+  reconciled result. Never repeat edits, dispatch or publication.
 - **Engine paused** — after reconciliation use `t3 workflow resume "$run"`
-  for the interrupted step. It can ask again with the same dispatch identity.
+  once for the interrupted step. If work exists, recover its IDs and reuse
+  the assignment on the reissued turn. If the pause persists, report why.
 - **Waiting at a named hold** — read both the user `control` and technical
   `hold`, pending phase, used count and exact `resume-N` from the checkpoint.
   Require explicit continuation after pause/stop **and** resolution of every
