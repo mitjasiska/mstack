@@ -222,7 +222,7 @@ validation requests and access requirements through handoffs.
 | Event | Decision |
 | --- | --- |
 | Implementation validated | Record the exact content and specification. Request independent review if allowance remains. |
-| Review dispatched | Count it once even on failure or interruption. Until settlement, include the live dispatch in status alongside the last accepted count. |
+| Review dispatched | Count it once even on failure or interruption. Include the live attempt in status. A pending v3 checkpoint already counts it. |
 | Approval | Reconcile the current snapshot, open findings and required evidence. Report only valid approval and honor delivery conditions. |
 | Changes required | Weigh evidence, map stable finding IDs and pass actionable corrections to the implementer only within budget. |
 | Disagreement repeats without progress | Hold for a decision with both positions, retaining unused attempts. |
@@ -230,12 +230,18 @@ validation requests and access requirements through handoffs.
 | No attempts left and changes required | Report findings and hold all edits and reviews until the user explicitly raises the total above usage. |
 | Steering or pause | Record receipt and actual effect separately. Quiesce work, reconcile late results and hold at an accepted boundary. |
 
-The run journal holds settled receipts. A task-specific native store entry keeps
-the owner, step and dispatch key, workers, budget, decisions, open IDs and pointers
-to T3 history and Git. No custom checkpoint files. Recover from the existing
-run and same thread. Signal only an explicit named hold after its conditions
-are met. An interrupted engine step can need resume. A missing output can need
-the original child result submitted to a new T3 correction request. Defer
+The [v3 handoff](../../skills/development/execute-task/references/orchestration.md#v3-handoff)
+separates dispatch from settlement. A task-specific native store entry keeps
+the owner, step, dispatch key, worker IDs, budget, decisions, open findings and
+pointers to T3 history and Git. The run journal holds accepted signals.
+Keep checkpoints out of the checkout.
+Readiness, initial work, follow-ups and reviews each wait for their own result.
+While a worker is active, yield to completion or user input without timed
+checks or progress messages. Verify identity, settlement and the current
+snapshot before advancing. Recover once from the same run and thread after
+interruption or a lost notification. Preserve uncertain work and report missing
+evidence. Only the owner signals named waits. Explicit holds retain their
+release conditions. Finish and legacy turns use structured output. Defer
 automatic context renewal and implementer replacement.
 The [inline executor](../../skills/development/execute-task/references/inline.md)
 handles existing PR reviews, repairs and resumed pre-mStack tasks in the
@@ -435,7 +441,7 @@ Walk through the relevant cases when changing the skills:
 | Existing PR review or repair, or a resumed pre-mStack main-thread task | Keep the inline main-thread loop, verify actual model activation after continuation, and retain the caller’s scope and remaining budget without Workflows. |
 | Intake through implementation, review, correction and finish with unchanged instructions in context | Load each file once in the task conversation. Check current directions, ownership, step, Git and prior effects on every turn. |
 | Compaction, interruption or resume leaves one or both instructions missing, partial or stale | A past read alone is insufficient. Restore only affected instructions before acting. If unavailable, report the gap and preserve pending work and review counts without dispatch, edits or delivery. |
-| Context cleared while child finishes | Restore the instructions, recover the active dispatch from T3, verify the existing result and diff and answer the live output request. On rejection reuse that result on correction. |
+| Context cleared while child finishes | Restore the instructions and match the original dispatch reply, result and diff. On v3 signal only the missing named gates. On v1/v2 answer the live output request, reusing the result on correction. |
 | Missing or ambiguous issue identifier | Ask before thread/workspace changes. |
 | Linear access unavailable | Stop the Linear adapter; authoring can return a draft. Direct execute-task input remains usable. |
 | Relevant knowledge exists only in local drafts | Read the accessible working files, identify draft context, and include essential facts in the issue. |
@@ -489,7 +495,7 @@ Walk through the relevant cases when changing the skills:
 | Personal total is 5, then start tasks with “Use 10 rounds”, “Use 2 rounds” and no override | Start at 0/10, 0/2 and 0/5 respectively. Leave the file unchanged. |
 | At 2/5, say “Use 10 rounds”, then “Allow 2 more” | Report 2/10 then 2/12. Replaying the same instruction after interruption keeps 2/12. |
 | Change the file after the first lookup | Preserve the saved total and usage on handoff, retry, resume and reconciliation. Use the changed file only on a new start. |
-| Upgrade with an interrupted version 1 implementation | Retry the same key and resume the same run with its original count and explicit limit or five if omitted. New keys select version 2 and default to one. |
+| Upgrade with an interrupted v1 or v2 operation | Retry the same key and resume the original agent step and count. Keep the explicit limit or default to five for v1 and one thereafter. New keys select v3. |
 | Zero, negative, fractional, string, boolean or null `maxReviewRounds`, even with a valid task override | Identify the invalid setting and stop before work. |
 | Request a new thread, then change the planner selection | Carry the original instance, model and options through launch and retry. Zero planner file reads. Verify the destination and resolve once there before starting. |
 | Personal reviewer override only | Change just the reviewer. Implementation and reconciliation retain the starting selection. Check that the orchestrator stays unchanged. |
@@ -524,6 +530,14 @@ Walk through the relevant cases when changing the skills:
 | Shared reviewer lacks a separate T3 worktree attachment | Verify actual Git/path/branch against main-thread evidence; do not attempt another handoff. |
 | Implementation or specification changes during or after review | Invalidate that verdict; reconcile the specification and require another review within the remaining cap under the selected policy. |
 | Resume while review runs or after a lost dispatch/continuation reply | Recover task/run IDs and outcome before retry; reuse live work and completion events rather than duplicating work. |
+| Initial, follow-up or review work spans several quiet intervals | No owed agent output, checks, reminders or pause. Answer questions and apply steering in the task thread. |
+| Dispatch reply missing at restart or immediate end-turn instruction | Reconcile the saved request and T3 history. Acknowledge the original IDs at the first opportunity. Preserve uncertain assignments. |
+| Readiness definitively rejected or interrupted before dispatch | Keep the readiness key and three empty IDs. Accept only `blocked` or `incomplete`. Preserve the owner, usage and any pause or stop. Retry required readiness under a new step only after release. |
+| Readiness succeeds | Keep implementation due on the same worker. Verify the start gate before the new assignment. |
+| Completion arrives before the wait, twice or alongside recovery | Deliver one matching receipt for the original gate. Advance once without repeating effects or charging another review. |
+| An old completion arrives before a follow-up is acknowledged | Match the task ID to its original dispatch. Even after an intervening review and restart, refuse prior task and run IDs under the new key. Keep waiting for the actual worker. |
+| Stale and valid results are buffered before the wait opens | Use stable IDs scoped to the gate and assignment. Discard stale mail and accept the matching result once. |
+| Lost notification or stopped worker | On recovery reuse the verified result or settle the interruption with the latest controls. Explain unresolved evidence once. |
 | Continuation/resume carries resolved models/options and consumed attempts | Preserve settings, limit, findings, and review IDs for recovery; use fresh reviewers for subsequent rounds without a policy question or budget reset. |
 | Continuation/resume records reuse from the old default | Automatically use fresh reviewers for subsequent rounds, preserving models/options, limit, consumed attempts, findings, and recovery IDs. Recover missing choice provenance from the thread; a resolved value alone is not an explicit reuse request. |
 | Generic resume after approval or cap exhaustion | Report the existing outcome; extend only on an explicit request. |

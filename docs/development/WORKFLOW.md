@@ -118,8 +118,11 @@ small fixes itself when required by T3.
 Rechecks carry the original brief and any host-required findings and objections.
 Reviewers establish their own evidence.
 
-The task thread accepts progress queries, scope changes, pauses and decisions.
-A checkpoint and the thread history identify outstanding work after interruption.
+The task thread accepts progress queries, scope changes, pauses and decisions
+while the Workflow waits quietly for the assigned delegate. A checkpoint and
+thread history identify the specific assignment after interruption. The
+orchestrator reconciles completion with the current instructions and Git state
+before the Workflow advances.
 An explicit task total overrides personal `maxReviewRounds`, which defaults to
 one review per task. Count each review dispatch once, even on interruption. Stop early
 on valid approval or hold for blockers or repeated material disputes without
