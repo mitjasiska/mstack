@@ -65,7 +65,8 @@ to the original implementation conversation:
   unresolved ambiguities. Label inferred intent and optional task metadata.
 - Repository/instruction paths, selected checkout, source/ref/`S`, target/ref/`T`,
   merge base/`B`, PR/head/base identities when applicable, publication ref/`R`,
-  observation times, strategy constraints, and workspace ownership.
+  observation times, strategy constraints, workspace ownership and available
+  [check evidence](../SKILL.md#validate-and-review).
 - Exact authorization and conditions for local changes, history updates, commits,
   ref transfer, and publication; setup/access/browser requirements; resolved
   reconciler, reviewer and round settings and review policy. Pass the task's
@@ -90,20 +91,25 @@ keep the existing child's number and count its dispatch only once.
 Resolve an explicit reuse request's conflict before dependent work. Native
 review requires a context without history.
 
-Alongside the assigned settings, give only the intent/acceptance criteria, repository
-rules, required validation/access, and neutral source/target/base and result snapshot
-metadata. Exclude worker reports, claimed checks, rationales, previous findings or
-verdicts, and implementation conversation. Reviewers independently inspect the
-whole result relative to `T` and the required outcomes from both sides; use `S`/`B`
-to check preservation. Inspect staged/unstaged/untracked files and independently
-validate affected behavior, including requested browser flows.
+Supply intent and acceptance criteria, repository rules, required validation
+and access, neutral source/target/base and result snapshot metadata, and
+separate [check evidence](../SKILL.md#validate-and-review). Exclude worker
+reports, browser results, rationale, unsupported claims, prior verdicts
+and conversation. On rechecks include previous findings and objections only
+where the host requires them, separately as claims to verify.
+
+Reviewers independently inspect the full diff relative to `T`, including
+staged, unstaged and untracked files. Check acceptance coverage for both sides
+using `S`/`B` to verify preservation. Inspect the underlying results for
+applicability. Run required reviewer checks and targeted checks for doubts or
+gaps. Exercise required browser flows independently. Reuse never grants approval.
 
 Return `approved`, `changes required`, or `blocked`, identifying the inspected
 snapshot, required findings with location/scenario/evidence, optional suggestions,
-checks performed, and unverified requirements. Missing required evidence is not
-approval. The worker retains findings and evidence-backed dispositions. Only
-if another attempt remains may the worker fix required defects, validate and
-request fresh review.
+new and reused check evidence, and unverified requirements. Missing required
+evidence blocks approval. The worker retains findings and evidence-backed
+dispositions. Only if another attempt remains may the worker fix required
+defects, validate and request fresh review.
 Optional suggestions alone do not require another pass. A later clean review does
 not erase a confirmed unresolved defect. Stop on approval, a material unresolved
 decision/dispute, blocker, or exhausted cap. Failed/interrupted dispatched reviews

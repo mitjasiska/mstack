@@ -57,15 +57,33 @@ authorized scope, preserving unrelated metadata and discussion. Report conflicti
 base/head evidence, ambiguous matches, or a closed/merged result that leaves the
 intended action unclear instead of reopening or duplicating a PR blindly.
 
-For an execution handoff, inspect the outcome/specification, validation results,
-review verdict, unresolved findings, and reviewed content snapshot. Confirm the
-current publishable content is still covered by that review. Creating a commit
-does not itself invalidate content approval, but changed source, commit-hook edits,
-or a changed specification do. Report stale required evidence and return it to
-the owner with the task's review limit and consumed attempts when available.
-This skill does not launch another review loop or fix code.
-For standalone work, follow the repository's checks and report the actual review
-state without inventing an approval requirement or claiming a review occurred.
+### Check which results still apply
+
+For handoffs, standalone work and resume, inspect actual output, logs or run
+records. Match each command or checked behavior and outcome to the tested
+specification, content (including staged, unstaged and relevant untracked
+changes), environment and base. Compare with the publishable diff and current
+target. Preserve unaffected results. Do not repeat checks solely because PR
+preparation started or the same tested content was committed.
+
+Run checks due here under user and repository rules, including mandatory full
+suites and hooks. Focus other checks on gaps or doubts. Recheck affected behavior
+when evidence is missing, incomplete or unreliable, or changes to code, tests,
+dependencies, configuration, environment, specification or base could matter.
+Record the same evidence for new checks. If outside scope or blocked, report the
+gap and needed verification to its owner. Keep failures and unmet conditions open.
+
+Read CI for the actual head or required merge group when available. Distinguish
+passed, failed, pending, unstarted and unknown checks. Local results never waive
+required CI.
+
+Separately compare the actual review verdict, findings and inspected snapshot
+with the current scope. Report missing review evidence as unverified. Tests
+cannot supply approval. Committing the reviewed content preserves approval.
+Changed source, hook edits or a changed specification invalidate it. Return
+stale required evidence to the owner with the task's review limit and consumed
+attempts when available. Do not fix code, launch a review loop or invent a
+standalone review requirement.
 
 ## 3. Prepare the commit and PR metadata
 
@@ -74,8 +92,7 @@ implementation/correction/review passes. Use an implementer report and final rev
 outcome as evidence when available, checked against the specification and actual
 final diff. Without a report, reconstruct the purpose and resulting behavior from
 the request, conversation, commits, diff, relevant code, and repository context.
-Run applicable checks or identify unverified checks; do not invent results or
-review approval. Ask a focused question only if material intent remains unclear.
+Ask a focused question only if material intent remains unclear.
 
 Follow repository templates and conventions, consulting recent relevant commits/PRs
 when needed. Otherwise use these simple defaults, without a separate configuration,
@@ -96,10 +113,9 @@ label lookup, or formatter script:
 - **`## Tracking`:** the supplied/verified issue link, when available. Otherwise omit
   this section entirely; a tracker is optional. Include closing references only
   when their effect is intended and supported by the task context.
-- **`## Validation`:** concise bullets stating checks actually performed and results,
-  evidenced review outcome, and material limitations or pending checks. Missing
-  review evidence is unverified, not an invented approval or a reason to start a
-  review loop. Keep local checks distinct from pending remote CI.
+- **`## Validation`:** distinguish new runs from reused results. Include check scope,
+  outcomes, verifiable references where shareable, review status, failures,
+  limitations and pending or unrun checks. Keep local results separate from CI.
 
 Keep metadata proportional to the change. This format adds no required commit
 trailers or publication machinery beyond the target repository's requirements.
@@ -134,8 +150,11 @@ Prepare the exact commit message and PR title/body before any needed approval.
 
 1. If a commit is needed and authorized, stage only the intended paths/hunks,
    inspect the complete index for unrelated content, and commit using repository
-   conventions. Record the resulting SHA and confirm hooks preserved the reviewed
-   content. Reuse existing suitable commits instead of adding an empty commit.
+   conventions. Record the resulting SHA and compare the actual commit with the
+   tested and reviewed content. If hooks or staging changed it,
+   [reassess coverage](#check-which-results-still-apply) and resolve
+   publication conditions before pushing. Reuse suitable commits instead of
+   adding an empty commit.
 2. Verify branch, remote/upstream, and expected ancestry, then push the intended
    task branch if needed and authorized. Report divergence rather than automatically
    rebasing, force-pushing, or changing the verified base to make publication work.
@@ -150,10 +169,11 @@ Prepare the exact commit message and PR title/body before any needed approval.
 4. Reread and verify the PR URL/state, head/base repositories and branches, latest
    head SHA, title/body, and draft/ready mode against the intended result. Report
    the link, published commit, validation/review state, and outstanding limitations.
+   Refresh CI status for the published head without waiting for completion.
 
 Stop after publication/verification. PR creation does not authorize merging,
 monitoring, Linear updates, labels/assignments, or follow-up comments. Continue
-those operations only when separately requested; otherwise report pending CI
+those operations only when separately requested. Report current CI status
 without waiting for it. For a separately requested merge, hand the PR identity,
 published content/base, applicable validation/review evidence, and existing authority
 to installed `merge-pr`; publication alone does not trigger that workflow.

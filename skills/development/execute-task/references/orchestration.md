@@ -147,15 +147,17 @@ any existing worker. Skip readiness for untracked, verified or user-skipped star
 3. **Parent corrections** — where T3 directs the parent to fix small findings,
    make those scoped edits yourself only in a budgeted implementation step,
    with delegates idle, role authority and compatible active settings verified.
-   Validate and record them. Pass material corrections to the implementer,
+   Follow the [implementer's checks](roles.md#implementer) and record the
+   results. Pass material corrections to the implementer,
    including any parent edits as context, sequentially. Every correction needs
    fresh review. Never classify material work as small to bypass the writer.
 4. **Review** — use a new `delegate_task` with role `review`, the same shared
    isolation, async mode and this step's key. Set `target` from the saved reviewer
    for this attempt under [role models](models.md). Supply the original
-   [review brief](roles.md#reviewer), including prior findings and objections
-   where T3 requires them. No inherited conversation. Verify current HEAD, diff
-   since base, index, relevant untracked content and specification before and
+   [review brief](roles.md#reviewer) with separate neutral check evidence.
+   Supply prior findings and objections separately where T3 requires them.
+   No inherited conversation. Verify current HEAD, diff since base,
+   index, relevant untracked content and specification before and
    after review against the recorded snapshot. Freeze writing throughout.
 5. Keep one active worker. Retain the dispatch reply, link, delivery and evidence
    in task history. Follow `next` exactly. On v3 use the handoff below. On
@@ -231,6 +233,11 @@ signal ID to force a result.
 
 ## Assess and submit
 
+Keep each role's [validation evidence](roles.md#validation-evidence) with
+the tested snapshot in task history. Verify applicability before relying on
+results, including after corrections and at finish. Preserve unaffected checks
+and route gaps to the responsible role within the existing budget.
+
 Match findings by underlying problem with stable IDs. Retain classification,
 location, failure, impact, applicable rule, evidence and disposition in history.
 Accept required corrections, mark fixed only on verification, decline optional
@@ -264,10 +271,11 @@ the receipt. Hold all edits and reviews, including small parent fixes, until
 the user explicitly extends the total above usage.
 
 **Finish** — recheck approval against current inputs and content. Report behavior,
-validation performed and pending, observed role settings, fresh review identities,
-attempts/limit, verdict and unresolved items. Preserve the uncommitted boundary
-or follow authorized `file-pr` with scope, conditions, base, current evidence,
-attempts used/limit and open checks. Submit `decision`, `control` and `result`
+new and reused results, failures, pending and unrun checks, observed role settings,
+fresh review identities, attempts/limit, verdict and unresolved items. Preserve
+the uncommitted boundary or follow authorized `file-pr` with scope, conditions,
+base, snapshot, check and review evidence, attempts used/limit and open checks.
+Submit `decision`, `control` and `result`
 (`reported`, `stale` or `blocked`). If the user changed the total during this
 step, record it in task history and include `limit` from version 2 onward.
 Use `t3_submit_output` for finish in every version.
@@ -303,7 +311,11 @@ requests. Recover the original user request, latest decisions, any
 launch/send receipts and worker state. Check completed results via child history
 or `task_status` after completion. A dispatch key alone cannot prove absence
 across sessions. Reconcile worker, actual diff, spec, user controls and budget
-before any new effect. If ownership is uncertain, preserve work and escalate.
+before any new effect. Recover [check evidence](roles.md#validation-evidence)
+from history and reassess it against current content and context. Recovering a
+completed operation does not prove its checks still apply. Carry affected
+rechecks into the next authorized work and report unresolved gaps on hold.
+If ownership is uncertain, preserve work and escalate.
 For tracked direct work [verify the association](workspace.md#associate-existing-direct-work)
 against the original task before resuming.
 
