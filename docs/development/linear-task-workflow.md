@@ -122,7 +122,8 @@ caller and must recheck ownership and priority.
 - **Explicit new thread for this start** — use `t3_thread_launch` with a
   worktree strategy and a short first message. Include task and source identity,
   original words, scoped permissions and constraints, base evidence and essential
-  unavailable local content. Leave issue bodies, skill text and defaults out.
+  unavailable local content. Pin the initiating selection in the launch and
+  short message. Leave issue bodies, skill text and role defaults out.
   Return the acknowledged link immediately, indicating preparation. Preserve
   the planner's title, checkout, model and availability. Report known failures
   and reconcile incomplete receipts without creating a replacement.
@@ -134,6 +135,24 @@ even if scheduling failed. For a short message complete intake here, rechecking
 identity and eligibility. Resolve [execution readiness](../../skills/development/execute-task/references/orchestration.md#execution-readiness)
 and record the complete brief before starting once. Report any blocker in this
 thread. Resume an attached task there and preserve unrelated changes.
+
+## Role models
+
+Follow the [executor's role contract](../../skills/development/execute-task/references/models.md)
+or the [standalone copy](../../skills/development/reconcile-branch/references/models.md).
+Start every role with the initiating provider instance, model and options.
+Keep the orchestrator unchanged. The owner checks the optional
+[personal file](../../README.md#choose-role-models) at most once at task
+readiness, stack intake or standalone reconciliation. With a new thread,
+read it at the destination. Linear intake and PR delivery simply pass through
+the owner's choices.
+
+Apply personal, stack, task and round choices in order per role. A provider
+switch resets inherited options. Save the outcome, provenance, resolved
+targets and any round choices in the brief, queue checkpoint or caller ledger.
+On retry, review, reconciliation or resume, verify those selections against
+capabilities and active settings. File changes apply to new starts. Explicit
+user changes apply prospectively within the existing budget.
 
 ## Bounded implementation and independent review
 
@@ -147,9 +166,7 @@ parent conversation out of reviews. Include prior findings and objections as
 separate evidence when required by T3. The parent handles host-required small
 fixes only within a budgeted implementation step.
 
-Defaults are five reviews per task, Codex Astra extra-high implementation and
-Sol extra-high review. The planner and orchestrator keep their own selections.
-Check role settings against the host catalog and actual runs. For web changes
+The default cap is five reviews per task. For web changes
 both workers separately exercise required flows. Preserve validation requests
 and access requirements through handoffs.
 
@@ -270,10 +287,9 @@ focused clarification. Publication upstream and integration target are distinct.
 The caller establishes repository/source/target identity, intent, authorization,
 and exclusive workspace ownership, then dispatches a fresh worker using the
 bundled [agent contract](../../skills/development/reconcile-branch/references/agents.md).
-The worker defaults to Codex GPT-6.1 Sol Extra High; caller overrides and effective
-runtime settings are verified without substitution. Independent reviewer selection
-remains separate and existing policy/budget is preserved. Standalone review uses
-fresh Sol Extra High reviewers and at most five attempts. The worker owns review
+Use the [reconciler and reviewer selections](#role-models) independently.
+Preserve existing review policy and remaining budget. Standalone review uses
+fresh reviewers and at most five attempts. The worker owns review
 coordination and makes corrections itself; only review is delegated from that role.
 Recovery retains settings, observations, ownership, IDs, and consumed attempts.
 
@@ -306,10 +322,9 @@ repository and integration branch. The coordinator uses the Linear adapter's
 retrieval/brief stages without continuing execution in its own thread. Queued
 issues stay unstarted; the item's task thread owns its normal start transition.
 
-Resolve each role from per-item overrides, queue defaults, then executor defaults,
-including provider/model/options, independent reviewer policy, and review limit.
-Resolve actual host support before launch. Each item gets a top-level T3 thread
-and isolated worktree through `t3_thread_launch` with explicit `modelSelection` and
+Save [all three roles](#role-models) per item along with reviewer policy and
+review limit. Verify host support for every item before launch. Each item gets
+a top-level T3 thread and isolated worktree through `t3_thread_launch` with explicit `modelSelection` and
 `workspaceStrategy`. A freshly fetched target SHA is pinned with local startup;
 the target branch name remains the PR base. The launch receipt supplies association
 and creation evidence to the executor's attached-worktree verification. The task
@@ -468,12 +483,18 @@ Walk through the relevant cases when changing the skills:
 | Label resolution is ambiguous or scoped mutation unsupported | Stop the write and identify the limitation. |
 | Concurrent edit or ambiguous creation response | Refresh and verify; avoid overwrite repairs or duplicate issues. |
 | Repository requires a role or readiness gate | Follow that boundary without inventing a role or larger workflow. |
-| No orchestration options supplied | Resolve five rounds, Astra extra-high implementer and Sol extra-high fresh review. Check runtime, settings and authorization. |
-| User requests only Astra Extra High implementation and Sol 6.1 Extra High review | Preserve those models/options, use five rounds and fresh reviewers each round, and proceed without requesting a reviewer-policy override. |
+| Start in the current thread with Codex or Claude and no file | Check once before handoff. Preserve the exact instance, model and options for all three roles, including boolean values. Keep five attempts and independent reviewers even with the same model. |
+| Request a new thread, then change the planner selection | Carry the original instance, model and options through launch and retry. Zero planner file reads. Verify the destination and resolve once there before starting. |
+| Personal reviewer override only | Change just the reviewer. Implementation and reconciliation retain the starting selection. Check that the orchestrator stays unchanged. |
+| Switch from Codex to Claude or back | Send only the new provider’s option keys. Verify target defaults for unspecified values. Explicit empty options clear inherited values. |
+| Override review attempt one, then resume after an interrupted dispatch | Recover the dispatch with its original selection. Count it once. Attempt two uses a fresh reviewer with the saved task selection. |
+| Edit the file between preparation and resume or PR repair | Use saved choices with zero further reads. Honor an explicit change prospectively. A new task reads the edited file. |
+| Invalid JSON, unreadable file, unknown role, ambiguous provider, unsupported model or option | Identify the failing path or selection and stop before dependent work. No substitution, installation or config creation. |
+| User requests only supported models for implementation and review | Preserve those models and compatible options. Use five attempts and fresh reviewers without requesting a reviewer-policy override. |
 | User says "start the task, maximum 3 passes" or "maximum 8 passes" | Recover the task brief and use that total cap; resolve missing task scope before execution. |
-| User supplies per-role models/options and a limit | Verify both roles independently and retain settings and cap across continuation. |
+| User supplies per-role models/options and a limit | Verify each role independently and retain settings and cap across continuation. |
 | Requested model/options or an explicitly requested reviewer policy is unavailable | Report before current-thread handoff or in the launched destination before Workflow start. Resolve the conflict without substitution. |
-| Reviewer model differs from implementer | Resolve reviewer selection independently; unspecified reviewer selection remains Sol extra-high. |
+| Only the implementer changes | Preserve independent reviewer and reconciler settings from the starting selection and applicable overrides. |
 | Main thread already runs the resolved implementation model/options | Retain the orchestrator and use the selected persistent implementation delegate. |
 | Startup needs a different implementation model | Select the requested model on the implementer and verify actual settings before edits. |
 | User changes implementation settings in an attached worktree | Verify support for reconfiguration of the same idle implementer. Preserve the active run, workspace and budget. |
@@ -583,7 +604,7 @@ These are static verification cases, not permission to mutate example branches.
 | Worker produces an isolated result while original source advances | Preserve both; transfer only after verifying the original source and ownership, otherwise report the result location and blocker. |
 | Remote source diverged, advanced during work, or explicit push lease fails | Inspect concurrent work before a new decision; do not overwrite it or merely refresh the lease and retry. |
 | Target commit or PR base moves during reconciliation/review | Record old/new observations, invalidate an unqualified current-compatibility claim, and reassess within the existing bound or return target moved. |
-| Default worker selection | Resolve Codex gpt-6.1-sol/xhigh and verify effective runtime; executor defaults and existing reviewer selection remain unchanged. |
+| Standalone reconciliation without an executor | One lookup for both roles. Verify the fresh worker and independent reviewer against the caller's selection, applying any reconciler or reviewer overrides separately. Retry from the ledger without a lookup. |
 | Caller selects another supported provider/model/options | Dispatch fresh with that exact selection and retain it through retries/resumes; verify actual configuration before edits. |
 | Requested/default model, provider, option, or fresh-context mechanism is unavailable | Report the unsupported selection before dependent work; no silent substitution or inline execution. |
 | Worker matches the caller's current model | Still start a fresh context with authoritative intent and neutral branch/base metadata; configuration changes alone do not create a new active model. |
@@ -648,7 +669,7 @@ Success traces assume a host with the required completion and terminal PR events
 | Scenario | Required trace and evidence |
 | --- | --- |
 | Three-task success with mixed input | Capture A/B Linear briefs and C's direct specification. Fetch target T0; launch only A at T0. After approved delivery, follow merge-pr with applicable existing evidence; verify PR A merged as M1 and fetched target T1 contains M1 before launching B at freshly verified T1. Apply the same shared procedure to verify B's M2 in T2 before C at T2, then C's M3 in T3 before completion. No merge-stage duplicate suites. |
-| Distinct roles and fallback | Queue defaults Astra/xhigh implementation and Sol/xhigh review. A overrides implementation to Sol/xhigh; B uses Astra/xhigh and overrides review to Astra/xhigh; C inherits both defaults. Verify actual main-run and reviewer settings for each. Reconciliation retains that item's selections and remaining attempts. |
+| Stack, item and round choices | Read once for the queue. Personal reconciler and reviewer apply to both items. Override review for the stack, again for B and again for B's first round. A uses the stack reviewer. B's second round uses B's reviewer. Reconciliation uses the saved reconciler even if B changed implementers. Retain the remaining budget and avoid all item lookups. |
 | One item or more than three | Apply the same current-index/predecessor gate for every position; the final verified merge completes the queue. No special two-item branch or premature thread creation. |
 | Pending versus failing gates | Pending required CI/review checkpoints waiting, watches, and yields; B stays queued. Failed required CI or requested changes records a concrete blocker, removes obsolete watches on handback, and starts no repair/retry/downstream task automatically. |
 | External merge before or after a wake | Freshly observe PR A as merged; perform no merge mutation. Verify intended target and landed result in fetched history before advancement. A merge-only event after yielding needs supported terminal waking; absent support is the explicit runtime blocker. |

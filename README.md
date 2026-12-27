@@ -121,6 +121,50 @@ immediately before implementation, its orchestrator verifies eligibility and mov
 In Progress, preserving a Started status or your instruction to skip the write.
 Linear's GitHub merge automation owns Done.
 
+### Choose role models
+
+The implementer, reviewer and reconciler each inherit the provider, model
+and options of the thread where you started. A new task thread carries that
+selection with it. Reviewers still start fresh each round. Role choices leave
+the orchestrator's own model unchanged.
+
+To use personal overrides across projects, you can supply one optional
+`~/.mstack/config.json` in the **agent user's home**. On Windows the path is
+`%USERPROFILE%\.mstack\config.json`. On Linux and macOS it is
+`$HOME/.mstack/config.json`. No setup is needed if the file is absent.
+
+For example, this selects a Codex reviewer while keeping the starting
+selection for implementation and reconciliation.
+
+```json
+{
+  "models": {
+    "reviewer": {
+      "provider": "codex",
+      "model": "gpt-6.2-sol",
+      "options": { "reasoningEffort": "high" }
+    }
+  }
+}
+```
+
+Use names or instance IDs, model IDs and option values supported by your T3
+environment. You can also set `implementer` and `reconciler` in `models`.
+Each field is optional. Give the target model when switching providers.
+That switch resets inherited options. Otherwise compatible options carry
+over by key. Use `"options": {}` to clear them.
+
+**A round choice takes priority** over the task or stack item, followed by
+stack-wide settings, the personal file and the starting selection. For example,
+“Use Codex Astra for the first review” affects one attempt. The next fresh reviewer
+uses the task's reviewer settings.
+
+mStack checks the file at most once per new task, whole stack or standalone
+reconciliation. File edits affect new starts. Handoffs, retries and resumes
+keep saved choices unless you explicitly change them. An unreadable or
+malformed file, ambiguous provider, unsupported choice or unverifiable
+active selection stops dependent work and identifies the problem.
+
 ### Steer and resume
 
 Use the task thread for progress and decisions. For example, say “Show the
@@ -133,10 +177,7 @@ result. Stopping cancels unnecessary workers and preserves partial work.
 One implementer makes changes and validates them. The orchestrator evaluates
 findings and returns corrections to the same worker, handling small fixes
 itself where T3 requires. A fresh reviewer checks each snapshot in the shared
-worktree. For web work both roles exercise the required browser flows. Defaults
-are Astra extra-high for implementation and Sol extra-high for review. Specify
-role models, reasoning or per-round review choices in the request. Unsupported
-choices are reported before dependent work.
+worktree. For web work both roles exercise the required browser flows.
 
 The default limit is five reviews per task. A dispatched attempt counts even if interrupted.
 Approval with all required checks ends the loop. A repeated material dispute
@@ -214,11 +255,10 @@ rebase, or merge according to your instructions and repository policy. By defaul
 it preserves published history and permits rebasing unpublished work. A clean Git
 operation alone does not establish compatibility.
 
-The reconciliation worker starts fresh and defaults to Codex GPT-6.1 Sol
-(`gpt-6.1-sol`) Extra High (`xhigh`). Provider, model, reasoning, and supported
-options are selectable; reviewer settings remain independent. Existing review
-policy/budget carries through; standalone defaults are fresh Sol Extra High
-reviewers with at most five attempts. The skill preserves user changes and active
+The reconciliation worker starts fresh with the [reconciler selection](#choose-role-models).
+Existing reviewer settings, policy and remaining budget carry through.
+Standalone review uses fresh reviewers with at most five attempts.
+The skill preserves user changes and active
 workspace ownership, and reports the exact source/target commits, adaptations,
 checks, review, and remaining decisions. Commit and publication authority are
 carried without expansion; merging/closing PRs, retargeting, tracker updates,

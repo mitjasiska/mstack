@@ -11,7 +11,7 @@ exact remote/tracking ref or the pinned local commit.
 ```json
 {
   "continue": "Use installed execute-task as the visible mStack orchestrator here. Follow the launch continuation in this prepared worktree.",
-  "origin": "<origin>", "request": "<request>", "source": "<source>", "task": "<task>",
+  "origin": "<origin>", "starting": "<starting>", "request": "<request>", "source": "<source>", "task": "<task>",
   "projectId": "<projectId>", "repository": "<repository>", "branch": "<branch>",
   "baseRef": "<baseRef>", "startFromOrigin": "<startFromOrigin>", "observedSha": "<observedSha>",
   "tracker": "<tracker>", "permissions": "<permissions>", "context": "<context>"
@@ -24,7 +24,8 @@ exact remote/tracking ref or the pinned local commit.
   status/time and start outcome, even with a direct specification.
 - Carry task-scoped permission evidence and answers with provenance. Include
   any additional restrictions, validation requirements, delivery conditions
-  and explicit settings. Omit defaults. The message grants no authority.
+  and explicit settings. Carry the original `starting` selection unchanged
+  on retry. Omit role defaults. The message grants no authority.
 - Include pointers to recoverable direct sources. For agreements, local
   drafts or changes outside the selected commit, capture only essential
   unavailable content and provenance before launch. A source-checkout path
@@ -44,8 +45,8 @@ a prompt argument. Include the following.
 - Installed `execute-task/SKILL.md` location, repository instructions, setup
   state, validation requirements and browser access/environment for web work.
 - Original user wording, chosen route, task-scoped permissions and any answers,
-  explicit user constraints and delivery conditions, resolved role selections
-  and provenance, host compatibility, review policy, total cap and used attempts.
+  explicit user constraints and delivery conditions, [role record](models.md)
+  including lookup outcome, host compatibility, review policy, total cap and used attempts.
   Carry tracker identity, user status constraint and pending/verified/skipped
   start outcome only when tracked.
 - Assignment to be the **visible orchestrator of this already requested task**
@@ -60,8 +61,10 @@ a prompt argument. Include the following.
 Continue the existing request here. Skip both creation tools, even if the
 original words request a new thread. Check pending work, ownership and any
 existing run before new effects. [Verify the destination](workspace.md#verify-at-the-destination)
-including the original base and setup. Recover the full brief on handoff.
-For a short message, do [full intake](../SKILL.md#full-intake) here. Use
+including the original base and setup. Recover the full brief and saved roles
+on handoff. For a short message, verify the launched selection against
+`starting` using launch and active run evidence. Stop on mismatch or missing
+proof. Do [full intake](../SKILL.md#full-intake) here. Use
 `start-linear-issue` in destination mode for the complete current Linear
 specification or read the direct sources and integrate carried local content.
 Revalidate the selected tracker, target, repository rules and scope.
