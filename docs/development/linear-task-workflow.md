@@ -101,10 +101,12 @@ the missing grants and wait. Preserve restrictions and answers for this task.
 On failure report the reason and stop. No inline implementation, shell-created
 worktree, settings changes or skipped review can substitute for startup.
 
-For new work, title the task with the canonical identifier or a short direct
-title. Use a valid identifier and title slug or direct slug for the branch,
-subject to repository and user rules. Check launch or handoff support,
-base selection, ref and worktree conflicts and automatic setup safety.
+On either route prefix only the visible [orchestrator title](../../skills/development/execute-task/references/workspace.md#orchestrator-title).
+Use the canonical identifier for tracked work (including direct specifications),
+as in `mStack · DEV-123`, or the short untracked title, as in `mStack · Implement DAO`.
+Use a valid identifier and title slug or direct slug for the branch, subject
+to repository and user rules. Check launch or handoff support, base selection,
+ref and worktree conflicts and automatic setup safety.
 Keep the [continuation](../../skills/development/execute-task/references/continuation.md)
 and exact dispatch recoverable in T3 history.
 
@@ -440,9 +442,11 @@ Walk through the relevant cases when changing the skills:
 | Selected issue carries Manual Testing | Adapter stops before thread/workspace changes or executor invocation; a direct tracked executor stops before status changes or implementation, including after a verified start or when status writes are excluded. |
 | Research issue is selected | Research alone does not imply human execution; follow its actual specification and readiness requirements. |
 | Executor unavailable or only in the old checkout | Report the dependency before rename/handoff. |
-| Issue `DEV-123` has title `Fix login timeout` | Thread title is `DEV-123`; default branch name is `dev-123-fix-login-timeout`. |
-| Already attached to the expected task | Verify task/source identity, retain branch/base, set its expected title, and resume with the specification and existing loop state; skip handoff. |
-| Issue title changes after worktree creation | Match by issue identity, retain the actual attached branch and original base context, and keep the thread title as the canonical identifier. |
+| Issue `DEV-123` has title `Fix login timeout` | Rename the current thread before handoff or launch the new thread as `mStack · DEV-123`. Keep the issue title and default branch `dev-123-fix-login-timeout` unchanged. |
+| Untracked task with short title `Implement DAO` | Both routes display `mStack · Implement DAO`. A separate launch preserves the planner's title. |
+| Handoff, retry or resume with an already prefixed title | Keep a single prefix. Replay recorded arguments unchanged on an authorized retry. Leave child titles alone. |
+| Attached task with an older or manually edited thread title | Verify the owner by project and UUID or stable direct key. Restore the expected display title there only. Resume with the existing brief, worktree, branch, base and run. Skip handoff. |
+| Issue title changes after worktree creation | Match by UUID and keep `mStack · DEV-123`, the attached branch and the original base. |
 | `DEV-123` is only a substring, title-slug mention, or conflicts with earlier handoff identity | Resolve the association before renaming or executing; preserve the attachment. |
 | Wrong task/project or T3/Git disagreement | Report expected and actual state; preserve work. |
 | Local/remote branch or conflicting ref prefix exists | Report the conflict without deleting or reusing it. |

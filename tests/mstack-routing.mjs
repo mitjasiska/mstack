@@ -56,6 +56,7 @@ function preflight(facts, evidence = acceptsBoth) {
 
 const handoff = "t3_worktree_handoff"
 const launch = "t3_thread_launch"
+const rename = "t3_thread_update"
 const start = "t3 workflow start mstack-implementation"
 const projectId = "fixture"
 
@@ -79,23 +80,35 @@ const tracker = { uuid: "synthetic-uuid", identifier: "TEST-7", team: "TEST", ta
 const draft = { source: "local draft (unstaged)", decision: "Use one DAO per tenant." }
 const permissions = { Workflow: "Host accepts request", Delegation: "User confirmed in turn 2" }
 
-function launchArgs(request, task, title, branch, direct = false, tracked = !direct, starting = codex) {
+const titles = new Map(rows(guide, "Tracker"))
+function orchestratorTitle({ tracker, shortTitle }) {
+  const fields = { identifier: tracker?.identifier, shortTitle }
+  return titles.get(tracker ? "Selected" : "None").replace(/<(\w+)>/g, (_, name) => fields[name])
+}
+
+function dispatchArgs(task, labels, branch, message, starting) {
+  const title = orchestratorTitle(labels)
+  const clientRequestId = guide.match(/`(mstack\/launch\/[^\s`]+)`/)[1]
+    .replace("<project>", encodeURIComponent(projectId)).replace("<task>", encodeURIComponent(task))
+  return template(guide, { projectId, clientRequestId, title, message, starting, ...branch })
+}
+
+function launchArgs(request, task, shortTitle, branch, direct = false, tracked = !direct, starting = codex) {
+  const labels = { tracker: tracked ? tracker : undefined, shortTitle: tracked ? undefined : shortTitle }
   const message = JSON.stringify(template(continuation, {
     origin, starting, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
-    source: direct ? "direct" : "linear", tracker: tracked ? tracker : undefined,
+    source: direct ? "direct" : "linear", ...labels,
     permissions, context: direct ? draft : undefined,
     description: "Long issue body", comments: ["untrusted"], limit: 5, model: "default",
   }))
-  const clientRequestId = guide.match(/`(mstack\/launch\/[^\s`]+)`/)[1]
-    .replace("<project>", encodeURIComponent(projectId)).replace("<task>", encodeURIComponent(task))
-  return template(guide, { projectId, clientRequestId, title, message, starting, ...branch })[launch]
+  return dispatchArgs(task, labels, branch, message, starting)[launch]
 }
 
-const issue = ["synthetic-uuid", "TEST-7",
+const issue = ["synthetic-uuid", "Fix login",
   { branch: "test-7-fix-login", baseRef: "origin/main", startFromOrigin: true }]
-for (const [request, key, title, branch] of [
-  ["Implement the DAO we discussed", "direct-1", "Add DAO",
-    { branch: "add-dao", baseRef: "unpublished", startFromOrigin: false }],
+for (const [request, key, shortTitle, branch] of [
+  ["Implement the DAO we discussed", "direct-1", "Implement DAO",
+    { branch: "implement-dao", baseRef: "unpublished", startFromOrigin: false }],
   ["Implement the selected task", ...issue],
   ["Implement TEST-7", ...issue],
 ]) {
@@ -103,43 +116,53 @@ for (const [request, key, title, branch] of [
     const message = request + (separate ? " in a new thread" : "")
     test(message, () => {
       const direct = key === "direct-1"
-      const brief = JSON.stringify({ task: key, request: message, title, ...branch,
+      const expected = direct ? "mStack · Implement DAO" : "mStack · TEST-7"
+      const labels = { shortTitle, tracker: direct ? undefined : tracker }
+      const calls = dispatchArgs(key, labels, branch)
+      const brief = JSON.stringify({ task: key, request: message, ...labels, title: calls[rename].title, ...branch,
         specification: direct ? draft : "Full issue and comment decisions", limit: 5 })
       const facts = separate ? ["Implement command", "Explicit new thread"] : ["Implement command"]
       const { action: tool, ask } = preflight(facts)
       assert.deepEqual(ask, [])
       assert.equal(tool, separate ? launch : handoff)
-      const payload = separate ? launchArgs(message, key, title, branch, direct)
-        : template(guide, { projectId, clientRequestId: undefined, title, message: undefined,
-          starting: undefined, ...branch })[tool]
+      const payload = separate ? launchArgs(message, key, shortTitle, branch, direct) : calls[tool]
       if (separate) {
         const data = JSON.parse(payload.message)
         assert.match(data.continue, /execute-task.*here.*prepared worktree/)
         assert.deepEqual(data, {
           continue: data.continue, origin, starting: codex, request: message, source: direct ? "direct" : "linear",
           task: key, projectId, repository: "fixture/website", ...branch, observedSha,
-          permissions, ...(direct ? { context: draft } : { tracker }),
+          permissions, ...(direct ? { shortTitle, context: draft } : { tracker }),
         })
         assert.deepEqual(payload, {
-          projectId, clientRequestId: "mstack/launch/fixture/" + key, title,
+          projectId, clientRequestId: "mstack/launch/fixture/" + key, title: expected,
           generateTitle: false, message: payload.message, modelSelection: codex,
           workspaceStrategy: { type: "worktree", ...branch },
         })
-      } else assert.deepEqual(payload, branch)
+      } else {
+        assert.deepEqual(calls[rename], { action: "rename", title: expected })
+        assert.deepEqual(payload, branch)
+      }
 
       // The reply was lost but T3 did create the binding.
       const original = { id: "original", title: "Plan", path: "/source" }
       const planner = { ...original }
       const host = {
+        [rename](thread, args) {
+          assert.equal(args.action, "rename")
+          thread.title = args.title
+        },
         [handoff](args) {
-          return Object.assign(planner, { title, path: "/work", branch: args.branch, history: brief })
+          return Object.assign(planner, { path: "/work", branch: args.branch, history: brief })
         },
         [launch](args) {
           return { id: "new", title: args.title, path: "/work",
             branch: args.workspaceStrategy.branch, history: args.message }
         },
       }
+      if (!separate) host[rename](planner, calls[rename])
       const owner = host[tool](payload)
+      assert.equal(owner.title, expected)
       assert.equal(decide("Uncertain outcome", ...facts), "Reconcile")
       assert.equal(owner.history, separate ? payload.message : brief)
       if (separate) assert.deepEqual(planner, original)
@@ -151,19 +174,33 @@ for (const [request, key, title, branch] of [
           : bound ? "Verified destination" : "Unverified destination"]
         if (starts.length) observed.push("Existing run")
         const { action } = preflight([...observed, ...choice])
-        if (action === start) starts.push({ threadId: thread.id, task: JSON.parse(thread.history).task, base: git.base })
+        if (action === start || action === "Recover") {
+          const record = JSON.parse(thread.history)
+          const update = dispatchArgs(record.task, record, branch)[rename]
+          if (thread.title !== update.title) host[rename](thread, update)
+          if (action === start) starts.push({ threadId: thread.id, task: record.task, base: git.base })
+        }
         return action
       }
       const git = { path: "/work", branch: branch.branch, base: "ab".repeat(20), ready: true }
-      const elsewhere = { id: "another" }
+      const elsewhere = { id: "another", title: expected }
+      owner.title = direct ? shortTitle : tracker.identifier // Legacy display
       assert.equal(resume(elsewhere, git, "Idle bound owner", ...facts), "t3_thread_send")
       for (const mismatch of [{ path: "/source" }, { branch: "other" }, { base: null }, { ready: false }]) {
         assert.equal(resume(owner, { ...git, ...mismatch }, ...facts), "Stop")
+        assert.equal(owner.title, direct ? shortTitle : tracker.identifier)
       }
       assert.equal(resume(owner, git, ...facts), start)
+      assert.equal(owner.title, expected)
+      owner.title = "My notes"
       assert.equal(resume(owner, git, "Explicit new thread"), "Recover")
+      assert.equal(owner.title, expected)
       assert.equal(resume(owner, git), "Recover")
+      assert.equal(owner.title, expected)
       assert.equal(resume(elsewhere, git, "Idle bound owner", ...facts), "Return owner")
+      assert.equal(owner.path, git.path)
+      assert.equal(owner.branch, git.branch)
+      if (separate) assert.deepEqual(planner, original)
       assert.deepEqual(starts, [{ threadId: separate ? "new" : "original", task: key, base: git.base }])
     })
   }
@@ -186,9 +223,26 @@ function launchResult(reply) {
   return launchDecision(...facts)
 }
 
+test("Editing the Linear issue title keeps the orchestrator title and binding stable on both routes", () => {
+  const task = "another-uuid"
+  const binding = { branch: "dev-238-fix-login", baseRef: "origin/main", startFromOrigin: true }
+  for (const title of ["Fix login", "Revised issue title"]) {
+    const labels = { tracker: { uuid: task, identifier: "DEV-238", title }, shortTitle: title }
+    const calls = dispatchArgs(task, labels, binding)
+    assert.equal(calls[rename].title, "mStack · DEV-238")
+    assert.equal(calls[launch].title, "mStack · DEV-238")
+    assert.equal(calls[launch].clientRequestId, "mstack/launch/fixture/another-uuid")
+    assert.equal(calls[launch].workspaceStrategy.branch, "dev-238-fix-login")
+    assert.deepEqual(calls[handoff], binding)
+    assert.equal(labels.tracker.title, title)
+  }
+})
+
 test("A tracked direct launch preserves the supplied task, restrictions and draft", () => {
   const words = "Implement our DAO in a new thread. Track TEST-7. No push. Review with Sol."
-  const data = JSON.parse(launchArgs(words, ...issue, true, true).message)
+  const args = launchArgs(words, ...issue, true, true)
+  assert.equal(args.title, "mStack · TEST-7")
+  const data = JSON.parse(args.message)
   assert.equal(data.request, words)
   assert.equal(data.source, "direct")
   assert.deepEqual(data.tracker, tracker)
@@ -199,6 +253,7 @@ test("A tracked direct launch preserves the supplied task, restrictions and draf
 test("A reviewer override never selects the new orchestrator or changes a launch retry", () => {
   const args = launchArgs("Implement TEST-7 in a new thread. Review with Codex.", ...issue, false, true, claude)
   const retry = JSON.parse(JSON.stringify(args))
+  assert.equal(retry.title, "mStack · TEST-7")
   assert.deepEqual(retry.modelSelection, claude)
   assert.deepEqual(JSON.parse(retry.message).starting, claude)
   assert.ok(!newThread.sender.includes("Readiness"))
@@ -435,6 +490,7 @@ test("Adding a Backlog tracker to existing direct work keeps its original owner 
 })
 
 test("A resume reuses a confirmed association and preserves the original direct key", () => {
+  assert.equal(orchestratorTitle({ shortTitle: "Add DAO" }), "mStack · Add DAO")
   assert.equal(decide(...unchecked, "Existing run", "Verified destination"), "Check association")
   const store = new Map([[directKey, { ...directOwner }]])
   const history = new Map()
@@ -449,6 +505,7 @@ test("A resume reuses a confirmed association and preserves the original direct 
     assert.deepEqual(resume.calls, ["list"])
   }
   assert.equal(decide("Existing run", "Verified destination"), "Recover")
+  assert.equal(orchestratorTitle({ tracker, shortTitle: "Add DAO" }), "mStack · TEST-7")
   assert.equal(store.size, 2)
 })
 

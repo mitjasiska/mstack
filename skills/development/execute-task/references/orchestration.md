@@ -137,6 +137,8 @@ tracked implementation. Observe existing work before any write. Read the
 On steering or recovery with a selected tracker for direct work, verify
 or [record the association](workspace.md#associate-existing-direct-work)
 before applying it. Continue under the original direct Workflow key.
+On an authorized resume or confirmed tracker change, check the
+[orchestrator title](workspace.md#verify-at-the-destination) in the verified owner.
 
 **Pending Linear start only** — first give the persistent implementer a read-only
 readiness assignment using the settings below and `<dispatch>/readiness` as
