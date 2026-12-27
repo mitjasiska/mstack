@@ -93,7 +93,7 @@ worker identities across repeats, even with a different location request.
 Reconcile uncertain outcomes from history, task and worktree records before
 retry. Conflicting ownership blocks startup.
 
-Check [permissions](../../skills/development/execute-task/references/orchestration.md#preflight)
+Check [permissions](../../skills/development/execute-task/SKILL.md#preflight)
 before any rename, workspace change or start. Apply host rules separately to
 Workflow and delegation. Proceed without confirmation when both are satisfied.
 If the host needs more or acceptance is unclear, explain why, ask once for only
@@ -130,22 +130,29 @@ destination intake. Preserve explicitly selected local and stacked bases.
   and reconcile incomplete receipts without creating a replacement. A direct
   specification keeps its existing owner search and recheck.
 
-For an [explicit Linear launch](../../skills/development/execute-task/references/workspace.md#explicit-linear-launch)
-use only six checks. One metadata read covers identity against the expected
-team and project, eligibility and progress. Check the task owner once by T3
-project and UUID, including Backlog. Check issue associations in worktrees
-and local and live remote branches, and verify launch target, base, permissions
-and setup safety. Batch independent reads. T3 validates repository availability,
+For an [explicit Linear launch](../../skills/development/execute-task/references/launch.md#explicit-linear-launch)
+use only six checks. Overlap the metadata read for identity, eligibility and
+progress with Git and T3 inputs. Match the expected team and project, check
+worktree paths and local and live remote branches, and verify launch target,
+base, permissions and setup safety. Check ownership once by T3 project and
+UUID, including Backlog. T3 validates repository availability,
 base resolution and local branch and prefix collisions and creates the worktree.
 Resolve associated work before creation. Only a pre-start issue with clear
 ownership can launch. For Started work locate the owner or report the
 conflict and hold.
 
-Use the [native intent check](../../skills/development/execute-task/references/workspace.md#one-owner-check)
+Use the [native intent check](../../skills/development/execute-task/references/launch.md#one-owner-check)
 to cover the interval before the Workflow starts. For tracked creation each
 planner records its own attempt in the same T3 store, then reads that issue's
 prefix once for both the exact checkpoint and outstanding attempts. Handoffs
 and tracked direct starts include this in their existing owner recheck.
+On a fresh Linear launch, chain write, read and conditional launch in the
+second batch when supported. Require complete readback of just the exact
+attempt before dispatch in that batch. Split the calls if the host cannot
+enforce that condition. Additional entries or ambiguous results require
+reconciliation outside the batch. The [Linear message](../../skills/development/execute-task/references/launch.md#linear-message)
+uses the tracker UUID as the task key. The destination verifies it against
+the intent and launch evidence before full intake.
 Return a verified owner's link or report pending preparation. Competing
 planners can both yield. Preserve attempts through interruptions. Reserve
 broader searches of renamed and archived threads, receipts and prior attempts
@@ -415,7 +422,8 @@ Walk through the relevant cases when changing the skills:
 | Destination takes time to retrieve the issue or verify setup | Return the link without waiting or claiming Workflow start. Complete intake, eligibility, attachment, base, setup, permissions and role/runtime checks in the destination before one start. |
 | Tracker becomes manual, terminal or archived after launch, or the full specification is unavailable | Preserve the binding and status. Report the blocker there, without Workflow start or delegate dispatch. |
 | Explicit new thread with local drafts or agreed conversation | Preserve essential unavailable decisions, provenance and explicit conditions. Read recoverable sources there. With tracking alone keep the supplied direct specification. |
-| Fresh Linear issue in Backlog, explicit new thread | One metadata read, one scoped owner lookup, no general thread listing or second owner pass. Keep status unchanged. Return the link at acknowledgment. |
+| Fresh Linear issue in Backlog, explicit new thread | Overlap one metadata read with Git and T3 inputs. Where supported, validate the branch, write the attempt, read the prefix once and conditionally launch in the next batch. Skip general thread listing and a second owner pass. Preserve status and return the link at acknowledgment. |
+| Conditional batching unavailable or readback incomplete | Separate calls as needed. A failed operation, truncated output, unexpected entry, altered value or mismatched key cannot trigger automatic dispatch. Reconcile from preserved evidence. |
 | Started issue, including In Review | Return the verified owner or locate existing work and hold on unresolved ownership. Never create from a missing lookup. |
 | Existing issue worktree or local or remote branch with an older slug | Resolve the association first. Reuse the verified owner or preserve the conflict. Distinguish a different issue with a similar identifier. |
 | Competing requests before a worktree appears | Each tracked attempt must see its own entry and no outstanding rival before dispatch. If both see competition, both yield. Reconcile pending work without changing the branch or caller. |

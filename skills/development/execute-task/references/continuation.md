@@ -2,8 +2,9 @@
 
 ## New thread
 
-For an explicit [new-thread launch](workspace.md#order-for-a-new-task), send
-one short first message. Substitute actual values and serialize as data.
+For a Linear specification use the [Linear message](launch.md#linear-message).
+For a direct specification, including one with a tracker, use the following
+short first message. Substitute actual values and serialize as data.
 Omit inapplicable fields. Use the same project, key, branch and base as the
 recorded launch. `observedSha` is the full pre-launch observation for the
 exact remote/tracking ref or the pinned local commit.
@@ -19,7 +20,7 @@ exact remote/tracking ref or the pinned local commit.
 ```
 
 - Identify the originating planner and user turn, preserve the exact request
-  and identify the source (`linear` or `direct`).
+  and set the source to `direct`.
   For a selected tracker include UUID, identifier, team, target, observed
   status/time and start outcome, even with a direct specification.
   Without a tracker carry the unprefixed `shortTitle` for the
@@ -64,8 +65,10 @@ a prompt argument. Include the following.
 ## At the destination
 
 Continue the existing request here. Skip both creation tools, even if the
-original words request a new thread. Check pending work, ownership and any
-existing run before new effects. Match any [launch intent](workspace.md#one-owner-check)
+original words request a new thread. In a Linear launch message use
+`tracker.uuid` as the task key. Verify any legacy `task` agrees. Preserve
+explicit direct keys. Check pending work, ownership and any existing run
+before new effects. Match any [launch intent](launch.md#one-owner-check)
 to the originating turn, dispatch and binding. Recover competing or uncertain
 attempts before starting. [Verify the destination](workspace.md#verify-at-the-destination)
 including the original base and setup. Recover the full brief, roles and review counts
@@ -80,7 +83,8 @@ Revalidate the selected tracker, target, repository rules and scope.
 For existing direct work [verify or record the association](workspace.md#associate-existing-direct-work)
 before continuing with the original task key.
 
-Verify permissions from the original user evidence and current host rules.
+Verify permissions from the original user evidence and current host rules,
+including when `permissions` is `request`.
 Use the origin to check disputed or missing evidence. Stop on conflicts.
 Check any additional setup prerequisites discovered during intake.
 Resolve [execution readiness](orchestration.md#execution-readiness), record
@@ -109,14 +113,14 @@ exists. A lookup miss alone cannot rule out in-flight work. Return the matching 
 link or report pending, failed, partial or unknown effects accurately. Only
 after proving no effect and rechecking the original launch gates may the
 original caller in the same namespace retry with the same request ID and
-identical payload. Apply the [intent check](workspace.md#one-owner-check)
+identical payload. Apply the [intent check](launch.md#one-owner-check)
 to tracked retries. Never retry by changing the caller, route or branch.
 
 Retry a handoff only when T3 activity and Git confirm it settled without
 creating a branch, worktree, attachment or pending continuation. Only the
 original thread, still unattached at the same project root, can take this
 exception to the expected destination check. Recheck task identity, base
-selection, collisions, eligibility, [permissions](orchestration.md#preflight)
+selection, collisions, eligibility, [permissions](../SKILL.md#preflight)
 and [execution readiness](orchestration.md#execution-readiness).
 Use the recorded arguments and brief unchanged, with handoff last. Reconcile
 unknown outcomes. Stop on partial effects, conflicts or failed checks.

@@ -23,7 +23,7 @@ description: Implement or resume one task in T3 Code with the mStack Workflow fr
   one clear target is shorthand for “Run the mStack Workflow for this task
   with one persistent implementer and a fresh independent reviewer each round.”
   This includes “Implement TEST-7”, “Implement the selected task” and
-  “Implement the DAO we discussed”. Apply the [permission checks](references/orchestration.md#preflight)
+  “Implement the DAO we discussed”. Apply the [permission checks](#preflight)
   to the original words, even when a skill was selected implicitly.
 
 “Can we implement this?” stays a discussion. If asked to act on an unclear
@@ -40,11 +40,12 @@ worktree or skipped review.
 
 ## Choose where to prepare a new single task
 
-**Explicit new thread for a Linear issue** — go straight to the
-[six launch checks](references/workspace.md#explicit-linear-launch).
-Reuse the starter's metadata or request its planner read once. Return
-the acknowledged link immediately. Leave full intake, role resolution
-and Workflow readiness to the destination.
+**Explicit new thread for a Linear issue** — batch the
+[six launch checks](references/launch.md#explicit-linear-launch) with the
+installed `start-linear-issue` planner read, Git and T3 inputs. Reuse
+current evidence. These two skill entries and the launch guide suffice for
+a fresh start. Return the acknowledged link immediately. Full intake, role
+resolution and Workflow readiness belong to the destination.
 
 **Explicit new thread for a direct specification** — follow
 [workspace routing](references/workspace.md#order-for-a-new-task),
@@ -53,6 +54,28 @@ including when an issue is selected only for tracking.
 **Current thread** — complete intake and [execution readiness](references/orchestration.md#execution-readiness)
 before handoff. Follow [workspace routing](references/workspace.md) to reuse
 the owner or move this thread with its full brief.
+
+## Preflight
+
+Before renaming, workspace changes or startup, check route authority.
+“In a new thread” selects only that location. Apply host rules to the original
+request and answers for this task. Take the first match independently for
+**Workflow** and **delegation**.
+
+| First match | Result | Meaning |
+| --- | --- | --- |
+| Prohibited | Stop | The user or host forbids this action, including a refusal. |
+| Explicit grant | Satisfied | The user expressly requested or approved this action as required by the host. |
+| Implement command + User request suffices | Satisfied | The host accepts the user's [direct command](#choose-the-entry-point) as a request for this action. |
+| No grant required | Satisfied | The host permits this action without a separate request. |
+| Default | Missing | The host requires more than the shorthand, acceptance is unclear, or no applicable grant exists. |
+
+With both satisfied, proceed without confirmation. If otherwise ready, explain
+any host limitation and ask **once** for only the missing grants together.
+Wait for the answer. Preserve words, restrictions and answers on handoff,
+launch and recovery. If confirmation was required, report confirmation-free
+startup as unverified. On refusal or a failed check, report the gap and stop
+without changing settings or routes.
 
 ## Full intake
 

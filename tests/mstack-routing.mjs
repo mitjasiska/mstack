@@ -7,6 +7,8 @@ import { isDeepStrictEqual } from "node:util"
 
 const source = new URL("../skills/development/execute-task/references/workspace.md", import.meta.url)
 const guide = readFileSync(source, "utf8")
+const launchGuide = readFileSync(new URL("launch.md", source), "utf8")
+const executor = readFileSync(new URL("../SKILL.md", source), "utf8")
 
 function rows(markdown, heading) {
   const table = markdown.split(/\r?\n\r?\n/).find(block => block.startsWith("| " + heading + " |"))
@@ -27,10 +29,11 @@ function decisions(markdown) {
 
 const decide = decisions(guide)
 const priorIntent = decisions(guide.split("## Resolve prior intents")[1])
-const launchDecision = decisions(guide.split("## Launch result")[1])
+const launchDecision = decisions(launchGuide.split("## Launch result")[1])
 const linearDecision = decisions(guide.split("## Explicit Linear launch")[1] ?? "")
+const dispatchDecision = decisions(launchGuide)
 const associationDecision = decisions(guide.split("## Associate existing direct work")[1])
-const permission = decisions(readFileSync(new URL("orchestration.md", source), "utf8"))
+const permission = decisions(executor)
 const eligibility = decisions(readFileSync(new URL("linear-start.md", source), "utf8"))
 const continuation = readFileSync(new URL("continuation.md", source), "utf8")
 const adapter = readFileSync(new URL("../../start-linear-issue/SKILL.md", source), "utf8")
@@ -88,14 +91,15 @@ function orchestratorTitle({ tracker, shortTitle }) {
 
 function dispatchArgs(task, labels, branch, message, starting) {
   const title = orchestratorTitle(labels)
-  const clientRequestId = guide.match(/`(mstack\/launch\/[^\s`]+)`/)[1]
+  const clientRequestId = launchGuide.match(/`(mstack\/launch\/[^\s`]+)`/)[1]
     .replace("<project>", encodeURIComponent(projectId)).replace("<task>", encodeURIComponent(task))
-  return template(guide, { projectId, clientRequestId, title, message, starting, ...branch })
+  const args = { projectId, clientRequestId, title, message, starting, ...branch }
+  return { ...template(guide, args), [launch]: template(launchGuide.split("## Dispatch")[1], args) }
 }
 
 function launchArgs(request, task, shortTitle, branch, direct = false, tracked = !direct, starting = codex) {
   const labels = { tracker: tracked ? tracker : undefined, shortTitle: tracked ? undefined : shortTitle }
-  const message = JSON.stringify(template(continuation, {
+  const message = JSON.stringify(template(direct ? continuation : launchGuide, {
     origin, starting, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
     source: direct ? "direct" : "linear", ...labels,
     permissions, context: direct ? draft : undefined,
@@ -128,11 +132,11 @@ for (const [request, key, shortTitle, branch] of [
       const payload = separate ? launchArgs(message, key, shortTitle, branch, direct) : calls[tool]
       if (separate) {
         const data = JSON.parse(payload.message)
-        assert.match(data.continue, /execute-task.*here.*prepared worktree/)
+        assert.match(data.continue, /execute-task.*here/)
         assert.deepEqual(data, {
           continue: data.continue, origin, starting: codex, request: message, source: direct ? "direct" : "linear",
-          task: key, projectId, repository: "fixture/website", ...branch, observedSha,
-          permissions, ...(direct ? { shortTitle, context: draft } : { tracker }),
+          projectId, repository: "fixture/website", ...branch, observedSha,
+          permissions, ...(direct ? { task: key, shortTitle, context: draft } : { tracker }),
         })
         assert.deepEqual(payload, {
           projectId, clientRequestId: "mstack/launch/fixture/" + key, title: expected,
@@ -176,9 +180,10 @@ for (const [request, key, shortTitle, branch] of [
         const { action } = preflight([...observed, ...choice])
         if (action === start || action === "Recover") {
           const record = JSON.parse(thread.history)
-          const update = dispatchArgs(record.task, record, branch)[rename]
+          const task = record.task ?? record.tracker.uuid
+          const update = dispatchArgs(task, record, branch)[rename]
           if (thread.title !== update.title) host[rename](thread, update)
-          if (action === start) starts.push({ threadId: thread.id, task: record.task, base: git.base })
+          if (action === start) starts.push({ threadId: thread.id, task, base: git.base })
         }
         return action
       }
@@ -261,6 +266,41 @@ test("A launch retry carries the review request and leaves settings resolution t
   assert.equal(data.request, words)
   assert.equal(data.limit, undefined)
   assert.ok(!newThread.sender.includes("Readiness"))
+})
+
+test("The Linear message keeps original authority and a pinned local base through retry", () => {
+  const words = "Implement TEST-7 in a new thread from local WIP. No status change. Use 3 rounds."
+  const starting = { ...codex, options: { reasoningEffort: "xhigh", serviceTier: "default",
+    cyberAccessProgram: "standard", custom: false } }
+  const branch = { ...issue[2], baseRef: "WIP", startFromOrigin: false }
+  const inputs = { origin, request: words, permissions, starting, context: draft,
+    projectId, repository: "fixture/website", ...branch, observedSha, tracker: { ...tracker, start: "skipped" } }
+  const message = JSON.stringify(template(launchGuide, inputs))
+  const args = dispatchArgs(tracker.uuid, inputs, branch, message, starting)[launch]
+  const retry = JSON.parse(JSON.stringify(args))
+  const data = JSON.parse(retry.message)
+  assert.deepEqual(data, { continue: data.continue, source: "linear", ...inputs })
+  assert.deepEqual(retry.modelSelection, data.starting)
+  assert.deepEqual(retry.workspaceStrategy, { type: "worktree", ...branch })
+  assert.equal(retry.clientRequestId, "mstack/launch/fixture/" + data.tracker.uuid)
+})
+
+test("A fresh Linear launch carries the task UUID once and omits the full brief", t => {
+  const id = n => `11111111-2222-4333-8444-55555555555${n}`
+  const inputs = {
+    origin: { thread: "thread-" + id(1), turn: "turn-" + id(2) },
+    request, tracker: { ...tracker, uuid: id(3) }, permissions: "request",
+    starting: { instanceId: "codex", model: "gpt-6.3-astra",
+      options: { reasoningEffort: "xhigh", serviceTier: "default", cyberAccessProgram: "standard" } },
+    projectId: "project-" + id(4), repository: "github.com/fixture/website", ...issue[2], observedSha,
+  }
+  const message = JSON.stringify(template(launchGuide, { ...inputs, context: undefined }))
+  const data = JSON.parse(message)
+  assert.deepEqual(data, { continue: data.continue, source: "linear", ...inputs })
+  assert.equal(message.split(inputs.tracker.uuid).length - 1, 1)
+  assert.ok(message.length < 1000)
+  t.diagnostic(`Planner instructions: ${Buffer.byteLength(adapter + executor + launchGuide)} UTF-8 bytes. ` +
+    `Synthetic message: ${message.length} characters.`)
 })
 
 test("Current thread completes intake and readiness, then ends the turn with handoff", () => {
@@ -372,10 +412,77 @@ test("A missing Workflow definition or unsupported role blocks at execution read
 // Model 0.1.18 store set (unconditional replacement) and list (prefix read).
 // Use the planner's actual key and command templates. Each write and read
 // is a separate event so both planners can enter before either checks.
-const ownerGuide = guide.split("### One owner check")[1].split("\n## ")[0]
+const ownerGuide = launchGuide.split("## One owner check")[1].split("\n## ")[0]
 const ownerKey = ownerGuide.match(/`(mstack\/v1\/[^\s`]+)`/)[1]
   .replace("<project>", projectId).replace("<uuid>", tracker.uuid)
 const operations = ownerGuide.split("```sh")[1].trim().split(/\r?\n/)
+const intentValue = plannerId => ({ planner: plannerId, turn: origin.turn, route: "launch",
+  task: tracker.uuid, branch: issue[2].branch })
+
+// Each row returns control to the model. Within a row '+' allows overlap
+// and arrows require the previous result. No wall-clock time is simulated.
+const batches = rows(launchGuide, "Batch").map(([, calls]) =>
+  calls.split(" → ").map(group => group.split(" + ")))
+const ownEntry = { key: ownerKey + "/intent/first", value: intentValue("first") }
+function batchDecision(facts, readback) {
+  return dispatchDecision(...facts, isDeepStrictEqual(readback, [ownEntry]) && "Only own intent")
+}
+
+test("Independent planner inputs overlap, then only an exact readback launches in the second batch", async () => {
+  const caller = attempt("first", new Map())
+  const results = {}
+  const actions = {
+    Metadata: () => progress.get("backlog"),
+    "Local Git": () => ({ heads: ["main"], worktrees: [{ path: "/source", branch: "main" }] }),
+    "Remote Git": () => ["main", "test-70"],
+    T3: () => preflight(["Implement command", "Explicit new thread"]).action,
+    "Validate branch"() {
+      assert.equal(results.Metadata, "Pre-start")
+      assert.equal(results.T3, launch)
+      assert.equal(workspaceEvidence({ ...results["Local Git"], remote: results["Remote Git"] }), "Clear workspace")
+      return "Valid branch"
+    },
+    "Set intent"() {
+      assert.equal(results["Validate branch"], "Valid branch")
+      caller.publish()
+    },
+    "List prefix": () => caller.readPrefix().map(([key, value]) => ({ key, value })),
+    "Check result": () => batchDecision([results.Metadata, "Authorized", "Clear workspace",
+      results["Validate branch"]], results["List prefix"]),
+    Launch() {
+      assert.equal(results["Check result"], "Launch")
+      return launchArgs(request, ...issue)
+    },
+  }
+  for (const batch of batches) {
+    for (const group of batch) {
+      // Results become available only after the entire parallel group settles.
+      const values = await Promise.all(group.map(step => actions[step]()))
+      group.forEach((step, index) => { results[step] = values[index] })
+    }
+  }
+  assert.deepEqual(batches, [
+    [["Metadata", "Local Git", "Remote Git", "T3"]],
+    [["Validate branch"], ["Set intent"], ["List prefix"], ["Check result"], ["Launch"]],
+  ])
+  assert.deepEqual(caller.calls, ["set", "list"])
+  assert.deepEqual(results.Launch.workspaceStrategy, { type: "worktree", ...issue[2] })
+})
+
+test("Incomplete checks, missing or extra entries and altered intents exit the batch before launch", () => {
+  const facts = ["Pre-start", "Authorized", "Clear workspace", "Valid branch"]
+  for (const missing of facts) {
+    assert.equal(batchDecision(facts.filter(fact => fact !== missing), [ownEntry]), "Reconcile", missing)
+  }
+  for (const result of [undefined, null, [], "truncated", [{ ...ownEntry, key: ownEntry.key + "-other" }],
+    [{ ...ownEntry, value: { ...ownEntry.value, branch: "other" } }],
+    [ownEntry, { key: ownerKey, value: { threadId: "owner" } }],
+    [ownEntry, { key: ownerKey + "/intent/other", value: intentValue("other") }],
+    [ownEntry, { key: ownerKey + "/intent/direct", value: { route: "associate" } }]]) {
+    assert.equal(batchDecision(facts, result), "Reconcile")
+  }
+})
+
 function attempt(planner, store, { type = "backlog", workspace = "Clear workspace",
   authorized = true, retired = new Set(), id = planner, unavailable,
   associate, history = new Map(), reuse = false, statusWrites = true } = {}) {
@@ -383,7 +490,7 @@ function attempt(planner, store, { type = "backlog", workspace = "Clear workspac
   const canPublish = authorized && (associate ? !reuse && ["Pre-start", "Started"].includes(state)
     : state === "Pre-start" && workspace === "Clear workspace")
   const intent = associate ? { planner, turn: origin.turn, route: "associate", task: associate.task,
-    branch: associate.branch, original: associate.threadId ?? associate.pending } : { planner }
+    branch: associate.branch, original: associate.threadId ?? associate.pending } : intentValue(planner)
   const calls = []
   let published
   function command(index) {
@@ -399,13 +506,17 @@ function attempt(planner, store, { type = "backlog", workspace = "Clear workspac
       published = command(0)
       if (published) store.set(published, intent)
     },
+    readPrefix() {
+      const prefix = command(1)
+      if (!prefix) return
+      return [...store].filter(([key]) => key.startsWith(prefix))
+    },
     check() {
       if (!state || state === "Stop") return "Stop"
       const facts = [state, workspace, authorized && "Authorized"]
       if (canPublish && !published) return linearDecision("Store unavailable", ...facts)
-      const prefix = command(1)
-      if (!prefix) return linearDecision("Store unavailable", ...facts)
-      const entries = [...store].filter(([key]) => key.startsWith(prefix))
+      const entries = this.readPrefix()
+      if (!entries) return linearDecision("Store unavailable", ...facts)
       const mine = entries.find(([key]) => key === published)
       if (canPublish && !isDeepStrictEqual(mine?.[1], intent)) facts.push("Uncertain")
       const active = entries.filter(([key]) => key.startsWith(ownerKey + "/intent/") && !retired.has(key))
@@ -466,7 +577,7 @@ test("A fresh Linear launch uses one scoped owner lookup, including in Backlog",
     caller.publish()
     assert.equal(caller.check(), "Launch")
     assert.deepEqual(caller.calls, ["set", "list"])
-    assert.deepEqual(store.get("mstack/v1/fixture/synthetic-uuid/intent/first"), { planner: "first" })
+    assert.deepEqual(store.get("mstack/v1/fixture/synthetic-uuid/intent/first"), intentValue("first"))
   }
 })
 
@@ -619,10 +730,10 @@ function workspaceEvidence({ worktrees = [], heads = [], remote = [] }) {
   if (worktrees.some(tree => associated(tree.branch) || associated(tree.path.split("/").at(-1)))) {
     return "Issue worktree"
   }
-  if (!remote) return "Uncertain"
-  if (remote.some(ref => ref === branch || ref.startsWith(branch + "/") || branch.startsWith(ref + "/"))) {
-    return "Remote collision"
-  }
+  if (!heads || !remote) return "Uncertain"
+  const collision = ref => ref === branch || ref.startsWith(branch + "/") || branch.startsWith(ref + "/")
+  if (heads.some(collision)) return "Local collision"
+  if (remote.some(collision)) return "Remote collision"
   if ([...heads, ...remote].some(associated)) return "Issue branch"
   return "Clear workspace"
 }
@@ -633,7 +744,8 @@ test("Worktree, local or live remote issue matches require resolution before cre
     { worktrees: [{ path: "/work/test-7-repair", branch: null }] },
     { heads: ["test-7"] }, { remote: ["feature/TEST-7-previous-title"] },
     { remote: ["feature/test-7-repair"] }, { remote: ["feature/test-7-repair/nested"] },
-    { remote: ["feature"] }, { remote: null },
+    { remote: ["feature"] }, { remote: null }, { heads: null },
+    { heads: ["feature"] }, { heads: ["feature/test-7-repair"] }, { heads: ["feature/test-7-repair/sub"] },
   ]) {
     const caller = attempt("second", new Map(), { workspace: workspaceEvidence(input) })
     caller.publish()
