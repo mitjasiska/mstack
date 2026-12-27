@@ -13,27 +13,25 @@ specify a different target:
 
 ## Authoring
 
+- To create or revise a skill, follow the [authoring guide](docs/skill-authoring.md).
+  `skill-creator` and `writing-for-agents` are optional. If absent, continue
+  from the guide without fetching them or prompting for installation.
 - For development workflow planning or development skill responsibilities, read
   [the development workflow](docs/development/WORKFLOW.md).
-- Read `skill-creator` and `writing-for-agents` when creating or changing skills.
-  Use current official OpenAI documentation for Codex-specific mechanics.
-- Each installable skill has its own directory and `SKILL.md` with `name` and
-  `description` frontmatter. Keep instructions concise and references inside that
-  skill directory so a copied installation remains complete.
-- Keep development skills under `skills/development/<skill-name>/`.
-- Prefer instruction-only skills. Add scripts or packaging only for a concrete
-  need. Keep project mappings, technology choices, implementation roles, and
-  validation policy owned by each target repository.
 - Keep development workflow changes consistent with
   `docs/development/linear-task-workflow.md` and the development skills.
+- Each target repository owns its project mappings, technology choices,
+  implementation roles and validation policy.
 
 ## Verification
 
-Run the `skill-creator` bundled `scripts/quick_validate.py` for each changed skill.
-Also check local links. For development workflow changes, walk through relevant
-cases in `docs/development/linear-task-workflow.md`. Distinguish static review from
-live execution. Live Linear/T3 tests need a user-designated issue and an appropriate
-target repository; documentation identifiers do not authorize implementation.
+From the repository root, run `node tests/validate-skills.mjs` with Node.js
+22 or later. No packages, Codex installation or helper skills are required.
+Check local links and walk through representative requests. For development
+workflow changes, include relevant [workflow cases](docs/development/linear-task-workflow.md#verification-cases).
+Report automated checks, static walkthroughs and live execution separately.
+Live Linear/T3 tests need a user-designated issue and an appropriate target
+repository. Documentation examples never authorize implementation.
 
 ## Review and installation
 
