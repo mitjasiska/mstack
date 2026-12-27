@@ -24,6 +24,7 @@ this task. Keep an interrupted handoff's expectation until its outcome is resolv
 | Owner elsewhere + Recovery delivered | Return owner | No second send for the same interruption. |
 | Existing run + Unverified destination | Stop | Resolve destination gaps in place. |
 | Existing run | Recover | Follow the recorded step and controls. Recheck authority before new work. |
+| Unverified dependency | Stop | Report which [required changes](#required-changes) are missing or unverified. Preserve any existing binding. |
 | Startup blocked | Stop | Honor holds, failed preflight and denied permission. |
 | Permission pending | Wait | Keep the original question open. |
 | Permission missing | Ask once | Wait for the missing grants together. |
@@ -107,6 +108,7 @@ owner must match project **and** UUID and account for any associated work.
 | Issue worktree | Reconcile | Match the checkout to an owner, including a detached path. |
 | Issue branch | Reconcile | Resolve any associated local or remote head, even with a different slug. |
 | Remote collision | Reconcile | Resolve exact or slash-prefix conflicts on the intended branch. |
+| Unverified dependency | Stop | Report the missing [required changes](#required-changes) before launch. |
 | Pre-start + Sole intent + Clear workspace + Authorized | Launch | [Dispatch](#dispatch) once with the [short message](continuation.md#new-thread). |
 | Default | Stop | Resolve the missing requirement. |
 
@@ -274,6 +276,21 @@ new intent. It inherits no expected binding from the retired attempt.
 A [retry of the recorded operation](continuation.md#recovery) stays with
 its original caller and must compete again before dispatch.
 
+## Required changes
+
+When the task needs changes from another task, check known dependencies
+when choosing the base and any others discovered during full intake.
+
+- Verify the changes landed on the intended branch using its current history
+  and content. For a PR, confirm the merged state and actual base with the
+  forge and locate the landed commit or range in the fetched target, including
+  squash or rebase results. A tracker status or merge queue entry is insufficient.
+- For work explicitly based on a local commit or stacked branch, verify the
+  selected commit contains the changes. No merge is required for that base.
+
+Before Workflow start, verify the actual worktree base contains the required
+changes. Stop on missing or uncertain evidence without switching bases.
+
 ## Prepare a new binding
 
 1. Honor user/repository naming rules. For Linear use the canonical identifier
@@ -286,7 +303,8 @@ its original caller and must compete again before dispatch.
    and `startFromOrigin: true`. For requested local, unpublished dependent work
    or a repository without a remote, capture the full local base SHA and use
    `false`. Check the T3 default and specify the selected policy. Resolve missing
-   required remotes or ambiguous bases before launch.
+   required remotes or ambiguous bases and check [required changes](#required-changes)
+   before launch or handoff.
 3. Check exact and prefix collisions in local and relevant remote refs, Git
    worktrees and `t3_worktree_list`. On collision or a concurrent creation
    error, recheck for a matching owner and return its link if verified.

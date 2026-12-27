@@ -1,6 +1,6 @@
 # One visible orchestrator
 
-Stack items, PR review/repair and earlier main-thread loops use
+Existing PR review/repair and earlier main-thread loops use
 [inline execution](inline.md). They share the role settings and reviewer titles below.
 
 ## Preflight

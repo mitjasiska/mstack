@@ -19,9 +19,6 @@ tasks, skills, and pull requests fit together.
 - [execute-task](skills/development/execute-task/SKILL.md): run or resume a single
   mstack task in a visible T3 thread with an isolated worktree, one implementer
   and independent review.
-- [execute-task-stack](skills/development/execute-task-stack/SKILL.md): coordinate
-  an ordered queue in separate task threads, with per-task models and requested
-  publication/merging; verify each landed result before starting the next task.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
@@ -135,6 +132,11 @@ immediately before implementation, its orchestrator verifies eligibility and mov
 In Progress, preserving a Started status or your instruction to skip the write.
 Linear's GitHub merge automation owns Done.
 
+When a task needs changes from another task, first verify those changes
+landed on the intended branch and are present in the selected base. Then
+use the same `Implement <task>` command. For work explicitly based on a
+local branch or stacked PR, [verify the selected commit](skills/development/execute-task/references/workspace.md#required-changes).
+
 ### Choose role models
 
 The implementer, reviewer and reconciler each inherit the provider, model
@@ -168,12 +170,12 @@ Each field is optional. Give the target model when switching providers.
 That switch resets inherited options. Otherwise compatible options carry
 over by key. Use `"options": {}` to clear them.
 
-**A round choice takes priority** over the task or stack item, followed by
-stack-wide settings, the personal file and the starting selection. For example,
+**A round choice takes priority** over explicit task settings, followed by
+the personal file and the starting selection. For example,
 “Use Codex Astra for the first review” affects one attempt. The next fresh reviewer
 uses the task's reviewer settings.
 
-mStack checks the file at most once per new task, whole stack or standalone
+mStack checks the file at most once per new task or standalone
 reconciliation. File edits affect new starts. Handoffs, retries and resumes
 keep saved choices unless you explicitly change them. An unreadable or
 malformed file, ambiguous provider, unsupported choice or unverifiable
@@ -280,39 +282,7 @@ The skill preserves user changes and active
 workspace ownership, and reports the exact source/target commits, adaptations,
 checks, review, and remaining decisions. Commit and publication authority are
 carried without expansion; merging/closing PRs, retargeting, tracker updates,
-comments, and monitoring are separate operations. `execute-task-stack` invokes
-this capability for bounded integration repairs while `file-pr` stays focused on
-publication.
-
-For related tasks that must land in order, use a coordinator thread in the target
-project:
-
-```text
-$execute-task-stack
-Run DEV-201, DEV-202, and the task in docs/export-summary.md in that order,
-each in a new thread/worktree, targeting main. Use Astra Extra High implementation
-and Sol Extra High review by default; use Sol Extra High to implement DEV-201.
-After approval and required checks, commit, push, publish, monitor, and merge each PR.
-```
-
-Replace the example tasks with your selections. The skill accepts any positive
-queue length, Linear or direct briefs, queue defaults, and per-task role overrides;
-see its [full input example](skills/development/execute-task-stack/references/intake.md).
-Only one item is active through integration. Stack items retain their existing
-main-thread implementation and publication route outside mstack. The coordinator
-follows shared `merge-pr` for integration
-and retains ordering, checkpoints, budgets, and bounded owner repairs. It advances
-only after a fresh forge read and fetched integration ref prove the merge. The next worktree starts from that
-freshly observed target. Execution-only requests stop at the first reviewed proposal
-until publication/merge authority is supplied. Existing scoped authority carries
-through continuation, including pause/resume and bounded reconciliation.
-
-Unattended operation requires supported task-completion and terminal PR events.
-The current T3 watcher has a known merge-wake limitation; the skill reports it
-before launching an unattended queue rather than promising automatic advancement.
-See [runtime requirements](skills/development/execute-task-stack/references/t3-execution.md).
-Queue checkpoints live outside tracked task content and preserve progress across
-interruptions; no downstream task starts while the current item waits or is blocked.
+comments, and monitoring are separate operations.
 
 ## Installation
 
@@ -345,10 +315,6 @@ Install `merge-pr` independently for existing PRs. It needs Git and authenticate
 forge access, plus supported host events for pending monitoring. It requires no
 Linear or executor installation; owner repairs may need separately installed
 `reconcile-branch` or publication through `file-pr`.
-Install `execute-task-stack` with `execute-task`, `file-pr`, `merge-pr`, and `reconcile-branch`,
-plus `start-linear-issue` for Linear items. Its own references are bundled; the
-coordinator verifies these installed dependencies and the host's asynchronous
-completion/merge capabilities before execution.
 Review any existing same-named skills before replacing them. After installation,
 restart the agent session in T3 Code and confirm the skills appear in its picker.
 T3 and delegation tools are required for execution; Linear is needed for the
@@ -377,8 +343,8 @@ available to the server.
    store before workspace creation. On T3 0.1.18, disabling Workflows also
    disables the store, so the planner stops before launch. With store access,
    a missing or incompatible definition blocks current-thread handoff or stops
-   preparation in the requested new thread. Stack coordination and standalone
-   PR skills keep their own entry points.
+   preparation in the requested new thread. Standalone PR skills keep their
+   own entry points.
 
 <details>
 <summary><strong>Preview, local files, and updates</strong></summary>
@@ -421,7 +387,7 @@ uses `uv` to provide its PyYAML dependency without changing project dependencies
 ```powershell
 $validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
 $sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'execute-task-stack', 'file-pr', 'resolve-pr', 'merge-pr', 'reconcile-branch')) {
+foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr', 'resolve-pr', 'merge-pr', 'reconcile-branch')) {
     uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
     if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
 }

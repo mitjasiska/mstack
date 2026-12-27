@@ -1,13 +1,13 @@
 ---
 name: merge-pr
-description: Assess and carry out an authorized merge of an existing PR, reusing applicable validation and review evidence. Use for standalone PR merging or a task-stack integration step, including pending gates and merge recovery.
+description: Assess or merge an existing PR within authorization, reusing applicable validation and review evidence. Handle pending gates, merge queues and recovery.
 ---
 
 # Merge PR
 
 Own merge readiness, authorized merge/queue submission, supported monitoring, and
 proof of integration. Accept an existing PR selected by URL or verified repository
-and number. Linear, executor provenance, and a task stack are optional. Git and
+and number. Linear and executor provenance are optional. Git and
 authenticated forge read/merge access are required; use connected tools when
 sufficient, otherwise an authenticated forge CLI.
 
@@ -62,7 +62,7 @@ needed: requirement/affected scope, evidence and invalidation reason, still-vali
 coverage, current head/target/specification, and next action. Explicit user or
 repository requirements for additional validation must be identified and satisfied
 by that owning workflow before merging. Preserve its role selections, authority,
-findings, and consumed review/recovery budgets; merging creates no new allowance.
+findings and consumed review attempts. Merging creates no new allowance.
 
 For source/specification gaps, return to the implementation owner. For relevant
 target movement or compatibility gaps, return to the reconciliation owner (use
@@ -85,9 +85,9 @@ Immediately before submission, refresh head/base/target, gates, applicable evide
 mergeability, and queue state. Reassess changed observations; neither an old approval
 nor an old target observation establishes readiness. Record the exact PR, expected
 head, target, chosen allowed method, authority/conditions, and mutation intent in
-the current thread or caller's durable operation journal before the call. Use the
-forge's expected-head guard where supported and its protected merge/queue operation;
-never use an administrative bypass. If the operation cannot enforce required
+the current thread before the call. Use the forge's expected-head guard where
+supported and its protected merge/queue operation. Never use an administrative
+bypass. If the operation cannot enforce required
 guards/gates, report the limitation before mutation.
 
 Re-read the forge after submission, including an error or lost reply, before any
@@ -113,9 +113,8 @@ Verify that the installed host can wake on the events the requested lifecycle ne
 including terminal merge/closure for external or queued merges. Check/review wakes
 alone do not establish terminal waking. If unsupported, state the pending operation,
 missing capability, and supported recovery action without promising unattended
-completion. A caller's stronger preflight gate, such as a task stack's terminal-event
-requirement, remains binding. Pause/stop prevents further submissions; an already
-submitted queue/merge may still finish and must be reobserved on resume.
+completion. Pause or stop prevents further submissions. An already submitted
+merge may still finish in the forge queue. Recheck its state on resume.
 
 ## Prove integration and return
 
@@ -138,5 +137,4 @@ owner action, or verified merged. Include PR/head/base/target observations, meth
 attempt state, evidence reused and its applicability, required gaps, watch ownership,
 and, for a merge, landed commit/range plus fetched-target containment evidence.
 An observed merge with unresolved failures is reported as such, not as verified
-successful delivery. Remove obsolete watches. The caller owns queue advancement,
-checkpoints, budgets, and any subsequent task launch.
+successful delivery. Remove obsolete watches.

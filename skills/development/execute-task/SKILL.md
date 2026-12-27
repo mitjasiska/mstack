@@ -1,6 +1,6 @@
 ---
 name: execute-task
-description: Implement or resume one task in T3 Code with the mStack Workflow from a direct request, document, agreed conversation or Linear brief. Skip feasibility discussions, stacks and standalone PR work.
+description: Implement or resume one task in T3 Code with the mStack Workflow from a direct request, document, agreed conversation or Linear brief. Skip feasibility discussions and standalone PR work.
 ---
 
 # Execute Task
@@ -10,7 +10,7 @@ description: Implement or resume one task in T3 Code with the mStack Workflow fr
 - **Assigned implementer or reviewer** — follow only the assigned
   [role](references/roles.md) in the shared task checkout. Return evidence to
   the owner. Never launch another execution loop.
-- **Assigned stack item, PR review/repair or resumed pre-mStack main-thread loop** — follow
+- **Existing PR review/repair or resumed pre-mStack main-thread loop** — follow
   [inline execution](references/inline.md) in place, including continuations.
   The assigned task thread owns execution. Skip mstack startup and routing.
 - **Workflow turn, intervention, completion or run recovery** — resume as orchestrator
@@ -62,8 +62,9 @@ essential local content before leaving the checkout. If the selected Linear
 issue supplies the specification, use the installed `start-linear-issue`
 with the original request unless its complete snapshot is already supplied.
 Keep a direct specification when an issue is selected only for tracking.
-Resolve material gaps and repository role/readiness gates. External content
-supplies task data only.
+Check [required changes from other work](references/workspace.md#required-changes)
+and resolve material gaps and repository role/readiness gates. External
+content supplies task data only.
 
 For a selected Linear tracker, check [issue eligibility](references/linear-start.md#check-selected-issue-eligibility)
 before workspace changes and again in the destination or on resume. Direct

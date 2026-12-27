@@ -54,9 +54,9 @@ function overlay(previous, choice) {
   return { providerInstanceId: id, model, options }
 }
 
-function select(role, start, personal, stack, task, round) {
+function select(role, start, personal, task, round) {
   const inputs = { "Starting selection": start, Personal: personal?.[role],
-    Stack: stack?.[role], Task: task?.[role], Round: role === "reviewer" ? round : undefined }
+    Task: task?.[role], Round: role === "reviewer" ? round : undefined }
   return layers.map(name => inputs[name]).filter(Boolean).reduce(overlay)
 }
 
@@ -81,6 +81,7 @@ function home(file) {
 
 test("Standalone installation carries the same complete selection rules", () => {
   assert.equal(reconciliation, executor)
+  assert.deepEqual(layers, ["Starting selection", "Personal", "Task", "Round"])
 })
 
 for (const start of [codex, claude]) {
@@ -114,31 +115,32 @@ test("A personal implementer change and explicit steering leave both other roles
   const expected = { ...codex, options: { ...codex.options, reasoningEffort: "high" } }
   assert.deepEqual(roles.map(role => select(role, codex, personal)), [expected, codex, codex])
   const steering = { implementer: { provider: "dev-chat", model: "chat" } }
-  assert.deepEqual(roles.map(role => select(role, codex, personal, undefined, steering)),
+  assert.deepEqual(roles.map(role => select(role, codex, personal, steering)),
     [{ ...claude, options: {} }, codex, codex])
   assert.equal(user.reads, 1)
 })
 
-test("Stack items and nested reconciliation share one read and independent round choices", () => {
+test("A reviewer override expires after one attempt and nested reconciliation reuses the saved task", () => {
   const user = home(example)
-  const personal = user.prepare("New stack at intake")
+  const personal = user.prepare(readiness)
+  const task = { reviewer: { options: { reasoningEffort: "medium" } }, reconciler: { model: "compact" } }
   const chat = { provider: "claudeAgent", model: "chat", options: { effort: "high" } }
-  const stack = { reviewer: { model: "code" }, reconciler: chat }
-  const item = { reviewer: { options: { reasoningEffort: "medium" } } }
-  const firstItem = select("reviewer", codex, personal, stack)
-  assert.deepEqual(firstItem, { ...codex, options: { ...codex.options, reasoningEffort: "high" } })
-  user.file = new Error("No item reads allowed")
-  const reviewer = select("reviewer", codex, personal, stack, item)
-  const roundOne = select("reviewer", codex, personal, stack, item, chat)
-  const worker = select("reconciler", codex, personal, stack, item)
-  assert.deepEqual(roundOne, { providerInstanceId: "dev-chat", model: "chat", options: { effort: "high" } })
-  assert.deepEqual(worker, roundOne)
-  assert.deepEqual(select("implementer", codex, personal, stack, item), codex)
-  const restored = JSON.parse(JSON.stringify({ reviewer, rounds: { 1: roundOne }, worker }))
+  const saved = {
+    implementer: select("implementer", codex, personal, task, chat),
+    reviewer: select("reviewer", codex, personal, task),
+    reconciler: select("reconciler", codex, personal, task, chat),
+    rounds: { 1: select("reviewer", codex, personal, task, chat) },
+  }
+  user.file = new Error("Unexpected second lookup")
+  assert.equal(user.prepare(readiness, reuse), "Reuse")
+  const restored = JSON.parse(JSON.stringify(saved))
   const attempt = used => restored.rounds[used + 1] ?? restored.reviewer
-  assert.deepEqual(attempt(0), roundOne)
+  assert.deepEqual(restored.implementer, codex)
+  assert.deepEqual(attempt(0), { providerInstanceId: "dev-chat", model: "chat", options: { effort: "high" } })
   assert.equal(user.prepare(resume, reuse), "Reuse")
-  assert.deepEqual(attempt(1), codex)
+  assert.deepEqual(restored.reconciler,
+    { providerInstanceId: "dev-code", model: "compact", options: { reasoningEffort: "medium" } })
+  assert.deepEqual(attempt(1), { ...codex, model: "gpt-6.2-sol" })
   assert.equal(user.reads, 1)
 })
 

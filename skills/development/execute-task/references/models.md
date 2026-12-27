@@ -11,7 +11,6 @@ Use the brief, checkpoint or reconciliation ledger. First match wins.
 | Prior successful lookup, resolution unfinished | Finish from saved inputs |
 | New-thread planner | Forward starting selection |
 | New task at first readiness, including PR work | Read once |
-| New stack at intake | Read once |
 | New standalone reconciliation | Read once |
 | Worker, retry, review, nested operation or resume | Recover |
 
@@ -38,7 +37,7 @@ Capture the initiating selection with the original request. In T3 reuse
 and `inheritedOptions` or the verified launch selection. Convert `{id, value}`
 lists to maps, preserving booleans. Verify the starting values against the
 original session and read-only `t3_thread_configure` evidence as needed.
-Leave the orchestrator and coordinator unchanged.
+Leave the orchestrator unchanged.
 
 Apply layers in order per role. Later fields win. Omitted fields inherit.
 
@@ -46,8 +45,7 @@ Apply layers in order per role. Later fields win. Omitted fields inherit.
 | --- | --- |
 | Starting selection | Every role |
 | Personal | Matching role in `models` |
-| Stack | Queue-wide choices |
-| Task | Explicit item or standalone request |
+| Task | Explicit choices for this task or standalone request |
 | Round | Only the named review attempt |
 
 Use an exact `providerInstanceId` or resolve a name to one runnable instance
@@ -73,7 +71,7 @@ Report unsupported, ambiguous or unverifiable choices before dependent work.
 Stop without substitution.
 
 Save the starting selection, sources and resolved instance/model/options once
-per role and item. Keep round choices separate. Index by consumed attempts
+per role. Keep round choices separate. Index by consumed attempts
 plus one, including prior phases. Reuse the same choice for a recovered
 dispatch. Start each new attempt from the saved reviewer. Preserve budgets.
 
