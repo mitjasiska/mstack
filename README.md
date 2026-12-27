@@ -422,17 +422,21 @@ task worktrees.
 
 ## Validation
 
-Use the structural validator bundled with `skill-creator`. This PowerShell example
-uses `uv` to provide its PyYAML dependency without changing project dependencies:
+Follow the [authoring guide](docs/skill-authoring.md) to create or revise a
+skill. From the repository root, check all skills with Node.js 22 or later.
+No packages, Codex installation or helper skills are required.
 
-```powershell
-$validator = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator\scripts\quick_validate.py'
-$sourceRoot = Join-Path (Get-Location).Path 'skills\development'
-foreach ($skillName in @('create-linear-issue', 'start-linear-issue', 'execute-task', 'file-pr', 'resolve-pr', 'merge-pr', 'reconcile-branch')) {
-    uv run --no-project --with pyyaml python -X utf8 $validator (Join-Path $sourceRoot $skillName)
-    if ($LASTEXITCODE -ne 0) { throw "Invalid skill: $skillName" }
-}
+```sh
+node tests/validate-skills.mjs
 ```
 
-Also check local links and the decision cases in the workflow contract. Structural
-validation and static review do not establish live Linear or T3 behavior.
+The [validator](tests/validate-skills.mjs) checks each skill directory for
+`SKILL.md` and mStack's frontmatter format. It reports failing paths and reasons
+and exits with a nonzero status on failure. Append one or more skill directory
+paths to check only those skills. Run `node --test tests/validate-skills.test.mjs`
+to exercise the validator against temporary examples.
+
+Check local links and walk through representative requests, including relevant
+[workflow cases](docs/development/linear-task-workflow.md#verification-cases).
+Report these walkthroughs separately from automated checks. Neither establishes
+live skill selection, Linear access or T3 execution.
