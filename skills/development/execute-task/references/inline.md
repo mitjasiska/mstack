@@ -64,6 +64,8 @@ dependency, Workflow receipts, separate writer or new task thread.
   main thread, validate and repeat review within the remaining allowance.
 - Hand the result back in the caller's format, including current evidence,
   settings, attempts used/limit, verdict and unresolved work. Honor conditional delivery
-  through `file-pr` for authorized legacy task publication. An existing PR
+  through `file-pr` for authorized legacy task publication, applying the
+  [blocked review rule](orchestration.md#draft-after-a-blocked-review) to a
+  pending draft without Workflow receipts. An existing PR
   stays with its repair owner and branch. Preserve the uncommitted boundary
   until the relevant user authorization and delivery conditions hold.

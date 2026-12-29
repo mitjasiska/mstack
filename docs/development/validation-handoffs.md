@@ -59,6 +59,30 @@ fixes the interaction, rechecks syntax on the edited parser and repeats the
 affected tests. The handoff retains the failure and the new passing output.
 A fresh reviewer inspects the full adaptation against both sets of requirements.
 
+**Another machine.** Here is an abbreviated example of the
+[PR evidence](../../skills/development/file-pr/SKILL.md#evidence-for-another-machine)
+for a different target change. Letters stand for recorded Git identities.
+
+> Import now accepts fractional seconds. Head H was tested on base A.
+>
+> - **Review 1/1** · 2026-12-10 14:30 UTC · H against A. Independent review
+>   excerpt — “Checked the parser diff and rounding tests. No code findings.
+>   Blocked on Windows import and owner inspection.”
+> - **Reused** · H, Linux, Node 24 · `node --test test/duration.test.js`
+>   returned `pass 4, fail 0`.
+> - **PR preparation** · base A advanced to B with a new converter. Combined
+>   tree C of H and B, same environment and command, `pass 4, fail 0`.
+> - [ ] **Required before merge** · Windows agent imports the sample CSV
+>   and records whether both fractional values survive.
+> - [ ] **Required before merge** · Owner inspects both rows and confirms
+>   the displayed precision on the tested build.
+
+With the same inputs, a fresh agent can reuse the four passing tests and run
+only the missing Windows check. Starting the app leaves both boxes open.
+Record each actual result on that PR within authority. Preserve the review
+verdict and budget even after both pass. If approval is independently required,
+another review needs an explicit extension at 1/1.
+
 ## Verification limits
 
 These are static examples. Structural checks and walkthroughs cannot establish

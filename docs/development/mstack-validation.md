@@ -9,7 +9,7 @@ review limits.
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 77 cases passed on Node 24.21.0. The 13
+repository root. All 81 cases passed on Node 24.21.0. The 13
 [settings checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and README examples for [models](../../README.md#choose-role-models) and
@@ -43,8 +43,8 @@ activation, delegation or cross-provider availability.
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. All 64
-[offline cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
+Run `node --test tests/mstack-routing.mjs` from the repository root. The 64
+[startup cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
 use the executor's [permission decisions](../../skills/development/execute-task/SKILL.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
 Fixtures supply interpreted intent and host requirements. They also use
@@ -205,6 +205,18 @@ implementer and a different independent reviewer each round. Report any host
 limitation and which grants were requested. A start after confirmation leaves
 the confirmation-free path unverified.
 
+## PR handoff
+
+Four more [routing cases](../../tests/mstack-routing.mjs) exercise the
+skills' decisions for blocked drafts, review evidence, launch versus resolution
+and merge, and gaps in required checks. The [Workflow grader](#workflow-validation)
+also checks that a blocked receipt after simulated draft delivery retains the
+Windows and personal inspection items, with one review used out of one and
+no finish step. All 56 scenarios passed on v0.1.18 with simulated replies.
+See [static cases](linear-task-workflow.md#resolve-pr-walkthroughs) for the
+cross-machine procedure. These checks do not run a Windows app or publish,
+modify or merge a real PR.
+
 ## Workflow validation
 
 ### Reproduce the workflow checks
@@ -285,7 +297,7 @@ The regression suite itself needs no Git history.
 
 ### Orchestrator prompts
 
-All 55 offline scenarios passed on v0.1.18 and in a compatibility run on
+The original 55 offline scenarios passed on v0.1.18 and in a compatibility run on
 v0.1.17 with Effect 4.2.0. Append scenario names to print the actual engine
 prompts with their full JSON checkpoints.
 

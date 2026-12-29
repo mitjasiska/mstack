@@ -17,13 +17,13 @@ function rows(markdown, heading) {
     .map(row => row.split("|").slice(1, -1).map(cell => cell.trim().replaceAll("`", "")))
 }
 
-function decisions(markdown) {
+function decisions(markdown, column = 1) {
   const rules = rows(markdown, "First match")
   return (...facts) => {
     const rule = rules.find(([condition]) =>
       condition === "Default" || condition.split(" + ").every(fact => facts.includes(fact)))
     assert.ok(rule, `No decision for ${facts.join(", ") || "an ordinary start"}`)
-    return rule[1]
+    return rule[column]
   }
 }
 
@@ -1053,4 +1053,59 @@ test("Recovery cannot bypass ownership, permission, binding or setup checks", ()
       ["Permission missing", "Ask once"], ["Permission pending", "Wait"],
     ]) assert.equal(decide(...recovery, guard), expected, guard)
   }
+})
+
+test("A blocked review permits only a conditional draft handoff", () => {
+  const orchestration = readFileSync(new URL("orchestration.md", source), "utf8")
+  const deliver = decisions(orchestration.split("### Draft after a blocked review")[1])
+  const eligible = ["Verified current independent review", "Only deferred acceptance", "Draft authorized"]
+  assert.equal(deliver(...eligible), "file-pr draft")
+  for (const missing of eligible) {
+    assert.equal(deliver(...eligible.filter(fact => fact !== missing)), "Hold", missing)
+  }
+  for (const blocker of ["Paused or stopped", "Publication condition unmet or unknown",
+    "Defect, dispute, failed check or other gap"]) {
+    assert.equal(deliver(...eligible, blocker), "Hold", blocker)
+  }
+})
+
+test("Running, resolving and merging a PR have distinct stopping points", () => {
+  const skill = readFileSync(new URL("../../resolve-pr/SKILL.md", source), "utf8")
+  const route = new Map(rows(skill, "Request").map(([request, ...steps]) => [request, steps]))
+  assert.deepEqual(route.get("Run this PR for me"), ["Launch for inspection", "Inspection instructions"])
+  assert.deepEqual(route.get("Resolve"), ["Complete missing work", "Same PR handoff"])
+  assert.deepEqual(route.get("Resolve and merge"), ["Complete missing work", "merge-pr"])
+  assert.deepEqual(route.get("Merge"), ["merge-pr directly", "Merge workflow"])
+})
+
+test("A claim or old review cannot verify review of the published content", () => {
+  const classify = decisions(readFileSync(new URL("../../file-pr/SKILL.md", source), "utf8"))
+  const record = "Actual independent review record"
+  assert.equal(classify(), "Unknown")
+  assert.equal(classify("Review claimed or record lacks a matching snapshot"), "Reported")
+  assert.equal(classify(record, "Matching snapshot"), "Verified")
+  assert.equal(classify(record, "Matching snapshot", "Superseded scope or content"), "Stale")
+})
+
+test("Resolution fills only the evidence gap and merge alone blocks on it", () => {
+  const evidence = readFileSync(new URL("../../merge-pr/references/evidence.md", source), "utf8")
+  const resolve = decisions(evidence)
+  const merge = decisions(evidence, 2)
+  for (const assess of [resolve, merge]) {
+    assert.equal(assess("Applicable pass"), "Reuse")
+  }
+  for (const [gap, action] of [
+    ["Required combined result missing", "reconcile-branch"],
+    ["Conflict or required target update", "reconcile-branch"],
+    ["Missing personal acceptance", "Await the user"],
+    ["Missing or reported-only independent review or approval", "Review within budget"],
+    ["Missing or stale required test", "Check affected behavior"],
+    ["Unknown", "Report gap"],
+  ]) {
+    assert.equal(resolve(gap), action)
+    assert.equal(merge(gap), "Block")
+  }
+  // An applicable source check cannot settle a new combined requirement.
+  assert.equal(resolve("Applicable pass", "Required combined result missing"), "reconcile-branch")
+  assert.equal(merge("Applicable pass", "Required combined result missing"), "Block")
 })

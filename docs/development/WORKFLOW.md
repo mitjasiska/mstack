@@ -153,9 +153,22 @@ available task, validation, and review evidence; an implementer report is option
 Its default commit/PR title shares a concise typed action and optional issue ID,
 with `Summary`, optional `Tracking`, and `Validation` in the PR body. Target repository
 conventions take precedence, without rewriting existing commits just for consistency.
-When review items remain, the PR body carries them under `Unresolved review items`.
-A required item keeps authorized publication in draft and blocks merge until the
-same PR records applicable evidence that resolves it.
+Keep the [review and check evidence](validation-handoffs.md) usable from another
+machine. Include dated review scope and verdict, reusable results and checks
+added during PR preparation, including any combined run against a newer target.
+List open work under `Unresolved review items`.
+
+When only Windows checks or requested personal inspection block an otherwise
+complete independent review, the executor checks [draft eligibility](../../skills/development/execute-task/references/orchestration.md#draft-after-a-blocked-review)
+before the blocked receipt puts the task on hold. An authorized draft preserves
+the blocked verdict, review count and every publication condition. Each required
+item blocks merge until the same PR records applicable resolution evidence.
+
+Use [resolve-pr](../../skills/development/resolve-pr/SKILL.md) to run the verified
+PR head in isolation for personal inspection. Launch ends with inspection
+instructions. A resolution request completes missing checks, routes interacting
+changes to reconciliation and records results on the PR within authority.
+“Resolve and merge” continues to the merge step with the remaining gates intact.
 
 Use [merge-pr](../../skills/development/merge-pr/SKILL.md) for an explicitly requested
 merge of an existing PR. It owns
