@@ -1,232 +1,273 @@
-# Personal development workflow
+# The mStack development workflow
 
-This document describes how knowledge, Linear tasks, skills, and code changes fit
-together. It is shared context for the user and agent. Individual skills own the
-detailed procedures for their steps.
+You import two runs of `1.125` and `1.875` seconds into a desktop timer.
+Both show up as `1`. You'll develop the fix on Linux, try it on Windows
+and merge pull request (PR) **#82** when the checks pass.
 
-Exploration and knowledge capture can happen alongside implementation. Start at
-the stage appropriate to the request; every request does not need the full cycle.
+[Install the skills](../../README.md#installation) for the steps you need.
+Start with [the task](#define-the-change) if you already know the fix, or
+[pick up an existing PR](#pick-up-the-pr-on-windows) on another machine.
+These examples grant no permissions. Use your own task, issue ID and PR
+number and ask only for the actions you want.
 
-## Where information belongs
+## Research the problem (optional)
 
-| Place | Responsibility |
+> Research ways to keep the timer from dropping milliseconds during CSV
+> import. Compare approaches that keep our existing file format.
+
+The [research skill](../../skills/general/research/SKILL.md) checks sources
+in the background and offers a numbered comparison. You can steer it with
+“Go deeper into the second approach.” Once you've chosen, close the topic.
+
+> That's enough for today. Save our decision to fix the importer and keep
+> the file format, along with the two sample values.
+
+The agent saves one note per topic under `~/.mstack/research/` on that
+machine. “That's enough” ends updates. “Continue our research on CSV
+precision” reopens the note. Bring the essential facts into the task so
+another machine can use them. Quick lookups and brainstorming stay in chat.
+
+## Define the change
+
+Give the agent an observable result, a way to check it and a limit on scope.
+For our timer, use this brief with **either** route below.
+
+> Importing the project's `durations.csv` sample should preserve `1.125` and
+> `1.875` seconds and display all three decimal places. Keep existing
+> whole-second imports working and leave exports alone. Add regression
+> tests and update the import instructions. Before merge, the agent must
+> verify the imported values on Windows and I must confirm the display there.
+
+**Without Linear**, paste the brief in the target project's T3 Code thread.
+You can also point to a document or use an agreement from that conversation.
+A direct task needs no Linear access. If you later select a tracker for
+this work, [the original brief and worktree stay with it](linear-task-workflow.md#single-task-routing).
+
+**With Linear**, [check the project's mapping](../../README.md#check-the-linear-mapping)
+or name the team and project. Use [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md)
+with the same brief.
+
+> Draft a Linear issue for this import fix. Show me the acceptance checks
+> and who owns them. Don't save it yet.
+
+Since you require personal inspection, the agent explains what must wait
+for you and asks [how to divide the work](../../skills/development/create-linear-issue/references/issue-format.md#execution-ownership)
+before saving. It recommends a separate `Manual Testing` issue for your
+check, outside agent implementation. In this example you choose one issue.
+
+> Create one combined issue. I'll inspect the Windows build from the draft
+> PR. Both Windows results are required before merge. Don't start work yet.
+
+The agent verifies the saved issue and returns its ID, title and link.
+We'll use **TIME-7**. Missing Linear access or an unclear target can leave
+you with a draft. Creating the issue never starts implementation.
+
+## Start in an isolated worktree
+
+Complete [T3 setup](../../README.md#mstack-setup) in the target environment.
+Choose one request in a project thread that isn't attached to another task.
+
+| Source | What to ask |
 | --- | --- |
-| Knowledge base | Durable understanding of the framework, concepts, decisions, and verified findings. |
-| Linear | Bounded work with an outcome, acceptance conditions, relevant context, and exclusions. |
-| Target repository | Implementation, tests, architecture, project documentation, and repository-specific rules. |
-| Skills repository | Reusable skills across domains, including the development workflow. |
-| GitHub pull request | The proposed change, review discussion, validation evidence, and merge decision. |
+| Your brief | “Implement the CSV import fix we agreed on. Run the mStack Workflow with implementation and review delegates.” |
+| Linear | “Implement TIME-7. Run the mStack Workflow with implementation and review delegates.” |
 
-Framework knowledge belongs in the knowledge base; reusable execution procedures
-belong in skills. Keep project-specific authority in its target repository and
-link to the relevant context rather than maintaining competing copies.
+[execute-task](../../skills/development/execute-task/SKILL.md) accepts
+`Implement <task>` as shorthand for one clear task. “Can we implement this?”
+stays a discussion. If the target is unclear, the agent asks which task.
+If the host needs more permission for the Workflow or delegates, the agent
+asks once for what's missing. A prohibition, unavailable role or failed
+setup stops work.
 
-## Workflow
+By default, the current thread moves to its own branch and Git worktree,
+an isolated checkout for this change. Follow progress and make decisions
+in that task thread.
 
-### 1. Understand the problem and capture knowledge
+For **TIME-7**, [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md)
+retrieves the issue specification. Look for `mStack · TIME-7` in the sidebar.
+After setup and read-only implementer checks, mStack moves a pending issue
+to In Progress just before implementation unless you excluded status changes.
+It preserves an existing Started status.
 
-Explore the framework or tooling enough to distinguish established behavior,
-open questions, and decisions that need to be made. Record useful, durable
-understanding in the knowledge base when requested. Keep observations and evidence
-distinct from assumptions and proposed changes.
+### Run independent tasks in parallel
 
-### 2. Define a bounded task
+To keep your planning thread free, add **“in a new thread”** when you first
+request the import fix. The returned link means T3 accepted the launch.
+Follow it for setup, blockers and confirmation that work started. From the
+planner, make a separate request for an unrelated task.
 
-For Linear work, turn an actionable outcome into one cohesive issue, or refine an
-existing issue, using [create-linear-issue](../../skills/development/create-linear-issue/SKILL.md). The
-human specification states the outcome and acceptance conditions. Agent execution
-is the default, including meaningful tests, documentation, and required verification;
-separate guidance carries execution context and constraints. Explicit human testing
-uses `Manual Testing`, a checklist, and recorded results without agent instructions
-and stays outside the agent implementation workflow. Required mixed agent/human
-work needs an informed choice before saving: separate scopes (recommended), or a
-combined issue with owners, handoff, prerequisites, and delivery/acceptance gates.
-Pending required human results can block unattended PR creation or merging.
-Agent-runnable UI checks and real-data studies stay agent work; missing tools,
-data, or access remain blockers. See the skill's bundled
-[ownership rules](../../skills/development/create-linear-issue/references/issue-format.md#execution-ownership).
-Resolve material scope or architecture decisions before dependent implementation. Direct instructions,
-documents, research findings, or agreed conversation can also supply a task;
-they need a clear outcome, acceptance criteria, and constraints without a tracker.
+> In a new thread, implement the agreed keyboard shortcut for starting a
+> timer. Run the mStack Workflow with implementation and review delegates.
 
-### 3. Prepare an isolated workspace
+Each task gets its own worktree, implementer and review count. Repeating
+TIME-7 keeps the original task and base. If ownership is unclear, mStack
+stops to resolve it. For a dependent task, wait until the required change
+lands on the intended branch or explicitly choose a local or stacked base.
+mStack [checks the actual base](../../skills/development/execute-task/references/workspace.md#required-changes)
+before starting.
 
-Use [execute-task](../../skills/development/execute-task/SKILL.md) in an ordinary T3
-Code thread in the target project, supplying direct task instructions, a document,
-research, or agreed context. For Linear work,
-[start-linear-issue](../../skills/development/start-linear-issue/SKILL.md)
-retrieves the complete specification where the task is prepared.
+## Check the work and steer review
 
-The user's direct `Implement <task>` command for one clear target requests
-the mStack Workflow with a persistent implementer and fresh independent
-reviewers. Keep the exact request separate from issue text and examples.
-Skill selection alone grants no permission. A question about feasibility stays
-a discussion. Resolve unclear targets before startup.
+> Show me the diff, the checks that ran, the review count and anything
+> still blocking this import fix.
 
-Check ownership by project and Linear UUID or stable direct key as part
-of the selected route. Repeats retain the original owner and base. For a new task,
-the current thread prepares a full brief, verifies execution readiness and
-moves to an isolated T3 worktree by default.
+One `Implementer` makes and tests the change. While the writer is idle,
+`Reviewer 1` starts with the brief and [check results](validation-handoffs.md),
+without the implementation discussion. The reviewer checks the whole diff
+in the same worktree, verifies the evidence and runs any required reviewer
+checks or tests needed to fill gaps. For web work, both roles exercise the
+required browser flows independently.
 
-“In a new thread” keeps the planner available. For a Linear specification
-use the [six launch checks](linear-task-workflow.md#single-task-routing).
-Overlap the metadata read for identity, eligibility and progress with T3
-and Git checks. Resolve related worktrees and local or remote branches.
-When the host supports conditional batches, record the intent, read ownership
-once and launch in the same batch only on an exact, uncontested result.
-Keep that order when separate calls are needed. Send a short request with
-the original wording, constraints, base evidence and irreplaceable local context. Return
-the link on T3 acknowledgment. The destination retrieves
-the full specification, resolves roles, checks Workflow readiness and reports
-blockers or confirms the start there.
+- **Changes required.** With attempts left, the implementer corrects and
+  retests the change, then a fresh reviewer checks it. Each dispatched
+  review counts, even if interrupted. The [default limit](../../README.md#set-review-rounds)
+  is one. At `1/1` with required fixes, edits and reviews pause. “Allow 2 more”
+  gives you three attempts with one already used (`1/3`). A stalled dispute
+  needs a decision or new evidence.
+- **Paused or interrupted.** Say “Pause after this operation” or “Stop now”
+  in the task thread. Check what actually finished. “Resume this task”
+  recovers progress after a pause or interruption and preserves blockers and
+  the review count.
+- **Approved with required checks passing.** Review ends early. By default
+  the changes stay uncommitted for you to inspect.
+- **Blocked.** The agent reports the missing evidence. Here the Linux tests
+  pass and the reviewer finishes everything possible, but the Windows import
+  and your inspection remain open. The verdict stays **blocked** at `1/1`.
 
-Proceed without confirmation where the host accepts the command for both
-actions. Explain any host limitation and ask once for only the missing grants.
-Honor restrictions and stop on failed prerequisites. Both routes verify the
-T3 binding, Git base and setup before the same
-[executor workflow](../../skills/development/execute-task/workflows/mstack-implementation.ts)
-continues the task conversation. See [examples](../../README.md#start-a-single-task-with-mstack)
-and [runtime setup](../../README.md#mstack-setup).
+## Publish the change
 
-Each role inherits the initiating thread's provider, model and options.
-During readiness the executor resolves [role models](../../README.md#choose-role-models)
-and the [review limit](../../README.md#set-review-rounds) in one personal lookup.
-Save both in the brief and show the effective limit at startup.
-On a new-thread launch, carry the original selection and leave that work
-to the destination. Preserve the orchestrator's own model and the saved
-roles across retries and resume.
+Commit, push and PR creation each need your permission. You can give all
+three in one request, even at startup. Asking for PR text alone leaves Git
+and the PR untouched. Choose the publication conditions that fit your task.
 
-Use the same single-task workflow for a dependent change. Before starting,
-[verify its prerequisites](../../skills/development/execute-task/references/workspace.md#required-changes)
-on the intended branch and in the selected base. Preserve an explicit local
-or stacked base.
+- **Ready PR** when all checks can finish first. “After approval and passing
+  checks, commit the change, push the task branch and open a ready PR.”
+- **Draft PR** for the timer while the Windows checks are pending. Ask in
+  the task thread using the request below.
 
-### 4. Implement and validate
+> If only the Windows import check and my inspection remain, commit the
+> reviewed change, push the task branch and open a draft PR against `main`.
+> List both checks and how to finish them.
 
-Immediately before first implementation, after startup checks and the
-implementer's read-only readiness assignment for a pending start, the executor
-moves a selected Linear issue to In Progress under its bundled start contract.
-Manually supplied tasks without a selected issue need no Linear access or update.
-The start outcome and user constraints survive continuation and resume; existing
-Started statuses are preserved. Done remains owned by Linear's GitHub automation
-when the linked PR merges, rather than by implementation completion.
+This [blocked review exception](../../skills/development/execute-task/references/orchestration.md#draft-after-a-blocked-review)
+covers only unavailable Windows checks or requested personal inspection on
+otherwise fully reviewed, unchanged work. A defect, failed check or unmet
+publication condition still stops delivery. A requirement for approval
+before publication would prevent this draft.
 
-In a single task, the visible orchestrator assigns implementation and validation
-to one persistent `Implementer`. Fresh independent reviewers (`Reviewer 1`,
-`Reviewer 2`, and so on per task) check the same worktree with the writer idle.
-For web tasks both roles exercise affected flows in a browser. The orchestrator
-weighs evidence, gives the implementer actionable corrections, and handles
-small fixes itself when required by T3.
-Rechecks carry the original brief and any host-required findings and objections.
-[Validation handoffs](validation-handoffs.md) keep check output separate from
-implementation reports. Reviewers assess coverage independently and test gaps.
+[file-pr](../../skills/development/file-pr/SKILL.md) creates or reuses the
+matching PR, verifies it and reports continuous integration (CI) status.
+It stops there. Request monitoring or merging separately. Take the link
+to draft **#82** to Windows.
 
-The task thread accepts progress queries, scope changes, pauses and decisions
-while the Workflow waits quietly for the assigned delegate. A checkpoint and
-thread history identify the specific assignment after interruption. The
-orchestrator reconciles completion with the current instructions and Git state
-before the Workflow advances.
-An explicit task total overrides personal `maxReviewRounds`, which defaults to
-one review per task. Count each review dispatch once, even on interruption. Stop early
-on valid approval or hold for blockers or repeated material disputes without
-progress. At exhaustion report open findings and pause edits and reviews until
-the user explicitly extends the limit. Every change needs review before
-approval. See [the workflow contract](linear-task-workflow.md#single-task-routing)
-for roles, controls, handoff and recovery.
+## Pick up the PR on Windows
 
-### 5. Review, publish, and merge
+Open the same project with Git, repository access and
+[the PR skills](../../README.md#skills) available on Windows. Start a fresh
+conversation using the PR link. You don't need the Linux thread or local logs.
 
-Develop code and skill refinements on task branches and use pull requests for
-review. Review the diff before committing; commits and pushes require their
-respective user authorizations. Publish the requested PR with a description of
-the resulting behavior and validation.
+> Assess PR #82 in this repository. What did the reviewer cover, what was tested
+> and what still needs to happen? Read only.
 
-Use [file-pr](../../skills/development/file-pr/SKILL.md) for this delivery step,
-either independently or from the execution handoff. It carries forward existing
-publication authorization, verifies scope and review evidence, reuses a matching
-PR, follows target repository conventions, and stops after publication. A request
-at task startup can cover committing, pushing, and opening the PR; missing
-authorization is resolved only after the concrete proposal is ready.
+You can also use the repository and number or an issue key with one verified
+match. TIME-7 leads to #82 through its tracking link. If the match is
+uncertain, the agent asks for the PR URL.
 
-The publication skill drafts the final metadata from the actual final diff and
-available task, validation, and review evidence; an implementer report is optional.
-Its default commit/PR title shares a concise typed action and optional issue ID,
-with `Summary`, optional `Tracking`, and `Validation` in the PR body. Target repository
-conventions take precedence, without rewriting existing commits just for consistency.
-Keep the [review and check evidence](validation-handoffs.md) usable from another
-machine. Include dated review scope and verdict, reusable results and checks
-added during PR preparation, including any combined run against a newer target.
-List open work under `Unresolved review items`.
+Look in **Validation**, **Unresolved review items** and later updates. In this
+example, `H` stands for the PR's head commit and `A` for the tested tip of
+`main`. A real [PR record](validation-handoffs.md#worked-handoffs) uses the
+actual revisions, dated review and supporting output.
 
-When only Windows checks or requested personal inspection block an otherwise
-complete independent review, the executor checks [draft eligibility](../../skills/development/execute-task/references/orchestration.md#draft-after-a-blocked-review)
-before the blocked receipt puts the task on hold. An authorized draft preserves
-the blocked verdict, review count and every publication condition. Each required
-item blocks merge until the same PR records applicable resolution evidence.
+| Evidence on #82 | How to use it |
+| --- | --- |
+| Independent review of H against A, blocked at 1/1 | Read the findings and scope. The two Windows results are missing. |
+| Reused from Linux at H, `node --test test/duration.test.js`, four passed | Check that the output covers fractional and whole seconds on the same content. A claim alone leaves a gap. |
+| Additional checks during PR preparation, none here | If the target moved, look for the tested combination or why the change was unrelated. Check current CI separately. |
+| Two unchecked **Required before merge** items | The agent verifies the import. You confirm what the app displays. |
 
-Use [resolve-pr](../../skills/development/resolve-pr/SKILL.md) to run the verified
-PR head in isolation for personal inspection. Launch ends with inspection
-instructions. A resolution request completes missing checks, routes interacting
-changes to reconciliation and records results on the PR within authority.
-“Resolve and merge” continues to the merge step with the remaining gates intact.
+### Try the build
 
-Use [merge-pr](../../skills/development/merge-pr/SKILL.md) for an explicitly requested
-merge of an existing PR. It owns
-readiness, authorized merge/queue submission, supported monitoring, and integration
-proof. It inspects recorded implementation/reviewer checks, required review/manual
-acceptance, and current CI for applicability to actual content, specification, and
-relevant target. Equivalent content remains evidenced across commit/SHA changes;
-required current forge checks still apply. Merging alone starts no duplicate local
-suites, new review loop, or CI rerun. A specific coverage gap returns to its owner
-for justified corrections or focused revalidation, retaining still-valid evidence
-and existing budgets. Explicit user/repository validation requirements remain binding.
+> Run PR #82 for me on Windows. Show me how to inspect the two imported rows.
 
-Completing implementation alone does not authorize PR publication or merging.
-By default the executor stops at the
-uncommitted review boundary. An existing delivery request continues through
-`file-pr` once its conditions are satisfied; that skill owns publication.
+[resolve-pr](../../skills/development/resolve-pr/SKILL.md) builds the verified
+PR head in a clean, isolated checkout using the project's instructions. It
+leaves the app running with the commit ID, access and stop instructions and
+what to try. Missing setup or an unsafe launch stops here. Launch alone
+leaves every check open and changes nothing on the PR.
 
-When an existing branch or PR needs compatibility with a changed target, use
-[reconcile-branch](../../skills/development/reconcile-branch/SKILL.md). It accepts
-ordinary branches without task metadata or executor provenance, uses a PR's actual
-base, and reconstructs both the source intent and relevant landed requirements.
-It checks conceptual interactions as well as Git conflicts. Explicit strategy and
-repository policy govern; otherwise preserve published history, permit rebasing
-unpublished work, and avoid a history update when unnecessary.
+Import the sample. Report the build ID and what you actually saw. Only
+confirm acceptance if both values display correctly.
 
-Reconciliation uses the saved reconciler and reviewer choices and remaining
-attempts. A standalone caller resolves both roles and the review limit from
-the same settings. A fresh `Reconciler` owns adaptations, validation and corrections.
-Meaningful adaptations receive independent review within the existing policy
-and budget. Reviews continue the task's numbering.
-The result records the exact reconciled content and
-validated target commit; target movement qualifies or invalidates current
-compatibility. Existing commit/publication authority is preserved, with observed-head
-leases for authorized publication of rewritten history. Merging the PR remains
-a separate `merge-pr` operation.
+> On Windows at H, I imported `durations.csv`. The two rows show `1.125`
+> and `1.875` seconds. I accept the display on this build.
 
-### 6. Keep useful knowledge and procedures current
+### Finish outstanding checks
 
-When the work establishes something worth retaining, record verified framework
-knowledge in the knowledge base or improve the relevant skill. Make each update
-in its owning place, with the applicable review process. Keep durable documentation
-focused on behavior and decisions rather than chat history or personal schedules.
+> Resolve PR #82. Run the missing Windows import check and record the
+> result and my inspection on this PR. Keep it a draft for now.
 
-## Using this context with an agent
+Resolution checks the current head and target, runs missing required checks
+and records the revision, environment, sample and results. Without permission
+to update the PR, you get a proposed update. Required evidence must appear
+on that same PR before merge. A missing sample leaves the check open.
 
-Read this overview when planning development work, selecting a development skill, or
-changing the responsibilities of a workflow step. Read the selected skill for its
-procedure; the overview does not replace repository instructions or grant
-permission for external actions.
+Once your acceptance and the agent's passing import check are on #82 for
+H, both items can close. The original verdict stays blocked. Closing a
+check costs no review attempt, and changing machines never resets the count.
+If approval is a separate requirement at `1/1`, ask “Allow one more review.
+Resolve #82 with a fresh independent reviewer and record the verdict there.”
 
-This repository's `AGENTS.md` points here for development workflow planning. In another
-project, explicitly ask the agent to read an accessible copy of this file, or add
-a short conditional pointer to that project's instructions. A private repository
-URL alone does not ensure the file is available in an agent session.
+If a check exposes a defect, resolution can correct it and recheck affected
+behavior. At the limit, extend the review allowance before edits. Publishing
+a reviewed fix needs commit and push permission for the existing PR branch.
 
-Keep installed skills self-contained. They do not need a dependency on this source
-checkout merely to perform their own steps. Installation and discovery are covered
-in the [README](../../README.md).
+### Reconcile only if needed
 
-Codex distinguishes repository guidance from reusable skills; see the
-[official customization guidance](https://learn.chatgpt.com/docs/customization/overview).
+Suppose `main` gained a new duration formatter. Git might merge cleanly
+while the app still rounds both rows. Resolution uses [reconcile-branch](../../skills/development/reconcile-branch/SKILL.md)
+for conflicts, required target updates or missing evidence about the combined
+result. You can also request it directly.
+
+> Reconcile #82 with its actual base. Preserve both the new formatting rules
+> and millisecond precision. Test them together and show me any proposed
+> history update before applying it.
+
+A fresh reconciler tests both requirements against a specific target commit.
+Meaningful changes need independent review. At `1/1`, allow another review
+before edits. Authorize any needed history update, commit and push
+explicitly. After an update, resolve #82 again and repeat affected checks,
+including inspection if the display changed. Unrelated target changes can
+leave earlier results valid.
+
+## Mark ready and request the merge
+
+Once both results are on #82 and the change still applies to `main`, ask
+to take it out of draft.
+
+> Resolve PR #82 and mark it ready when all required items are satisfied.
+> Stop before merging.
+
+When you're ready to merge, make a separate request.
+
+> Merge PR #82 into its existing base once the required checks and reviews pass.
+
+You can combine the requests with “Resolve and merge #82” and include permission
+to update the PR and mark it ready if needed. Resolution alone stops with the
+PR handoff. [merge-pr](../../skills/development/merge-pr/SKILL.md) alone
+stops on a draft, missing required evidence or a required fix. It reuses
+applicable tests and checks CI for the current head or merge group.
+
+A queue entry is pending. The agent follows supported events or reports what
+remains to check. To verify the merge, it checks that GitHub shows #82
+merged into `main` and that the fetched branch contains the landed change.
+For tracked work, Linear's GitHub automation owns the move to Done.
+
+## Maintaining the guide
+
+When a change affects how people use mStack, update the relevant section
+of this guide in the same change.
+
+See the [technical workflow and verification cases](linear-task-workflow.md),
+[validation record and live limits](mstack-validation.md) and
+[skill authoring guide](../skill-authoring.md). Installed skills carry their
+own procedures and work without this source checkout.
