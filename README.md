@@ -74,8 +74,8 @@ tasks, skills, and pull requests fit together.
 - [file-pr](skills/development/file-pr/SKILL.md): publish an authorized change as a
   concise PR, using execution evidence or standalone context, and reuse a matching
   PR instead of creating a duplicate.
-- [resolve-pr](skills/development/resolve-pr/SKILL.md): continue a PR by completing
-  missing required checks and fixing confirmed defects on its existing branch.
+- [resolve-pr](skills/development/resolve-pr/SKILL.md): run a PR for inspection
+  or complete missing checks and fix confirmed defects on its existing branch.
 - [merge-pr](skills/development/merge-pr/SKILL.md): assess and merge an existing PR,
   reusing applicable validation evidence and current CI; verify the landed result
   in the intended target and report pending gates or precise owner gaps.
@@ -341,9 +341,30 @@ an implementer report is optional. It follows repository conventions, with a typ
 title and `Summary`, optional `Tracking`, and `Validation` as fallbacks. Existing
 commits are preserved, and unknown checks/review remain unverified.
 
-To continue work on an existing PR, say `Resolve this PR` in its linked thread
-or use `$resolve-pr Resolve PR #123`. Install `merge-pr` alongside it for evidence
-assessment and `execute-task` for corrective implementation and review.
+### Pick up a PR on another machine
+
+Open the target repository and identify the PR by link, repository and number
+or a unique issue key. You can start on Windows with a PR prepared on Linux.
+The [PR record](skills/development/file-pr/SKILL.md#evidence-for-another-machine)
+shows the reviewed change, review date and verdict, reused checks, extra tests
+against the relevant base and any remaining steps.
+
+| What you say | What happens |
+| --- | --- |
+| “Run this PR for me” | `resolve-pr` launches the verified head in isolation using the repository's instructions and tells you what to inspect. Your decision stays open. |
+| “Resolve PR #123” | `resolve-pr` completes missing checks, handles confirmed defects and reports what still blocks merge. |
+| “Resolve and merge DEV-123” | Resolve the uniquely associated PR, record results there within authorization, then use `merge-pr` for the merge. The PR can have a different number. |
+| “Merge PR #123” | `merge-pr` checks readiness, reports blockers or proceeds with the authorized merge. |
+
+If review finished except for Windows checks or your requested inspection,
+you can authorize a draft with those items listed. They still block merge.
+Any approval or testing conditions you set for publication still apply.
+Give the result of your inspection for the build you tried. Launching it
+alone doesn't count as acceptance.
+
+Install `resolve-pr` with `merge-pr` for PR selection and evidence assessment.
+Add `reconcile-branch` for interacting target changes and `execute-task` for
+corrective implementation and independent review.
 
 To merge an existing PR independently of task execution or Linear:
 

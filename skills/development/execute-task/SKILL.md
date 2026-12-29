@@ -114,6 +114,8 @@ independent reviewer per round.
 
 Report progress and blockers here. Leave changes uncommitted for review by
 default. Carry existing conditional delivery authority to the installed `file-pr`
-when its conditions hold. Commit, push, publication, monitoring, merge and other
+when its conditions hold. For a review blocked only on Windows checks or
+requested personal inspection, check [draft eligibility](references/orchestration.md#draft-after-a-blocked-review)
+before settling the review. Commit, push, publication, monitoring, merge and other
 tracker writes each retain their own authorization boundaries. Report missing
 dependencies without installing or replacing them.

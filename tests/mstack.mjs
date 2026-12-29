@@ -545,6 +545,9 @@ const scenarios = [
     { limit: 3 }),
   scenario("review blocked after dispatch", [{}, { result: "blocked" }],
     { turns: "IR", used: 1, phase: "review", hold: "blocked" }),
+  scenario("draft handoff preserves acceptance gaps at the cap", [{}, {
+    result: "blocked", decision: "draft filed", open: ["windows", "personal-inspection"],
+  }], { turns: "IR", used: 1, limit: 1, phase: "review", hold: "blocked", open: ["windows", "personal-inspection"] }),
   scenario("interrupted review", [{}, {}], { turns: "IR", used: 1 }, { interrupt: "review-2" }),
   scenario("interrupted attempt exhausts budget", [{}, { result: "incomplete", control: "pause" }],
     { turns: "IR", used: 1, phase: "review", hold: "limit", control: "pause" }),

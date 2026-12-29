@@ -38,6 +38,12 @@ is missing, first prepare the concrete diff and exact commit/PR proposal, then a
 only for the missing step. Material scope/target changes require reconciling the
 affected authorization; routine metadata choices follow repository conventions.
 
+For an executor handoff with a blocked verdict, verify that independent review
+finished on this scope and only Windows checks or requested personal inspection
+remain. Accept draft publication only within existing authority and conditions.
+Stop for any other blocker, a ready-only request or changed content. Preserve
+the verdict, open checks and review budget. No new approval follows from filing.
+
 ## 2. Inspect the change and existing PRs
 
 Use Git to inspect status, staged/unstaged changes, relevant untracked files, and
@@ -66,6 +72,12 @@ changes), environment and base. Compare with the publishable diff and current
 target. Preserve unaffected results. Do not repeat checks solely because PR
 preparation started or the same tested content was committed.
 
+Compare the tested base with the actual base tip. Explain why intervening
+changes are unrelated or identify affected behavior, even across files. For
+interactions or required integration checks, verify the combined result against
+that pinned tip. Credit only checks run on the combination for that behavior.
+Return conflicts or needed adaptations to the owner for `reconcile-branch`.
+
 Run checks due here under user and repository rules, including mandatory full
 suites and hooks. Focus other checks on gaps or doubts. Recheck affected behavior
 when evidence is missing, incomplete or unreliable, or changes to code, tests,
@@ -78,7 +90,8 @@ passed, failed, pending, unstarted and unknown checks. Local results never waive
 required CI.
 
 Separately compare the actual review verdict, findings and inspected snapshot
-with the current scope. Report missing review evidence as unverified. Tests
+with the current scope. Distinguish verified review records from reported
+review and unknown facts [in the PR](#evidence-for-another-machine). Tests
 cannot supply approval. Committing the reviewed content preserves approval.
 Changed source, hook edits or a changed specification invalidate it. Return
 stale required evidence to the owner with the task's review limit and consumed
@@ -113,30 +126,59 @@ label lookup, or formatter script:
 - **`## Tracking`:** the supplied/verified issue link, when available. Otherwise omit
   this section entirely; a tracker is optional. Include closing references only
   when their effect is intended and supported by the task context.
-- **`## Validation`:** distinguish new runs from reused results. Include check scope,
-  outcomes, verifiable references where shareable, review status, failures,
-  limitations and pending or unrun checks. Keep local results separate from CI.
+- **`## Validation`:** include the [evidence below](#evidence-for-another-machine).
 
-Keep metadata proportional to the change. This format adds no required commit
-trailers or publication machinery beyond the target repository's requirements.
+### Evidence for another machine
+
+Make the PR and repository sufficient for a fresh agent. Fit these facts into
+the template or a few bullets. Give shared context once. Use short sanitized
+output or accessible permanent links. Omit local paths, private logs, chat
+references, secrets and raw transcripts.
+
+- **Scope** — state the resulting behavior and material acceptance criteria.
+  Identify the published head and tested base by SHA. Map uncommitted snapshots
+  to the equivalent commit after checking the actual tree and diff.
+- **Independent review** — give the date/time with zone, inspected revision
+  and scope, verdict, findings and dispositions for each relevant round.
+  Include a short extract of the actual review or link its record. For task
+  work give review policy, attempts used/limit (including interruptions) and
+  shareable role choices needed to resume. Mark missing details **unknown**.
+- **Reused** and **Run during PR preparation** — separate the two, saying
+  when no extra checks ran. Group by revision, environment and fixture. Give
+  commands or scenarios, outcomes and supporting evidence for each. For a
+  changed base identify old and new tips, the tested combined tree or merge
+  commit and its results, or why no combined run was needed or possible.
+  Retain failures, skips and gaps. Separate CI by head or merge group.
+
+Classify independent review separately from its verdict. Use the first match.
+
+| First match | Review evidence | What it establishes |
+| --- | --- | --- |
+| Superseded scope or content | Stale | Prior coverage only |
+| Actual independent review record + Matching snapshot | Verified | Only the recorded verdict and scope |
+| Review claimed or record lacks a matching snapshot | Reported | No verified verdict for this change |
+| Default | Unknown | No evidence of review |
+
+### Outstanding items and draft state
 
 Before choosing draft or ready, compare the review and acceptance checks required
-by the task specification, repository, or reviewer with applicable results. Carry
+by the user, task specification, repository, or reviewer with applicable results. Carry
 each required check without an applicable pass into the unresolved items, even
 when the review verdict is approved.
 
 When review items remain, include `## Unresolved review items` in the PR body
 even when using a template. Use `- [ ] **Required before merge**` for each
-unresolved required check. State what remains, whether it blocks merge and why,
-and what evidence resolves it. Give the environment, fixture, and expected result
-where relevant. On reuse, update the same section and preserve earlier items
+unresolved required check, including requested personal inspection. State who
+can close it, why it blocks merge and what evidence resolves it. Give the
+environment, fixture, steps and expected result where relevant.
+On reuse, update the same section and preserve earlier items
 and their resolution evidence.
 
-If a required item remains and publication conditions are satisfied, open a draft
-or update the matching PR as a draft, converting it first if ready. With no required
-item open, use the user's draft/ready choice, then repository policy. The default
-for a new PR is ready once publication conditions are satisfied. Draft mode does not
-waive an earlier requirement to wait for approval/checks. Model/harness attribution
+With a required item open, publish only as a draft. Convert a matching ready
+PR first. Hold publication if any step lacks authority or a condition is unmet.
+With no required item open, use the user's draft/ready choice, then repository
+policy. The default for a new PR is ready once publication conditions are
+satisfied. Draft mode preserves approval and check conditions. Model/harness attribution
 is optional unless requested or required by the repository. If included, use verified
 identities, distinguish implementer/reviewer roles, and omit unknown details.
 Check the title, body, quotations, and attachments for credentials, private task
@@ -154,11 +196,13 @@ Prepare the exact commit message and PR title/body before any needed approval.
    tested and reviewed content. If hooks or staging changed it,
    [reassess coverage](#check-which-results-still-apply) and resolve
    publication conditions before pushing. Reuse suitable commits instead of
-   adding an empty commit.
+   adding an empty commit. Finalize revision references with the actual SHA.
 2. Verify branch, remote/upstream, and expected ancestry, then push the intended
    task branch if needed and authorized. Report divergence rather than automatically
    rebasing, force-pushing, or changing the verified base to make publication work.
-3. Prefer a connected forge tool with sufficient capabilities; otherwise use the
+3. Recheck remote head and current target against the proposal. Reassess
+   movement and refresh evidence before publishing metadata.
+   Prefer a connected forge tool with sufficient capabilities; otherwise use the
    authenticated forge CLI such as `gh`. Create the PR with the resolved repository,
    head/base, title/body, and draft/ready state, or reuse the verified matching PR.
    After an error or lost creation response, search again before retrying creation;

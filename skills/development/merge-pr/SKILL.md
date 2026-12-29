@@ -1,13 +1,15 @@
 ---
 name: merge-pr
-description: Assess or merge an existing PR within authorization, reusing applicable validation and review evidence. Handle pending gates, merge queues and recovery.
+description: Assess or merge an existing PR within authorization, reusing applicable validation and review evidence. Handle pending gates, merge queues and recovery. Start combined resolution and merge requests in resolve-pr.
 ---
 
 # Merge PR
 
 Own merge readiness, authorized merge/queue submission, supported monitoring, and
-proof of integration. Accept an existing PR selected by URL or verified repository
-and number. Linear and executor provenance are optional. Git and
+proof of integration. [Identify one PR](references/evidence.md#identify-one-pr)
+by link, repository and number or issue key. For “resolve and merge”, use
+installed `resolve-pr` first and resume here for merge. Linear and executor
+provenance are optional. Git and
 authenticated forge read/merge access are required; use connected tools when
 sufficient, otherwise an authenticated forge CLI.
 
@@ -55,7 +57,9 @@ Read `Unresolved review items` and later evidence on the same PR. Before direct
 merge, enabling auto-merge, or queue submission, verify that evidence recorded
 or linked there resolves every required item and applies to the revision being
 merged. An open required finding or a missing, failed, or stale required result
-blocks submission. Optional items may remain open.
+blocks submission. A draft also blocks submission. Report the missing action.
+Merge alone never promotes a draft, edits the PR or completes missing tests.
+Optional items may remain open.
 
 Return a precise gap to the owner when corrections or focused revalidation are
 needed: requirement/affected scope, evidence and invalidation reason, still-valid
