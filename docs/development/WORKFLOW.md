@@ -85,9 +85,12 @@ in that task thread.
 
 For **TIME-7**, [start-linear-issue](../../skills/development/start-linear-issue/SKILL.md)
 retrieves the issue specification. Look for `mStack · TIME-7` in the sidebar.
-After setup and read-only implementer checks, mStack moves a pending issue
-to In Progress just before implementation unless you excluded status changes.
-It preserves an existing Started status.
+After setup, the implementer gets the full brief and checks its settings,
+checkout and prerequisites before editing. When mStack sees the implementer's
+reply or command result on that run, it moves a pending issue to In Progress
+unless you excluded status changes. A queued, rejected or undelivered
+assignment leaves Linear unchanged. If T3 requires the orchestrator to
+yield, confirmation can wait until completion.
 
 ### Run independent tasks in parallel
 
@@ -99,8 +102,10 @@ planner, make a separate request for an unrelated task.
 For a new Linear task, the destination runs one bundled read-only Node.js
 check against the launch, worktree, role settings and Workflow ownership.
 If it finds prior work, mStack reconciles that work before continuing.
-You can pause or stop in the task thread at any point. The same implementer
-gets the full brief only after any required readiness and status checks.
+You can pause or stop in the task thread at any point. mStack preserves
+existing Started states and concurrent tracker changes. If the worker fails
+after starting, mStack reports the blocker, keeps partial work and never
+moves the issue back automatically.
 
 > In a new thread, implement the agreed keyboard shortcut for starting a
 > timer. Run the mStack Workflow with implementation and review delegates.

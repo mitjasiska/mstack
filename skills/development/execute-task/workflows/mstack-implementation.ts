@@ -64,7 +64,7 @@ function advance(s, r, readiness = false) {
   if (r.result === "stale" || (review && dispatched && r.snapshot !== s.snapshot)) {
     return { ...next, phase: "implement", hold: "stale", open: pending }
   }
-  // Read-only readiness leaves implementation due, with the same worker.
+  // A legacy read-only receipt leaves implementation due on that worker.
   if (readiness) return dispatched && present(r.childRunId ?? "") && r.result === "ready" ? next : null
   if (!dispatched || !present(r.snapshot) ||
       r.open.some(id => !present(id)) || r.disputed.some(id => !r.open.includes(id))) return null
@@ -98,10 +98,13 @@ function* delegatedStep(name, thread, state, context, save, settled) {
   const gate = "assign-" + name
   const settlement = "settle-" + name
   const { dispatch } = state
-  const readiness = dispatch + "/readiness"
+  const readiness = dispatch + "/readiness" // Preserve outstanding v3 requests on replay.
   const turn = yield* agent(name, {
     thread, brief: context + "\nPerform only this " + state.phase + " step. Recover any existing child or result first. " +
-      "Use dispatch as clientRequestId (append /readiness for pending start checks). Follow the v3 handoff. " +
+      "Use dispatch as clientRequestId. " +
+      (state.phase === "implement" ?
+        "Send the full task on first assignment with entry checks before edits. Confirm that run started before any Linear transition. " : "") +
+      "Follow the v3 handoff. " +
       "Honor delegate next. Signal " + gate + " with assignment IDs as soon as allowed. " +
       "Yield to completion. Only on verified settlement signal " + settlement +
       " with the matching receipt. No polling or t3_submit_output.",
@@ -126,7 +129,7 @@ function* delegatedStep(name, thread, state, context, save, settled) {
   const fields = {
     ...Receipt.fields, dispatch: Schema.Literal(pending.dispatch),
     taskId: Schema.Literal(taskId), child: Schema.Literal(child),
-    result: preparing && absent ? unstarted : Receipt.fields.result,
+    result: absent && state.phase === "implement" ? unstarted : Receipt.fields.result,
   }
   const returns = childRunId === null ? Schema.Union([
     Struct({ ...fields, childRunId: freshId(settled.runs, Schema.NonEmptyString) }),

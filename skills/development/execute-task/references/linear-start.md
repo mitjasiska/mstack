@@ -1,10 +1,11 @@
 # Linear start transition
 
-The task orchestrator owns this step immediately before first implementation,
-after workspace, base, active model, readiness and required setup checks.
-For a pending mstack start verify the [read-only readiness assignment](orchestration.md#one-operation-per-turn)
-first. A caller-owned main-thread execution checks the active main model.
-Intake, workspace creation and review alone never start the issue.
+Only the task orchestrator performs this transition. In mStack, tie it to
+the first confirmed start of a full implementation assignment. Intake,
+worktree preparation, Workflow start, legacy readiness and review never
+qualify. For [inline execution](inline.md) skip delegate confirmation.
+Verify the active main model, checkout and prerequisites and use the start
+of the authorized first pass as confirmation, immediately before edits.
 
 ## Determine whether tracking applies
 
@@ -36,43 +37,118 @@ and preserve status during eligibility checks.
 | Complete active evidence | Eligible | Continue within the existing status constraints. |
 | Default | Stop | Resolve missing evidence. |
 
-Carry the selected issue identity and start outcome in execution context through
-handoffs, corrections, and resumes. Record the verified UUID, team, observed status,
-and observation time, distinguishing pending, verified, and user-skipped outcomes.
-A verified start status write is not repeated on every correction or resume. If its outcome is
-missing or uncertain, read the current issue before considering a write.
+## Prepare before dispatch
+
+Keep the UUID, identifier, team, target, labels, state ID/category and
+observation time with the brief. Preserve a `user-skipped` or `verified`
+outcome across runs. An existing Started state, including In Review or Ready
+to Merge, satisfies tracking without a write. Never rearm it on a later
+status change. Reconcile changes since selection before proceeding.
+
+For an eligible pending issue in Triage, Backlog or Unstarted, use an
+explicit user/repository mapping or the team's unique In Progress state.
+Require a valid state ID in that team's Started category. Missing access,
+missing evidence or ambiguous mappings block dependent work. Leave the
+issue unchanged.
+
+## Confirm the implementation run
+
+Honor `next` first. When an immediate end is required, defer even the check
+until a permitted wake or recovery. Otherwise check once with the dispatch
+evidence. Never wait or poll for a start. On v3 follow the
+[handoff](orchestration.md#v3-handoff).
+
+Match the saved full request and dispatch key to the returned task ID,
+child thread and dispatch run ID. For a follow-up require the new task ID
+and `runId` for that message. Recover a missing reply or null `childRunId`
+from the same request's activity and task evidence, using `task_status`
+only after completion. Exclude prior or unrelated runs, including readiness.
+Never substitute the latest run, a result run or the thread's overall status.
+
+Use `t3_thread_read` with `view: "activity"` on the matched child. If it
+delivers the terminal result, handle it now like a wake. Require affirmative
+worker activity on the exact dispatch `runId`. In T3 0.1.18 the agent view
+omits `visibility` for local items, `sourceThreadId` for the same thread
+and `status` for completed items. Accept explicit equivalents. Reject
+synthetic, inherited, forwarded, other-thread and host-generated items.
+
+- **Assistant output** — a local `assistant_message` with `createdBy: "agent"`
+  and nonblank text. Exclude input messages even when sent by an agent.
+- **Command result** — a local completed `command_execution` with nonblank
+  command input and output attributable to the worker. A request alone,
+  an approval or a host notice cannot qualify.
+
+Run metadata alone never proves execution. T3 can set `running` and
+`startedAt` before provider startup and populate `executedModel` from thread
+settings even for a dropped prompt. Require positive evidence for failure
+before delivery, such as a confirmed queue cancellation or proof that the
+only attempt was dropped. Missing activity alone leaves the start unknown.
+
+| First match | Result | Action |
+| --- | --- | --- |
+| Conflicting evidence | Reconcile | Preserve the wait. Resolve the mismatch before effects. |
+| Confirmed no dispatch | No start | Record rejection or interruption with empty IDs. |
+| Exact dispatch + Pre-start | Yield | Preparing, queued or starting work keeps its wake. |
+| Exact dispatch + Proven never started | No start | Preserve status on confirmed failure or cancellation before provider execution. |
+| Exact dispatch + Exact run + Assistant output | Confirm | Record the start even if that run later failed or was interrupted. |
+| Exact dispatch + Exact run + Command result | Confirm | Record the start even if no final reply arrived. |
+| Default | Reconcile | Missing IDs or ambiguous failure leave start unknown. |
+
+Record dispatch time, observed run start and evidence, and confirmation
+time separately. If the exact provider start time is unavailable, label the
+first observed activity as a bound. Keep pending work quiet until an allowed
+event. Report unresolved evidence on recovery. Never redispatch to learn
+whether a run started. A confirmed start triggers the following check even
+when the worker has already stopped.
 
 ## Resolve, update, and verify
 
-Use available Linear tools according to their current schemas. Fetch only the
-identity/team/labels/current status and workflow metadata needed here; this is not a
-specification refresh or a requirement for the reviewer to fetch Linear.
+Check the latest instructions and recorded outcome before each effect.
+For a confirmed pending start, refresh Linear identity, eligibility and
+status immediately before mutation. Compare with the saved observation,
+including the team mapping. On lost eligibility stop dependent work and
+quiesce any live worker regardless of status permissions. For the write,
+use the first match.
 
-1. Verify the selected issue's UUID, canonical identifier, team, and target against
-   this task. Resolve missing identity from the explicitly selected identifier/URL;
-   report mismatches before mutation.
-   If it carries `Manual Testing`, preserve its status and stop agent implementation.
-   Follow the eligibility check above rather than treating a start outcome as
-   permission to convert human work into agent work.
-2. Completed, canceled, duplicate, or archived issues require an explicit reopening
-   decision before implementation; a generic start request does not reopen them.
-   Otherwise preserve an issue already in a Started status, including In Review
-   or Ready to Merge, and record the verified outcome without a write.
-3. For a pre-start issue (Backlog, Unstarted, or Triage), resolve the team's target
-   status from an explicit user/repository mapping, otherwise its unique In Progress
-   status in the Started category. Verify the
-   target belongs to that team and category. Ambiguous or missing mappings block
-   the transition; use real IDs, not a hard-coded global name or newly created state.
-4. Refresh the issue's team, labels, and current status immediately before writing.
-   If they changed, repeat the relevant checks above, including target resolution, rather
-   than overwriting a later or terminal state. Update only the selected issue's
-   status using the resolved state ID and current tool schema
-   (`issueUpdate` with `stateId` in the GraphQL API).
-5. Check the mutation result and reread the issue; only a verified Started status
-   satisfies this step. Record the observed outcome; preserve and report concurrent
-   changes instead of overwriting them or claiming an unobserved transition. After an error or lost
-   reply, reread before any retry. Missing access, a failed write, or unverifiable
-   success is a blocker before implementation unless the user directs otherwise.
+| First match | Result | Action |
+| --- | --- | --- |
+| Untracked | Skip | No Linear access. |
+| Writes excluded | Skip | Keep the user restriction. |
+| Verified | Preserve | Never repeat a verified start on resume or correction. |
+| Unresolved write | Reconcile | Recover the original attempt and reread the issue. |
+| Control hold | Hold | Honor pause or stop. No new mutation. |
+| Ineligible | Hold | Preserve the status and report the eligibility blocker. |
+| Started | Preserve | Record verified Started without claiming who changed it. |
+| Changed | Hold | Preserve concurrent changes, including a different pre-start status. |
+| Confirmed start + Unchanged pre-start + Mapped | Update | Change only the selected UUID's status to the resolved state ID. |
+| Default | Hold | Keep status unchanged until the evidence is complete. |
+
+Record the intended issue, state ID and dispatch in task history before
+sending. Use a conditional update if supported. Otherwise minimize the gap
+after the refresh. Check the mutation response and independently reread by
+UUID. Verify identity, team and eligibility. Record the observed status and
+time. Only a verified Started state satisfies tracking. A different Started
+state can satisfy it without proof of our write. Preserve and report any
+race. Never overwrite a concurrent decision to make the check pass.
+
+## Recover a write
+
+After an error, lost reply, crash or failed verification, reconcile history
+and reread by UUID before further action. Treat an intent with no receipt
+as uncertain. Apply the first match.
+
+| First match | Result | Action |
+| --- | --- | --- |
+| Missing evidence | Hold | Report incomplete identity, eligibility or readback. |
+| Ineligible | Hold | Preserve the current issue and report the blocker. |
+| Started | Verify | Record verified tracking without attributing the change. Never resend. |
+| Changed | Hold | Preserve the concurrent decision. |
+| Proven no effect + No outstanding request + Unchanged pre-start | Recheck | Once the blocker clears, recheck the original start, authority and every write condition before retry. |
+| Default | Hold | An unchanged issue alone cannot prove a write failed. |
+
+On hold, report the gap and [retain the assignment and result](recovery.md)
+until reconciliation or explicit waiver of the status change. Never reset
+status on failure or send the task again to repair tracking.
 
 Completion status is owned by Linear's GitHub automation on merge. This step never
 marks an issue Done or configures that integration.

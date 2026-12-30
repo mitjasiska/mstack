@@ -38,7 +38,11 @@ const linearDecision = decisions(guide.split("## Explicit Linear launch")[1] ?? 
 const dispatchDecision = decisions(launchGuide)
 const associationDecision = decisions(guide.split("## Associate existing direct work")[1])
 const permission = decisions(executor)
-const eligibility = decisions(readFileSync(new URL("linear-start.md", source), "utf8"))
+const linearStart = readFileSync(new URL("linear-start.md", source), "utf8")
+const eligibility = decisions(linearStart)
+const implementationStart = decisions(linearStart.split("## Confirm the implementation run")[1])
+const transition = decisions(linearStart.split("## Resolve, update, and verify")[1])
+const recoverWrite = decisions(linearStart.split("## Recover a write")[1])
 const continuation = readFileSync(new URL("continuation.md", source), "utf8")
 const adapter = readFileSync(new URL("../../start-linear-issue/SKILL.md", source), "utf8")
 const progress = new Map(rows(adapter, "Status type")
@@ -643,16 +647,15 @@ test("Startup helper requires current registration, attachment, settings, tracke
 
 // One array per return to the orchestrator. Frozen offline comparison,
 // not telemetry. All calls except the installed-copy helper are simulated.
-test("Startup helper trace separates orchestration rounds, readiness and full assignment", t => {
+test("Startup helper trace compares DEV-246 with direct full assignment", t => {
   const { run } = startupFixture(t)
   const checks = ["new directions", "Git", "tracker", "active settings", "checkpoint", "run"]
-  const history = ["history", "launch record"]
   const before = [
-    ["skill", "repository", "issue", "comments"],
-    ["planner", "configure", "thread", "attachment", "base", "project threads", "Git checks"],
-    ["capabilities", "registration", "prefix", "subject"], ["settings script"], ["brief ID"], ["start", "show"],
-    history, checks, ["readiness"], history, [...checks, "child result", "child settings"], ["assign", "settle"],
-    history, [...checks, "team states"], ["refresh", "update", "verify"], ["full assignment"],
+    ["skill", "repository", "issue", "comments", "planner", "configure", "thread", "attachment",
+      "base", "capabilities", "registration", "prefix", "subject"],
+    ["brief ID", "helper"], ["start", "show"], checks, ["readiness"],
+    [...checks, "child result", "child settings"], ["assign", "settle"],
+    [...checks, "team states"], ["refresh", "update", "verify"], ["full assignment"],
   ]
   const startup = readFileSync(new URL("startup.md", source), "utf8")
   function trace(prepare, changes) {
@@ -672,16 +675,14 @@ test("Startup helper trace separates orchestration rounds, readiness and full as
   }
   const after = trace(run)
   const summarize = rounds => ({ rounds: rounds.length, calls: rounds.flat().length,
-    readiness: rounds.findIndex(batch => batch.includes("readiness")) + 1,
+    readiness: rounds.findIndex(batch => batch.includes("readiness")) + 1 || null,
     implementation: rounds.findIndex(batch => batch.includes("full assignment")) + 1 })
-  for (const [label, rounds] of [["before", before], ["after", after]]) {
+  for (const [label, rounds] of [["DEV-246", before], ["direct", after]]) {
     t.diagnostic(label + " " + JSON.stringify(summarize(rounds)) + " " + rounds.map(r => r.join(", ")).join(" | "))
   }
-  assert.ok(after.length < before.length)
-  assert.deepEqual(after.flat().filter(c => checks.includes(c)), [...checks, ...checks, ...checks])
-  assert.ok(!after.flat().some(c => ["history", "project threads", "settings script"].includes(c)))
-  assert.deepEqual(after.flat().filter(c => ["helper", "start", "readiness", "settle", "update", "verify",
-    "full assignment"].includes(c)), ["helper", "start", "readiness", "settle", "update", "verify", "full assignment"])
+  assert.deepEqual(summarize(before), { rounds: 10, calls: 45, readiness: 5, implementation: 10 })
+  assert.deepEqual(after, [...before.slice(0, 3), [...checks, "team states"], ["full assignment"]])
+  assert.deepEqual(summarize(after), { rounds: 5, calls: 25, readiness: null, implementation: 5 })
   for (const changes of [{ control: "stop" }, { work: "interrupted" }]) {
     assert.ok(!trace(run, changes).flat().includes("start"))
   }
@@ -689,6 +690,146 @@ test("Startup helper trace separates orchestration rounds, readiness and full as
   assert.equal(excluded.input.launch.request, request + ". Leave Linear unchanged.")
   const skipped = trace(excluded.run)
   assert.deepEqual(skipped, [...after.slice(0, 3), checks, ["full assignment"]])
+})
+
+// Use the skill's first-match tables. Host observations are fixtures. A task
+// may have several runs and the same child may have a prior readiness result.
+const dispatch = { key: "workflow/implement-1", taskId: "task-1", child: "worker", runId: "first" }
+const activeRun = { runId: dispatch.runId, status: "running", startedAt: "2026-12-19T10:01:00Z" }
+
+const nonblank = value => typeof value === "string" && value.trim().length > 0
+function observeStart(reply, runs = [], activity = [], soleAttempt) {
+  const exact = reply && ["key", "taskId", "child"].every(k => reply[k] === dispatch[k])
+  const run = runs.find(r => reply?.runId && r.runId === reply.runId)
+  const local = activity.filter(item => run && item.runId === run.runId &&
+    [undefined, "local"].includes(item.visibility) &&
+    [undefined, reply.child].includes(item.sourceThreadId) && !item.senderThreadId &&
+    [undefined, null, "provider"].includes(item.creationSource))
+  const output = local.some(item => item.type === "assistant_message" &&
+    item.createdBy === "agent" && nonblank(item.text))
+  const command = local.some(item => item.type === "command_execution" &&
+    [undefined, null, "agent"].includes(item.createdBy) && [undefined, "completed"].includes(item.status) &&
+    nonblank(item.commandInput) && nonblank(item.commandOutput))
+  const dropped = run && soleAttempt?.runId === run.runId && soleAttempt.promptDropped === true
+  const mismatch = (reply?.runId && reply.runId !== dispatch.runId) || (reply && !exact)
+  return implementationStart(
+    exact && "Exact dispatch",
+    run && "Exact run",
+    (mismatch || (dropped && (output || command))) && "Conflicting evidence",
+    ["preparing", "queued", "starting"].includes(run?.status ?? reply?.status) && "Pre-start",
+    dropped && "Proven never started",
+    output && "Assistant output",
+    command && "Command result",
+  )
+}
+
+// T3 0.1.18 agentReadItem omits local visibility, same-thread source and completed status.
+const replyItem = { type: "assistant_message", runId: dispatch.runId, text: "Checking my checkout", createdBy: "agent" }
+const commandItem = { type: "command_execution", runId: dispatch.runId,
+  commandInput: "git branch --show-current", commandOutput: "feature" }
+
+test("Startup requires worker activity for the exact full dispatch even after a late acknowledgment", () => {
+  const old = { ...activeRun, runId: "readiness", executedModel: "fixture" }
+  assert.equal(observeStart(undefined, [old, activeRun], [replyItem]), "Reconcile")
+  assert.equal(observeStart({ ...dispatch, runId: null }, [activeRun], [replyItem]), "Reconcile")
+  for (const mismatch of [{ key: dispatch.key + "/readiness" }, { taskId: "old" },
+    { child: "other" }, { runId: old.runId }]) {
+    assert.equal(observeStart({ ...dispatch, ...mismatch }, [activeRun, old], [replyItem]), "Reconcile")
+  }
+  assert.equal(observeStart(dispatch, [activeRun], [replyItem]), "Confirm")
+  assert.equal(observeStart(dispatch, [activeRun], [
+    { ...replyItem, visibility: "local", sourceThreadId: dispatch.child, creationSource: "provider" },
+  ]), "Confirm")
+  assert.equal(observeStart(dispatch, [activeRun], [commandItem]), "Confirm")
+})
+
+test("Startup rejects empty, forwarded, inherited, synthetic and host-only activity", () => {
+  const invalid = [
+    { ...replyItem, type: "user_message", creationSource: "mcp" },
+    { ...replyItem, type: "notification" }, { ...replyItem, type: "checkpoint" },
+    { ...replyItem, createdBy: undefined },
+    { ...replyItem, text: "" }, { ...replyItem, text: "   " }, { ...replyItem, text: null },
+    { ...commandItem, commandOutput: undefined }, { ...commandItem, commandOutput: " " },
+    { ...commandItem, commandInput: "" }, { ...commandItem, status: "pending" },
+  ]
+  for (const item of [replyItem, commandItem]) {
+    invalid.push({ ...item, visibility: "synthetic" }, { ...item, visibility: "inherited" },
+      { ...item, creationSource: "server" }, { ...item, sourceThreadId: "other" },
+      { ...item, createdBy: "system" }, { ...item, senderThreadId: "parent" },
+      { ...item, runId: "readiness" }, { ...item, runId: null })
+  }
+  for (const item of invalid) {
+    assert.equal(observeStart(dispatch, [activeRun], [item]), "Reconcile", JSON.stringify(item))
+  }
+})
+
+test("Startup never infers delivery from a dropped prompt's projected model", () => {
+  // The thread read projects the model even for an undelivered Codex turn.
+  // Only separate evidence that the sole attempt was dropped proves no start.
+  const interrupted = { ...activeRun, status: "interrupted", executedModel: "gpt-6.3-astra",
+    completedAt: "2026-12-19T10:01:01Z" }
+  const dropped = { runId: dispatch.runId, promptDropped: true }
+  const modelOnly = observeStart(dispatch, [interrupted])
+  const neverStarted = observeStart(dispatch, [interrupted], [], dropped)
+  const beforeInterruption = observeStart(dispatch, [interrupted], [replyItem])
+  assert.equal(modelOnly, "Reconcile")
+  assert.equal(neverStarted, "No start")
+  assert.equal(beforeInterruption, "Confirm")
+  assert.equal(observeStart(dispatch, [interrupted], [replyItem], dropped), "Reconcile")
+  assert.equal(observeStart(dispatch, [interrupted], [], { ...dropped, runId: "other" }), "Reconcile")
+  const write = result => transition(result === "Confirm" && "Confirmed start", "Unchanged pre-start", "Mapped")
+  assert.deepEqual([modelOnly, neverStarted, beforeInterruption].map(write), ["Hold", "Hold", "Update"])
+})
+
+test("Startup distinguishes queued work, rejection, failure before execution and interruption after start", () => {
+  for (const status of ["preparing", "queued", "starting"]) {
+    assert.equal(observeStart({ ...dispatch, status, runId: null }), "Yield")
+    assert.equal(observeStart(dispatch, [{ ...activeRun, status, startedAt: null }]), "Yield")
+  }
+  assert.equal(implementationStart("Confirmed no dispatch"), "No start")
+  assert.equal(implementationStart("Exact dispatch", "Proven never started"), "No start")
+  for (const status of ["running", "failed", "cancelled", "interrupted", "completed"]) {
+    const ended = { ...activeRun, status }
+    assert.equal(observeStart(dispatch, [ended]), "Reconcile")
+    assert.equal(observeStart(dispatch, [{ ...ended, executedModel: "fixture" }]), "Reconcile")
+    assert.equal(observeStart(dispatch, [ended], [replyItem]), "Confirm")
+  }
+})
+
+test("Startup writes once only on a confirmed run with the original eligible status and authority", () => {
+  const pending = ["Unchanged pre-start", "Mapped"]
+  const confirmed = ["Confirmed start", ...pending]
+  assert.equal(transition(...pending), "Hold")
+  assert.equal(transition("Confirmed start", "Unchanged pre-start"), "Hold")
+  assert.equal(transition(...confirmed), "Update")
+  for (const [fact, action] of [
+    ["Untracked", "Skip"], ["Writes excluded", "Skip"], ["Control hold", "Hold"],
+    ["Changed", "Hold"], ["Ineligible", "Hold"], ["Started", "Preserve"], ["Verified", "Preserve"],
+  ]) assert.equal(transition(...confirmed, fact), action, fact)
+  for (const reason of ["Identity mismatch", "Manual Testing", "Archived", "Deleted", "Terminal"]) {
+    assert.equal(eligibility(reason, "Complete active evidence"), "Stop")
+  }
+})
+
+test("Startup recovery keeps an uncertain write pending and preserves a verified or concurrent transition", () => {
+  const start = ["Confirmed start", "Mapped"]
+  const pending = [...start, "Unchanged pre-start"]
+  for (const observed of ["Unchanged pre-start", "Started", "Changed", "Ineligible"]) {
+    assert.equal(transition(...start, "Unresolved write", observed), "Reconcile")
+  }
+  assert.equal(transition(...start, "Started", "Changed"), "Preserve")
+  assert.equal(transition(...start, "Changed"), "Hold") // e.g. Backlog to Todo
+  assert.deepEqual([
+    transition(...pending), transition(...pending, "Unresolved write"),
+    recoverWrite("Started"), transition(...pending, "Verified"),
+  ], ["Update", "Reconcile", "Verify", "Preserve"])
+  assert.equal(recoverWrite("Unchanged pre-start"), "Hold")
+  assert.equal(recoverWrite("Unchanged pre-start", "Proven no effect"), "Hold")
+  const rejected = ["Unchanged pre-start", "Proven no effect", "No outstanding request"]
+  assert.equal(recoverWrite(...rejected), "Recheck")
+  for (const gap of ["Changed", "Ineligible", "Missing evidence"]) {
+    assert.equal(recoverWrite(...rejected, gap), "Hold")
+  }
 })
 
 function batchDecision(facts, readback) {

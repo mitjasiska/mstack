@@ -50,8 +50,8 @@ Set the visible title at creation where supported (`title` on T3 `delegate_task`
 Use only the names below. Start each task's sequence independently. Leave parent
 and existing child titles unchanged. Recover by dispatch and child thread ID.
 
-- **Implementation** — use `Implementer` at creation, including read-only
-  readiness. Implementation, corrections and resume keep that child and title
+- **Implementation** — use `Implementer` at creation.
+  Implementation, corrections and resume keep that child and title
   even when a follow-up returns a new task ID. This loop keeps one implementer.
   Where a workflow already permits more, number distinct children in creation
   order from `Implementer 2` onward.
@@ -128,25 +128,16 @@ before applying it. Continue under the original direct Workflow key.
 On an authorized resume or confirmed tracker change, check the
 [orchestrator title](workspace.md#verify-at-the-destination) in the verified owner.
 
-**Implementer assignments** — pass the assigned settings on each run. On first
-contact give the role, installed `executor` path, task key and short scope,
-verified repository, Git root, branch, base and relevant startup requirements
-and evidence. Keep tracker administration, review coordination and bookkeeping
-with the orchestrator. Omit repeated role instructions, readiness reports and
-administrative history.
-
-**Pending Linear start only** — check the journal and history for settled
-readiness first. If still needed, request only [read-only entry checks](roles.md#shared-entry-checks)
-from the persistent implementer with `<dispatch>/readiness` as request ID.
-Ask for brief evidence or blockers. Defer the full specification to implementation.
-Use the [v3 handoff](#v3-handoff) for readiness itself. On success settle as
-`ready` with the readiness key, empty snapshot and evidence in `decision`.
-This keeps implementation due. In the next implementation turn, verify the
-settled run and unchanged settings, perform the [conditional transition](linear-start.md)
-and record its outcome immediately before sending work to that same child
-with the new step's key. On v1/v2 keep both assignments in the original step
-and send work with its unsuffixed key. A failed gate blocks edits. Preserve
-any existing worker. Skip readiness for untracked, verified or user-skipped starts.
+**First implementation** — after permission, ownership, worktree, role,
+eligibility and required setup checks, [prepare any pending start](linear-start.md#prepare-before-dispatch).
+Send one self-contained assignment under the unmodified dispatch key.
+Include the role, installed `executor` path, task, assigned settings,
+verified repository, Git root, branch, base, HEAD, status, setup requirements
+and evidence, [full specification](task-brief.md#specification), sources,
+constraints and validation. Require [entry checks](roles.md#shared-entry-checks)
+within that assignment before editing. Leave tracker administration and review
+coordination with the orchestrator. Recover [older readiness work](recovery.md)
+before sending anything. Never request a separate readiness turn.
 
 1. Report phase changes, attempts used/limit, open findings and blockers.
    Check the live dispatch and any newer instruction before each effect. Only
@@ -158,14 +149,14 @@ any existing worker. Skip readiness for untracked, verified or user-skipped star
    dispatch key and `mode: queue` after settlement. Retain the returned **new
    task ID**.
 
-   Send the [full specification](task-brief.md#specification), constraints,
-   validation requirements and relevant evidence once at first implementation.
-   Make this assignment self-contained when readiness was skipped. On later
-   assignments supply changed or missing context and, for corrections, accepted
-   findings, evidence, validation and disputed positions.
+   On later assignments supply the assigned settings, changed or missing
+   context and, for corrections, accepted findings, evidence, validation
+   and disputed positions.
    Keep the same implementer. If unavailable, preserve the task and escalate.
    A follow-up to a settled delegate gets a completion wake even if the send
    omits `next`. A steer or queued message alone proves no settlement.
+   For every version follow the [start evidence rules](linear-start.md#confirm-the-implementation-run)
+   for a pending transition. Reconcile this dispatch before any other work.
 3. **Parent corrections** — where T3 directs the parent to fix small findings,
    make those scoped edits yourself only in a budgeted implementation step,
    with delegates idle, role authority and compatible active settings verified.
@@ -208,8 +199,7 @@ t3 workflow signal "$value" --run "$run" --wait "$gate" --id "$signalId"
 
 1. **Assign** — keep the exact request and `clientRequestId` in history before
    sending. As soon as allowed signal `assign-<step>` with these four fields.
-   For readiness, `dispatch` includes `/readiness` and the gate name stays
-   unchanged. Acknowledgment records `pending` and counts a dispatched review once.
+   Acknowledgment records `pending` and counts a dispatched review once.
    The phase stays open.
 
    | Field | `delegate_task` | `t3_thread_send` to the settled implementer |
@@ -224,16 +214,18 @@ t3 workflow signal "$value" --run "$run" --wait "$gate" --id "$signalId"
    ID for dispatched work needs [recovery](#recover). For parent-only fixes
    use the parent turn's run ID for both task and run, and the task thread for child.
 
-   Use three empty ID strings only for **confirmed no dispatch**. For a
-   rejected readiness request keep `/readiness` and settle `blocked` or
-   `incomplete` with the current control. After release, retry any required
-   readiness under the new step's key. If the send might have succeeded,
+   Use three empty ID strings only for **confirmed no dispatch**. Settle
+   rejected or interrupted implementation as `blocked` or `incomplete`
+   with the current control. If the send might have succeeded,
    keep the assignment wait open and [reconcile](#recover).
 2. **Yield** — when `next` requires an immediate end, leave even the assignment
    signal to the first permitted wake or recovery. The saved intent and T3
-   dispatch history bridge that gap. While work is active, including queued
+   dispatch history bridge that gap. At the first permitted opportunity
+   check for [confirmed implementation start](linear-start.md#confirm-the-implementation-run)
+   and perform any due transition once. If evidence is still pending, leave
+   it for the wake. While work is active, including queued
    work, pending questions, approvals and child work, yield silently. No timed
-   checks, status calls, thread waits, watchers, progress messages or pauses
+   checks, `task_status` calls, thread waits, watchers, progress messages or pauses
    for elapsed time. Handle [user input](#steering-and-pause) as it arrives.
 3. **Settle** — a completion wake identifies a task. Find the dispatch
    reply that returned that task ID. Match its request key, child and
@@ -243,8 +235,11 @@ t3 workflow signal "$value" --run "$run" --wait "$gate" --id "$signalId"
    require `workState: result_available`. For later turns of that task, prove
    the result belongs to it. Never substitute the latest result on the child
    thread. Check the actual settings, Git, specification,
-   controls and result. Only after the writer is idle and the changes verified
-   may implementation return `ready`. Apply the [blocked review rule](#draft-after-a-blocked-review)
+   controls and result. Reconcile delayed start evidence and any tracker
+   write before settlement, even for an interrupted or failed run.
+   [Preserve the wait](recovery.md) on uncertainty. Only after the writer is
+   idle and the changes verified may implementation return `ready`.
+   Apply the [blocked review rule](#draft-after-a-blocked-review)
    before settlement. Signal `settle-<step>` with the
    [receipt](#assess-and-submit), including all four IDs. For immediate results,
    no dispatch or parent-only work, send both signals in order in the same turn.
@@ -277,7 +272,7 @@ and review. Only v1/v2 use `t3_submit_output` for those receipts.
 
 | Field | Value |
 | --- | --- |
-| `dispatch` | Exact assignment key, including any v3 readiness suffix. |
+| `dispatch` | Exact assignment key. Preserve any historical v3 readiness suffix on recovery. |
 | `taskId`, `child` | Actual delegate task ID and persistent child thread ID. Both empty only before dispatch. For parent-only small corrections use the current run ID and task thread ID. |
 | `childRunId` (v3) | Dispatch run from the assignment. Empty only for confirmed no dispatch. If it was null, supply the verified run or retain null only for a blocked or interrupted task that never started. |
 | `result` | `ready` after verified read-only readiness or implementation and validation. Review returns `approved` only on current independent approval with required evidence, `changes` for material findings or `stale` for changed content/spec, even if discovered before dispatch. Either role can return `blocked` for failure/missing prerequisites or `incomplete` for interrupted work. |
