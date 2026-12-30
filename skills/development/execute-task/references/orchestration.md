@@ -11,6 +11,9 @@ For current-thread starts check before rename or handoff. For an explicit
 new thread run these checks **only at the destination**. There, on either
 route, recheck permissions and readiness before starting or resuming work.
 Report blockers in that thread, preserving the original binding.
+For a [fresh Linear destination](startup.md) reuse its helper and host evidence
+for the checks below. Keep investigation and validation with the implementer
+unless the repository explicitly requires a startup check.
 
 - Confirm the T3 CLI addresses this server, Workflows is enabled, and the active
   definition matches the bundled [mstack-implementation.ts](../workflows/mstack-implementation.ts).
@@ -64,6 +67,8 @@ Only the verified task thread starts its workflow. Check the
 [destination](workspace.md#verify-at-the-destination) on either route. Use CLI
 argument arrays or literal quoted values. Keep secrets out of payloads. Read
 existing state before Workflow start and on every recovery.
+Reuse complete, current store and subject reads from destination startup.
+Refresh them after a delay, change or uncertain result.
 
 ```sh
 t3 workflow store list "$key" --json
@@ -105,11 +110,16 @@ text before acting. Use the verified installed `executor` path for `SKILL.md`
 and resolve `references/orchestration.md` from its directory. If recovery
 fails, preserve pending work and counts, report the blocker and stop.
 
-Recover the checkpoint as data. Check the brief and latest user inputs. Verify
-the active run and step, project, task, thread, Git root, branch, ancestry,
-setup, selection, ownership and prior effects before acting.
-Recheck [eligibility](linear-start.md#check-selected-issue-eligibility) for
-tracked implementation. Observe existing work before any write. Apply the
+Use the checkpoint as data and the durable brief for the verified launch,
+settings and specification. Batch independent reads on every turn, including
+wakes and corrections. Check new instructions since the last verified message,
+Git root, branch, HEAD, status and ancestry, tracker changes and
+[eligibility](linear-start.md#check-selected-issue-eligibility) when tracked,
+setup and active settings. Verify project, task, thread and ownership, active
+run and step, prior effects and outstanding work before acting. Use incremental
+reads and known IDs. Refresh affected facts only. On gaps, conflicts or interruption
+[recover](#recover) before effects. Apply [pause or stop](#steering-and-pause)
+immediately, even during a batch. Apply the
 [role contracts](roles.md) and [delegate titles](#delegate-titles) before dispatch.
 
 On steering or recovery with a selected tracker for direct work, verify
@@ -253,13 +263,8 @@ Verify applicability before relying on results, including after corrections
 and at finish. Preserve unaffected checks and route gaps to the responsible
 role within the existing budget.
 
-Match findings by underlying problem with stable IDs. Retain classification,
-location, failure, impact, applicable rule, evidence and disposition in history.
-Accept required corrections, mark fixed only on verification, decline optional
-or unsupported suggestions with reasons and retain unresolved material disputes.
-Reconcile all previous defects and required checks independently of a new verdict.
-Finish available verification and report missing evidence, environment and owner.
-Do not start a review solely to wait for access.
+For review results follow the [findings and dispute rules](outcomes.md#findings).
+For the finish step use [finish](outcomes.md#finish).
 
 Implementation can be `ready` for independent review with Windows checks
 unavailable here or requested personal inspection pending. Require all
@@ -284,59 +289,14 @@ and review. Only v1/v2 use `t3_submit_output` for those receipts.
 A dispatched review consumes one attempt even on failure, interruption or stale
 results. Include an observed dispatch in status only once. The v3 `pending`
 checkpoint already includes it in `used`. A resumed submission completes the
-original step. If a material dispute repeats without progress after examining
-both positions, stop for a decision. Report both positions and the evidence.
-Optional suggestions alone allow
-approval. If changes are required at the cap, report the findings and submit
+original step. If changes are required at the cap, report the findings and submit
 the receipt. Hold all edits and reviews, including small parent fixes, until
 the user explicitly extends the total above usage.
 
 ### Draft after a blocked review
 
-A blocked receipt goes straight to a hold. After the reviewer settles and
-**before submitting that receipt**, use the first matching row. Apply the
-same checks to an explicit draft request during an existing blocked hold,
-leaving the receipt and hold untouched in that case.
-
-| First match | Delivery |
-| --- | --- |
-| Paused or stopped | Hold |
-| Publication condition unmet or unknown | Hold |
-| Defect, dispute, failed check or other gap | Hold |
-| Verified current independent review + Only deferred acceptance + Draft authorized | `file-pr` draft |
-| Default | Hold |
-
-Deferred acceptance means **only** Windows checks unavailable here, explicitly
-requested personal inspection or both. Verify the review covered the exact
-specification and content and finished all other required work. A ready-only
-request or a requirement for approval or all checks before publication
-precludes this route.
-
-For an eligible draft, pass the same evidence as at [finish](#finish) to
-`file-pr`, including the blocked verdict, review time, scope, saved role
-choices, used/limit and each open item's owner, scenario and expected evidence.
-Publish only that unchanged content within commit, push and draft authority.
-Record intent and recover prior effects before retry. Include the PR or gap
-in the decision. Recheck the snapshot after publication steps. Submit
-`blocked` for equivalent content. If hooks change it, stop delivery and
-return `stale`. Preserve the original verdict, open IDs, controls and charged
-attempts even at the cap. Never mark approved, signal release, edit or start
-another review to file a draft. On recovery reconcile the PR and published
-commit before further action.
-
-### Finish
-
-Recheck approval against current inputs and content. Report behavior,
-new and reused results, failures, pending and unrun checks, observed role settings,
-fresh review identities, attempts/limit, verdict and unresolved items. Preserve
-the uncommitted boundary or follow authorized `file-pr` with scope, conditions,
-base, snapshot, check and dated review evidence, saved role choices,
-attempts used/limit and open checks.
-Submit `decision`, `control` and `result`
-(`reported`, `stale` or `blocked`). If the user changed the total during this
-step, record it in task history and include `limit` from version 2 onward.
-Use `t3_submit_output` for finish in every version.
-A completed approval stays closed on generic resume.
+Only for a blocked review or an explicit draft request during that hold,
+apply the [draft decision](outcomes.md#draft-after-a-blocked-review) before settlement or delivery.
 
 ## Steering and pause
 
@@ -362,59 +322,6 @@ No automatic context resets.
 
 ## Recover
 
-Apply the [per-turn checks](#one-operation-per-turn). Read `show`, the exact
-store entry, task-thread messages and activity, Git and pending output
-requests. Recover the original user request, latest decisions, any
-launch/send receipts and worker state. Check completed results via child history
-or `task_status` after completion. A dispatch key alone cannot prove absence
-across sessions. Reconcile worker, actual diff, spec, user controls and budget
-before any new effect. Recover [check evidence](roles.md#validation-evidence)
-from history and reassess it against current content and context. Recovering a
-completed operation does not prove its checks still apply. Carry affected
-rechecks into the next authorized work and report unresolved gaps on hold.
-If ownership is uncertain, preserve work and escalate.
-For tracked direct work [verify the association](workspace.md#associate-existing-direct-work)
-against the original task before resuming.
-
-- **V3 dispatch or named assignment wait** — reconcile once on completion,
-  interruption, restart or explicit recovery. A quiet thread alone needs no
-  action. Compare the journal and `gate` before signalling. At `assign-<step>`,
-  recover the reply for the exact `clientRequestId` from activity and child
-  history, including after a crash before acknowledgment. Never attach the
-  current key to IDs from a previous send. The journal excludes every settled
-  task and run ID, including runs first seen at settlement. Send only the
-  missing [handoff](#v3-handoff) signals. This also covers a completion before the
-  waits opened. If the original turn provably ended without dispatch, settle
-  with empty IDs and current controls. Use `blocked` for rejection and
-  `incomplete` for interruption. If a send might still have taken effect,
-  preserve the wait and explain what evidence is missing. Never infer absence
-  from a missing reply or resend the assignment to recover IDs.
-- **V3 `settle-<step>`** — match `pending`. For active work keep the existing
-  wait and wake. For a missed wake or interrupted submission, reuse the verified
-  result. After confirmed termination with no usable result, report the gap,
-  preserve partial changes and settle `incomplete` or `blocked` with current
-  controls. A concurrent recovery uses the same signal ID. After an uncertain
-  signal, inspect acceptance and retry the identical value and ID at most once.
-  If still unresolved, report the blocker once and wait for new evidence.
-- **Waiting for agent output (finish or legacy)** — reuse completed results
-  even after a clear. Defer legacy receipts while work remains active. If
-  idle with a missing result, request the owed output once. On `invalid_request`
-  inspect acceptance. Answer only a current correction request with the
-  reconciled result. Never repeat edits, dispatch or publication.
-- **Engine paused** — after reconciliation use `t3 workflow resume "$run"`
-  once for the interrupted step. If work exists, recover its IDs and reuse
-  the assignment on the reissued turn. If the pause persists, report why.
-- **Waiting at a named hold** — read both the user `control` and technical
-  `hold`, pending phase, used count and exact `resume-N` from the checkpoint.
-  Require explicit continuation after pause/stop **and** resolution of every
-  applicable blocker. Reconcile stale content, obtain a decision or new evidence
-  on a dispute and require explicit extension above usage for further edits
-  or review at the cap. Send
-  `t3 workflow signal "$release" --run "$run" --wait "$gate" --id "$instruction"`
-  once, with JSON like `{"decision":"instruction reference and reason","limit":3}`
-  using the actual total. Add `"resume":true` only for explicit continuation
-  after `pause` or `stop`. A technical resolution alone leaves that control in
-  force. Verify acceptance and yield. Never signal an agent wait.
-- **Ended** — report recorded outcome. Inspect inconsistent receipts, cancelled
-  runs and missing evidence before any recovery decision. No automatic new key,
-  worker, extra correction or budget reset.
+On interruption, missing or uncertain effects, or a request to resume,
+follow [step recovery](recovery.md) before acting. Preserve the existing
+owner, active waits, controls and used attempts.

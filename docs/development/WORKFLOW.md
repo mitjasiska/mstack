@@ -96,6 +96,12 @@ request the import fix. The returned link means T3 accepted the launch.
 Follow it for setup, blockers and confirmation that work started. From the
 planner, make a separate request for an unrelated task.
 
+For a new Linear task, the destination runs one bundled read-only Node.js
+check against the launch, worktree, role settings and Workflow ownership.
+If it finds prior work, mStack reconciles that work before continuing.
+You can pause or stop in the task thread at any point. The same implementer
+gets the full brief only after any required readiness and status checks.
+
 > In a new thread, implement the agreed keyboard shortcut for starting a
 > timer. Run the mStack Workflow with implementation and review delegates.
 
