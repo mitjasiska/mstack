@@ -338,6 +338,12 @@ or focused revalidation to implementation/reconciliation, retaining its role cho
 authority, and consumed budgets. Explicit user/repository additional validation
 requirements are identified and satisfied through that owner before merging.
 
+For a requested merge blocked on a draft or missing required result,
+[offer the remaining steps](../../skills/development/merge-pr/SKILL.md#offer-to-finish-outstanding-checks)
+in the same conversation. Only the [accepted scope](../../skills/development/resolve-pr/SKILL.md#accepted-merge-offer)
+passes to `resolve-pr`. Keep the original merge conditions unless the user
+narrows or stops the request. Assessment stays read-only.
+
 The shared procedure checks fresh head/base, blocking findings, required gates,
 mergeability, and permitted protected methods, using expected-head guards where
 supported without administrative bypass. Pending gates and accepted queue/auto-merge
@@ -739,7 +745,7 @@ These are static verification cases, not permission to mutate example branches.
 | PR mentions review but has no accessible record, and a required test points to a Linux-only log | Keep review reported and missing details unknown. Resolve the specific test and any required review within budget. A merge-only request leaves both gaps open. |
 | Windows check passes but evidence update or draft promotion lacks authorization | Return the scoped proposal locally. Leave the PR unchanged for missing writes and keep merge blocked on missing required evidence or draft state. |
 | Applicable Linux approval and one pending native Windows check | Run only the Windows checklist on the evidenced PR head. Report the tested environment and result. A pass needs no corrective worktree or implementation round. |
-| The remaining check exposes a defect | Prepare or resume the PR worktree at the verified head. Make the scoped correction, recheck affected behavior, and push to the original PR branch within authority. |
+| The remaining check exposes a defect during full resolution | Prepare or resume the PR worktree at the verified head. Make the scoped correction, recheck affected behavior, and push to the original PR branch within authority. |
 | An incoming contributor PR lacks applicable review | Assess the current diff, task or explicit scope, and repository checks. Report readiness if it passes. When the branch cannot be written, return actionable findings or locally prepared corrections for the contributor. |
 | Required host or fixture is unavailable | Report the precise prerequisite and preserve applicable evidence. Keep the check pending. |
 | Read-only contributor assessment or review with no repository reviewer workflow | Use the evidence contract with read access. If independent review is needed, use the installed reviewer contract. Return a review-only verdict and findings even when there are defects. |
@@ -755,7 +761,12 @@ authorize no live merge, CI rerun or task launch.
 | Scenario | Required trace and evidence |
 | --- | --- |
 | Existing standalone PR without Linear or executor history | Resolve actual repository/head/base and policy from the selected PR. Inspect available results without inventing tracker/executor metadata or a human-approval gate. |
-| Fresh applicable implementation/reviewer results and passing current CI | Associate results and required review/manual acceptance with content/specification/target. Reuse them; inspect fresh merge gates and submit the authorized guarded operation without local suite reruns or another review. |
+| Fresh applicable implementation/reviewer results and passing current CI | Associate results and required review/manual acceptance with content/specification/target. Reuse them, inspect fresh merge gates and submit the authorized guarded operation without another prompt, local suite reruns or another review. |
+| “Merge #82” on a draft missing the CSV import check | Identify #82, the applicable unit tests and the missing result. Offer the check, recording on #82 and eligible promotion together. Ask only for outstanding permissions. Leave the PR untouched on decline, pause or silence. |
+| “Yes” to that offer | Recheck #82's head and base. Run only the missing import, verify the authorized evidence update on #82 and mark ready only when authorized and eligible. Recheck all gates before completing the original merge. Preserve the verdict and review count. |
+| “Run the check only” or a failed import | For check only, report locally and stop before PR writes, promotion or merge. A failure keeps the merge blocked even after a full “yes”. No repair or new review. |
+| The head or base changes before acceptance or during the check | Compare the revisions and scope again before acting. Reuse unaffected results. Keep stale evidence open and obtain any new decision before expanding the work. |
+| Windows access, active desktop permission or personal inspection is missing | Identify the specific prerequisite or ask what the user saw on the applicable build. Neither merge authority nor consent to the check supplies personal acceptance. |
 | Approved review with no open items | Publish in the requested or default mode. Merge follows the existing evidence and authorization checks. |
 | Review is approved and a task-required check is mentioned as deferred only in the validation summary | Reconcile against the task specification and recorded results. Carry the check into `Unresolved review items` as an unchecked **Required before merge** item and use a draft when publication is authorized. |
 | Required import check needs unavailable Windows environment | Finish available review with acceptance pending. Carry the required environment, sample input, expected imported rows, and evidence needed into the handoff without waiting or dispatching another round solely for access. If draft publication conditions pass, create or update the same PR as a draft under `Unresolved review items`. If approval is a pre-publication condition, hold publication. |

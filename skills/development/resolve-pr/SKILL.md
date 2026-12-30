@@ -24,6 +24,20 @@ open PR's URL, head repository/ref/SHA and actual target repository/ref/SHA.
 Read repository instructions and the PR, including later discussion and open
 items. Take over only for resolution. In T3 link the PR immediately on takeover.
 
+## Accepted merge offer
+
+For an accepted offer from `merge-pr`, limit the procedure below to the
+agreed steps on that PR. Reassess the current head, actual base and evidence.
+Reuse applicable results and run only agreed checks still missing. Report
+any need for reconciliation, repairs or another review without starting
+them. Preserve the review budget.
+
+For “run the check only”, report the result locally and stop before the PR
+handoff or merge. Otherwise use the [same PR handoff](#same-pr-handoff)
+to record results and mark ready only as authorized and eligible. A failed
+check keeps the item open and blocks promotion and merge. Return to `merge-pr`
+for fresh gates only if the reply preserves the original merge request.
+
 ## Launch for inspection
 
 1. Fetch the exact source, accounting for forks. Use a clean, isolated checkout

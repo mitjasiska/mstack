@@ -9,7 +9,7 @@ review limits.
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 81 cases passed on Node 24.21.0. The 13
+repository root. All 85 cases passed on Node 24.21.0. The 13
 [settings checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and README examples for [models](../../README.md#choose-role-models) and
@@ -207,9 +207,11 @@ the confirmation-free path unverified.
 
 ## PR handoff
 
-Four more [routing cases](../../tests/mstack-routing.mjs) exercise the
+Eight more [routing cases](../../tests/mstack-routing.mjs) exercise the
 skills' decisions for blocked drafts, review evidence, launch versus resolution
-and merge, and gaps in required checks. The [Workflow grader](#workflow-validation)
+and merge, and gaps in required checks. They cover scoped replies to a merge
+offer, revision changes and routes that skip the offer.
+The [Workflow grader](#workflow-validation)
 also checks that a blocked receipt after simulated draft delivery retains the
 Windows and personal inspection items, with one review used out of one and
 no finish step. All 56 scenarios passed on v0.1.18 with simulated replies.

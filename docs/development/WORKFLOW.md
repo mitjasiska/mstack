@@ -253,14 +253,34 @@ When you're ready to merge, make a separate request.
 
 You can combine the requests with “Resolve and merge #82” and include permission
 to update the PR and mark it ready if needed. Resolution alone stops with the
-PR handoff. [merge-pr](../../skills/development/merge-pr/SKILL.md) alone
-stops on a draft, missing required evidence or a required fix. It reuses
-applicable tests and checks CI for the current head or merge group.
+PR handoff. [merge-pr](../../skills/development/merge-pr/SKILL.md) reuses
+applicable tests, checks CI for the current head or merge group and proceeds
+without another prompt when all gates pass.
 
 A queue entry is pending. The agent follows supported events or reports what
 remains to check. To verify the merge, it checks that GitHub shows #82
 merged into `main` and that the fetched branch contains the landed change.
 For tracked work, Linear's GitHub automation owns the move to Done.
+
+### If you ask to merge while a check is open
+
+Suppose your display check is already on #82 but the agent's Windows import
+check is missing. In the same conversation you get an offer like this.
+
+> PR #82 is still a draft. The Linux tests and your display check still apply.
+> Should I run the Windows CSV import check, record the result on #82 and
+> mark it ready if all requirements pass? I'll then recheck the merge gates
+> and complete the merge you requested.
+
+- **“Yes.”** The agent checks the head and base again, finishes the agreed
+  steps through `resolve-pr` and resumes your merge if the gates pass.
+  A failed check blocks the merge and grants no permission to fix the code.
+- **“Run the check only.”** You get the result in chat. The PR stays untouched.
+- **“No”, “Pause” or no answer.** The agent takes no action on the offer.
+
+The agent asks only for what's missing, such as permission to use your
+active desktop. If your inspection is still open, it needs what you actually
+saw on the relevant build. A “yes” to the offer can't replace that result.
 
 ## Maintaining the guide
 
