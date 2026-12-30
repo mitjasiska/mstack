@@ -35,6 +35,11 @@ function inspectPrompt({ prompt, origin: { runId, step } }) {
   } else {
     assert.ok(action.includes("only this " + state.phase + " step"))
     assert.match(action, /existing child or result first/)
+    if (state.gate && state.phase === "implement") {
+      assert.match(action, /Use dispatch as clientRequestId.*full task on first assignment.*entry checks before edits/)
+      assert.match(action, /Confirm that run started before any Linear transition.*Honor delegate next/)
+      assert.doesNotMatch(action, /readiness/)
+    }
   }
   return { state, reference: recovery[1] }
 }
@@ -189,7 +194,7 @@ const stopped = { status: "stopped" }
 // The fake T3 delegate history lives outside the Workflow database. Dispatch
 // and observable edits happen in the agent callback, before the turn ends.
 // Wakes carry only task IDs. Explicit recovery reads the same history.
-function delegateCase(name, exercise, readiness = false) {
+function delegateCase(name, exercise, { readiness = false, queued = false } = {}) {
   const history = []
   const edits = []
   const wakes = []
@@ -210,7 +215,7 @@ function delegateCase(name, exercise, readiness = false) {
       child: review ? "reader-" + n : "writer", childRunId: "run-" + n,
     }
     if (review) assert.equal(state.snapshot, snapshot(), "unverified snapshot")
-    else if (!preparing) edits.push(ids.taskId)
+    else if (!preparing && !(queued && n === 1)) edits.push(ids.taskId)
     history.push({ ids, review, status: "working" })
     return {} // The host can require an immediate end of turn.
   }
@@ -279,7 +284,7 @@ function delegateCase(name, exercise, readiness = false) {
       Effect.provide(TestClock.layer()), Effect.timeout("15 seconds"))
   })
   return { name, agent, check: world => Effect.gen(function* () {
-    yield* exercise(world, { history, start, accept, quiet, finish, reconcile, counts })
+    yield* exercise(world, { history, edits, start, accept, quiet, finish, reconcile, counts })
     return []
   }) }
 }
@@ -427,14 +432,60 @@ const interruption = delegateCase("stale buffered assignment and interrupted wor
     })
     assert.equal(world.turns.length, 2)
   }))
-}, true)
+}, { readiness: true })
 
-function rejectedReadiness(result, control, expectedHold = "blocked") {
+const delayedStart = delegateCase("queued full assignment, lost acknowledgment and delayed start verification", function* (
+  world, { history, edits, start, accept, quiet, finish, reconcile, counts },
+) {
+  const id = yield* world.server(Effect.fn(function* (engine) {
+    const { runId } = yield* start(engine)
+    assert.equal((yield* boundary(engine, runId)).detail, "assign-implement-1")
+    assert.equal(history[0].ids.dispatch, runId + "/implement-1")
+    // The delegate required an immediate yield. No assignment signal yet.
+    return runId
+  }))
+  const [writer] = history
+  yield* world.server(Effect.fn(function* (engine) {
+    assert.equal((yield* start(engine)).runId, id)
+    const state = yield* checkpoint(engine)
+    assert.equal(state.gate, "assign-implement-1")
+    assert.equal(reconcile(state), undefined) // Still queued, no result.
+    yield* accept(engine, writer, true)
+    assert.deepEqual(edits, [])
+  }))
+  yield* quiet(world, id, writer)
+  edits.push(writer.ids.taskId)
+  finish(writer)
+  yield* world.server(Effect.fn(function* (engine) {
+    const state = yield* checkpoint(engine)
+    assert.equal(state.pending.childRunId, null)
+    assert.equal(reconcile(state, writer.ids.taskId).snapshot, "task-1")
+    // The owner retains this result across an unresolved Linear write.
+  }))
+  yield* world.server(Effect.fn(function* (engine) {
+    assert.equal((yield* start(engine)).runId, id)
+    const state = yield* checkpoint(engine)
+    assert.equal(state.gate, "settle-implement-1")
+    const recovered = reconcile(state)
+    assert.equal(recovered.childRunId, writer.ids.childRunId)
+    yield* signal(engine, id, state.gate, recovered)
+    assert.equal((yield* boundary(engine, id, state.gate)).detail, "assign-review-2")
+    assert.deepEqual(yield* counts(engine, id), {
+      dispatches: 2, edits: ["task-1"], wakes: ["task-1"], recoveries: 2,
+      receipts: 1, reviewers: 1, charged: 0,
+    })
+    assert.equal((yield* checkpoint(engine)).implementer, writer.ids.child)
+    assert.equal(world.turns.length, 2)
+  }))
+}, { queued: true })
+
+function rejectedStart(result, control, expectedHold = "blocked", legacy = false) {
   const start = engine => engine.start(workflow, { ...input, used: 1, limit: 3 }, { idempotencyKey: "task" })
   return {
-    name: `readiness not dispatched, ${result} and ${control}`,
+    name: `${legacy ? "legacy readiness" : "implementation"} not dispatched, ${result} and ${control}`,
     agent(turn) {
-      assert.equal(inspectPrompt(turn).state.phase, "implement")
+      const { state } = inspectPrompt(turn)
+      assert.equal(state.phase, state.implementer ? "review" : "implement")
       assert.equal(turn.outputSchema, undefined)
       return {}
     },
@@ -445,7 +496,8 @@ function rejectedReadiness(result, control, expectedHold = "blocked") {
         const { runId } = yield* start(engine)
         const gate = (yield* boundary(engine, runId)).detail
         assert.equal(gate, "assign-implement-1")
-        const ids = { dispatch: runId + "/implement-1/readiness", taskId: "", child: "", childRunId: "" }
+        const dispatch = runId + "/implement-1" + (legacy ? "/readiness" : "")
+        const ids = { dispatch, taskId: "", child: "", childRunId: "" }
         assert.equal(yield* signal(engine, runId, gate, ids), "delivered")
         const wait = (yield* boundary(engine, runId, gate)).detail
         assert.equal(wait, "settle-implement-1")
@@ -480,11 +532,12 @@ function rejectedReadiness(result, control, expectedHold = "blocked") {
         const state = yield* checkpoint(engine)
         assert.deepEqual([state.run, state.implementer, state.lastTask, state.used, state.limit], [id, "", "", 1, 3])
         assert.equal(world.turns.length, 2)
-        const ids = { dispatch: state.dispatch + "/readiness", taskId: "task-1", child: "writer", childRunId: "run-1" }
+        const ids = { dispatch: state.dispatch, taskId: "task-1", child: "writer", childRunId: "run-1" }
         yield* signal(engine, id, next.detail, ids)
         const wait = (yield* boundary(engine, id, next.detail)).detail
-        yield* signal(engine, id, wait, { ...ids, ...receipt, result: "ready", control: "continue", decision: "verified" })
-        assert.match((yield* boundary(engine, id, wait)).detail, /^assign-implement-/)
+        yield* signal(engine, id, wait, { ...ids, ...receipt, result: "ready", control: "continue",
+          snapshot: "diff", decision: "verified" })
+        assert.match((yield* boundary(engine, id, wait)).detail, /^assign-review-/)
         const ready = yield* checkpoint(engine)
         assert.deepEqual([ready.implementer, ready.lastTask, ready.used], ["writer", "task-1", 1])
         assert.equal(world.turns.length, 3)
@@ -495,9 +548,10 @@ function rejectedReadiness(result, control, expectedHold = "blocked") {
 }
 
 const scenarios = [
-  handoff, interruption,
-  rejectedReadiness("blocked", "continue"), rejectedReadiness("blocked", "pause"),
-  rejectedReadiness("incomplete", "continue"), rejectedReadiness("incomplete", "stop", ""),
+  handoff, interruption, delayedStart,
+  rejectedStart("blocked", "continue"), rejectedStart("blocked", "pause"),
+  rejectedStart("incomplete", "continue"), rejectedStart("incomplete", "stop", ""),
+  rejectedStart("blocked", "continue", "blocked", true),
   scenario("approval and conflicting start", [{}, {}], { turns: "IR", used: 1 }, { conflict: true }),
   scenario("early approval", [{}, {}], { turns: "IR", used: 1 }, { limit: 20 }),
   scenario("large valid total", [{}, {}], { turns: "IR", used: 1 }, { limit: Number.MAX_SAFE_INTEGER }),

@@ -109,11 +109,11 @@ Load step recovery, dispute and delivery details only at their linked gates.
 Verify the attachment, [original base](references/base-verification.md), setup,
 brief and role settings. Start or recover the bundled
 [mstack-implementation](workflows/mstack-implementation.ts) through the
-[start procedure](references/orchestration.md#start-once). Perform the conditional
-[Linear transition](references/linear-start.md) immediately before the first
-implementation assignment, after read-only worker readiness. The workflow
-sequences work in this thread. Coordinate one writer at a time and a fresh
-independent reviewer per round.
+[start procedure](references/orchestration.md#start-once). Give the persistent
+implementer the full task on its first assignment, including entry checks
+before edits. Perform the conditional [Linear transition](references/linear-start.md)
+only on confirmed start of that implementation run. Coordinate one writer at
+a time and a fresh independent reviewer per round.
 
 Report progress and blockers here. Leave changes uncommitted for review by
 default. Carry existing conditional delivery authority to the installed `file-pr`

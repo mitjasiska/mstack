@@ -43,7 +43,7 @@ activation, delegation or cross-provider availability.
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. The 81
+Run `node --test tests/mstack-routing.mjs` from the repository root. The
 [routing cases](../../tests/mstack-routing.mjs)
 use the executor's [permission decisions](../../skills/development/execute-task/SKILL.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
@@ -55,8 +55,8 @@ They simulate handoff and launch, lost replies, destination checks, one start in
 thread, repeats, recovery and blocked paths. They invoke no model, T3 or
 Linear. The [workflow walkthroughs](linear-task-workflow.md#verification-cases)
 also traced verification of landed changes, explicit local and stacked bases,
-remote advancement and fallback, incomplete setup, read-only worker readiness
-before the status change, PR review and repair, and recovery of earlier
+remote advancement and fallback, incomplete setup, worker entry checks,
+confirmed starts, PR review and repair, and recovery of earlier
 main-thread tasks. These were static checks.
 
 | Simulated request or condition | Expected outcome |
@@ -184,8 +184,8 @@ worktree, Workflow and worker identities and counts.
 ### Creation to full implementation
 
 **Automated, offline.** Run
-`node --test --test-name-pattern='Startup helper' tests/mstack-routing.mjs`
-on Node.js 22+. These cases copy only `execute-task` outside the checkout
+`node --test --test-name-pattern='Startup' tests/mstack-routing.mjs`
+on Node.js 22+. The helper cases copy only `execute-task` outside the checkout
 and run its [CLI](../../skills/development/execute-task/scripts/startup.mjs)
 with a temporary home and real Git worktree. T3 and Linear observations
 are fixtures. They cover deterministic inputs, role overrides, invalid
@@ -207,42 +207,62 @@ repository or a similarly named local path block startup. In
 `mirror:git@github.com:fixture/website.git`, Git connects to `mirror`.
 The helper rejects that host before reading personal settings.
 
-**Inferred trace.** The trace case prints both schedules. Each batch returning
-control to the orchestrator counts as one round. Calls count separate tool
-invocations inside batches, including one for the helper. Internal Git
-subprocesses and the worker's own calls are outside this count. Both schedules
-use a clean pending issue, one comments read, no extra setup, immediate
-readiness success, one verified status update and a host able to chain
-dependent calls. The readiness dispatch yields to a completion wake.
+**Inferred trace.** The trace case compares DEV-246 at `38bcb24` with
+the new route. Each batch returning control to the orchestrator counts as
+one inferred round. Calls count separate tool invocations within batches,
+including one for the helper. Both paths use one comments read, a clean
+pending issue, no extra setup and a host able to chain dependent calls.
+The comparison ends at dispatch of the first **full** assignment.
 
-| Simulated stage | Before, rounds / calls | After, rounds / calls |
+| Simulated stage | DEV-246 rounds / calls | Direct assignment rounds / calls |
 | --- | --- | --- |
-| Destination reads, brief and settings | 1–5 / 17 | 1–2 / 15 |
-| Workflow start and show | 6 / 2 | 3 / 2 |
-| First step through read-only assignment | 7–9 / 9 | 4–5 / 7 |
-| Completion checks, assignment and settlement signals | 10–12 / 12 | 6–7 / 10 |
-| Next step, conditional transition and full assignment | 13–16 / 13 | 8–10 / 11 |
-| Total through first full assignment | 16 / 53 | 10 / 45 |
+| Destination reads, brief and settings | 1–2 / 15 | 1–2 / 15 |
+| Workflow start and show | 3 / 2 | 3 / 2 |
+| Readiness turn and dispatch | 4–5 / 7 | Removed |
+| Readiness wake, checks and signals | 6–7 / 10 | Removed |
+| Implementation turn including team states | 8 / 7 | 4 / 7 |
+| Refresh, status update and verification | 9 / 3 | After confirmed start |
+| Full assignment | 10 / 1 | 5 / 1 |
+| Total through full assignment | 10 / 45 | 5 / 25 |
 
-The baseline models separate intake, binding, host, settings script and
-brief reads plus one history reconstruction per turn. The revised path batches
-independent reads, chains the brief ID into the helper and uses incremental
-checks. The remaining boundaries allow judgment before effects, Workflow
-turns, readiness, settlement and the status change. They still incur model,
-network and scheduling delays. Approvals, interrupted work or host limits
-can add rounds. The trace does not measure provider requests.
+The four readiness batches and worker exchange disappear. The status
+change moves past the measurement boundary. Destination decisions, Workflow
+scheduling, current checks and dispatch still take time. Host batching
+limits, model generation, network delays, approvals and recovery can add
+waits. Queue time separates dispatch from actual execution. An immediate
+yield can delay confirmation until completion. The trace excludes worker
+calls, internal Git subprocesses and post-dispatch work. It measures
+neither elapsed time nor provider request counts.
 
-**Live observations.** DEV-246 reports a historical DEV-245 retry of 5 min
-58 s with 79 tool and command calls, 128 threads inspected and 24 s of
-read-only readiness. Earlier starts took 4 min 48 s and 5 min 37 s.
-Those counts cannot reconstruct provider requests or elapsed generation
-time. No comparable live trial was run. **Under two minutes remains unverified.**
-Use only a user-designated issue in an appropriate repository for live timing.
-Keep T3 version, model, effort, options and setup comparable. Record UTC
-timestamps for thread creation, Workflow start, readiness dispatch and
-completion, verified status and first full assignment. Report approval waits
-and recovery delays separately. Count calls and batches separately and
-label any inferred provider figures. Synthetic traces cannot establish a speedup.
+**Start evidence and recovery.** Offline fixtures exercise the
+[decision tables](../../skills/development/execute-task/references/linear-start.md)
+with exact and mismatched dispatches, late IDs, queueing, failure before
+execution, interrupted runs, excluded writes, concurrent changes and uncertain
+mutations. Read-only inspection of T3 0.1.18's bundled server showed that
+`ProviderTurnStartService` can set `running` and `startedAt` before invoking
+the provider. In the Codex adapter `reportedTurnModel` can fall back to
+thread settings. Even a turn with `promptDropped: true` can appear in
+`threadRun` with an `executedModel` and no proof of delivery.
+
+The regression cases leave that interrupted run unresolved with metadata
+alone and preserve status when separate evidence confirms the only attempt
+was dropped. An agent-authored reply before interruption confirms execution
+on the matched run. The fixtures cover T3's compact `agentReadItem` shape,
+which omits local visibility, same-thread source and completed status.
+They also accept local command results and reject inputs, host notices,
+empty content, synthetic or inherited items and other runs or threads.
+
+**Live observations.** DEV-247 reports 24–37 seconds for readiness alone
+across four earlier launches. No comparable live trial was designated for
+this revision. **The under-20-second goal is unmeasured and unverified.**
+For a live comparison use only user-designated issues in an appropriate
+repository. Keep T3 version, provider, model, effort, options and setup
+comparable. Record UTC timestamps for task thread creation, Workflow
+start, dispatch of the first full assignment, actual provider start,
+confirmation and verified status. Record any baseline readiness dispatch
+and completion, approval waits and recovery delays separately. Label
+observed bounds when exact timestamps are missing. Distinguish tool calls
+and inferred rounds from measured provider requests.
 
 ### Live comparison pending
 
@@ -263,9 +283,10 @@ task and the new-thread option, then repeat each start.
 Record T3 version, model, exact prompts, skill selection, questions and answers,
 tool calls, planner and owner identities and titles, worktree, branch, creation
 SHA, setup, visible diff, Workflow run and delegate IDs. Check for one run per
-task, read-only readiness before a tracked start write, one persistent
-implementer and a different independent reviewer each round. Report any host
-limitation and which grants were requested. A start after confirmation leaves
+task, one full assignment before a tracked start write, actual execution
+of that assignment, one persistent implementer and a different independent
+reviewer each round. Report any host limitation and which grants were
+requested. A start after confirmation leaves
 the confirmation-free path unverified.
 
 ## PR handoff
@@ -277,7 +298,7 @@ offer, revision changes and routes that skip the offer.
 The [Workflow grader](#workflow-validation)
 also checks that a blocked receipt after simulated draft delivery retains the
 Windows and personal inspection items, with one review used out of one and
-no finish step. All 56 scenarios passed on v0.1.18 with simulated replies.
+no finish step. The earlier 56-scenario suite passed on v0.1.18 with simulated replies.
 See [static cases](linear-task-workflow.md#resolve-pr-walkthroughs) for the
 cross-machine procedure. These checks do not run a Windows app or publish,
 modify or merge a real PR.
@@ -312,7 +333,7 @@ to a settled child gets its own task and completion wake.
 
 The [offline delegate cases](../../tests/mstack.mjs) keep simulated dispatches,
 edits, results and task-ID wakes outside the Workflow database. Effect's clock
-advanced four three-minute intervals each during readiness, implementation,
+advanced four three-minute intervals each during legacy readiness, implementation,
 review and correction. Each interval retained one named wait. The checkpoint,
 turns, delegate activity, accepted receipts and review count stayed unchanged.
 
@@ -325,15 +346,21 @@ turns, delegate activity, accepted receipts and review count stayed unchanged.
   Distinct assignment identities kept the valid result available. Four
   dispatches, two edits and five wakes produced four accepted receipts, two
   charged reviews and one finish turn.
-- A readiness result preceded a new assignment with a pending run ID.
+- A legacy readiness result preceded a new assignment with a pending run ID.
   Stale buffered IDs and a reused run at settlement failed to release it.
   The writer was interrupted after a partial edit. One recovery preserved
   the edit and held the run with two accepted receipts and zero reviews.
-- With no readiness dispatch, three empty IDs admitted only `blocked` or
-  `incomplete`. An invalid `ready` left the settlement signal available.
-  Restart and a same-key retry kept the hold and usage at 1/3. Resolving
-  the blocker alone could not override pause or stop. After release a new
-  readiness step bound the simulated worker and run before implementation.
+- The earlier rejection cases covered an undelivered readiness request.
+  The revised cases exercise both unsuffixed implementation and outstanding
+  legacy dispatches. Three empty IDs allow only `blocked` or `incomplete`
+  for implementation. After release the full assignment leads to review.
+  A separate queued case retains the original assignment and completed
+  result across restart while tracker verification is outstanding.
+
+For DEV-247 the local T3 0.1.18 runtime lacked the source grader. A temporary
+in-memory host exercised the definition with the six queued and rejection
+cases. They passed with simulated signals and waits. The real engine,
+journal replay and clock behavior of the revised suite remain unverified.
 
 The grader simulates the orchestrator, dispatch replies and wakes. Source
 inspection and static walkthroughs covered CLI signaling, immediate end-turn
@@ -460,8 +487,8 @@ was revoked and Workflows was restored to off.
 The test used T3 tools for messages and a read-only browser session to check
 the sidebar and conversation. The current task's Linear start was verified
 separately under the installed skills. Discovery through installation, a live
-start through the updated Linear adapter and its tracked worker readiness
-turn remain unverified.
+start through the updated Linear adapter and the new confirmed-start
+transition remain unverified.
 
 ### Earlier experiments
 

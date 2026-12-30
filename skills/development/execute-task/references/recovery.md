@@ -14,6 +14,24 @@ If ownership is uncertain, preserve work and escalate.
 For tracked direct work [verify the association](workspace.md#associate-existing-direct-work)
 against the original task before resuming.
 
+- **Older readiness assignment** — recover an existing `/readiness` request
+  under its exact key and original gates. It cannot start Linear or authorize
+  edits. On v3 settle verified readiness as `ready` with an empty snapshot
+  and evidence in `decision`. Use `blocked` or `incomplete` on failure.
+  Implementation remains due on the same child under the next step's key.
+  On v1/v2 recover readiness within the original step and use its unsuffixed
+  key for implementation. Honor holds and any prior status outcome. Never
+  create another readiness assignment, even if an old prompt suggests it.
+- **Implementation start** — recover the full request, its IDs, controls,
+  [actual start evidence and tracker outcome](linear-start.md) independently
+  of settlement. Honor `next` even after restart. For active work keep the
+  wake. On confirmed failure before start leave Linear unchanged. After
+  start preserve partial edits, the worker and current status. Report the
+  blocker and never roll back. For an uncertain start or unresolved write
+  keep the original wait or owed output, controls and result. Quiesce or
+  cancel as requested. Reconcile before advancing, then submit that same
+  result with the applicable control. A tracker repair alone never requires
+  another worker, assignment, edit or review.
 - **V3 dispatch or named assignment wait** — reconcile once on completion,
   interruption, restart or explicit recovery. A quiet thread alone needs no
   action. Compare the journal and `gate` before signalling. At `assign-<step>`,

@@ -69,17 +69,20 @@ consume the captured specification. The task orchestrator additionally owns the 
 including narrowly scoped identity, team, label, and status reads. A changed source is
 reconciled with active work and invalidates approval of the old specification.
 
-The start transition runs after workspace/base, active model, readiness and required
-setup checks. A pending tracked task first verifies the implementer's actual
-settings in a read-only assignment. The orchestrator then verifies the start
-transition immediately before sending work to that same implementer. New worktrees perform it in
-continuation, not before handoff. Direct tasks without a selected tracker skip it
-without looking up or creating issues. A direct task can explicitly select a Linear
-tracker while retaining its manually supplied specification. The executor carries
-tracking identity, user constraints, and the start outcome across continuation/resume.
-It verifies a team-specific Started target, preserves already Started issues, and
-reports terminal issues or failed/unverifiable updates before implementation. It
-does not mark Done; Linear's GitHub automation owns completion on merge.
+After permission, eligibility, ownership, worktree, role and setup checks,
+the orchestrator sends one full assignment. The worker verifies its actual
+settings, checkout and prerequisites within that run before editing. For
+eligible pending issues the owner resolves the team's start state before
+dispatch. It writes only on [confirmed implementation start](../../skills/development/execute-task/references/linear-start.md#confirm-the-implementation-run)
+at the first opportunity allowed by T3. This may be a completion wake.
+
+Refresh before writing and verify afterward. Preserve existing Started
+states, user exclusions and concurrent changes. On a lost reply or failed
+write, keep the same assignment and result while resolving the tracker
+outcome. Never roll back status after a worker failure. Carry identity,
+authority and recorded start evidence through recovery. Untracked direct
+tasks skip Linear entirely. Tracked direct work keeps its original brief.
+Linear's GitHub automation owns completion on merge.
 
 ## Single-task routing
 
@@ -231,7 +234,7 @@ Honor pause or stop before further effects. Load recovery, dispute and
 publication procedures only when applicable.
 
 Use [role titles](../../skills/development/execute-task/references/orchestration.md#delegate-titles)
-for new child threads only. The same `Implementer` handles readiness, implementation
+for new child threads only. The same `Implementer` handles implementation
 and corrections even when a follow-up has a new task ID. A fresh reviewer inspects
 the full change with the writer idle. Follow [validation handoffs](validation-handoffs.md)
 for focused checks, independent evidence assessment and reuse on resume.
@@ -268,7 +271,7 @@ separates dispatch from settlement. A task-specific native store entry keeps
 the owner, step, dispatch key, worker IDs, budget, decisions, open findings and
 pointers to T3 history and Git. The run journal holds accepted signals.
 Keep checkpoints out of the checkout.
-Readiness, initial work, follow-ups and reviews each wait for their own result.
+Initial work, follow-ups and reviews each wait for their own result.
 While a worker is active, yield to completion or user input without timed
 checks or progress messages. Verify identity, settlement and the current
 snapshot before advancing. Recover once from the same run and thread after
@@ -601,8 +604,8 @@ Walk through the relevant cases when changing the skills:
 | Resume while review runs or after a lost dispatch/continuation reply | Recover task/run IDs and outcome before retry; reuse live work and completion events rather than duplicating work. |
 | Initial, follow-up or review work spans several quiet intervals | No owed agent output, checks, reminders or pause. Answer questions and apply steering in the task thread. |
 | Dispatch reply missing at restart or immediate end-turn instruction | Reconcile the saved request and T3 history. Acknowledge the original IDs at the first opportunity. Preserve uncertain assignments. |
-| Readiness definitively rejected or interrupted before dispatch | Keep the readiness key and three empty IDs. Accept only `blocked` or `incomplete`. Preserve the owner, usage and any pause or stop. Retry required readiness under a new step only after release. |
-| Readiness succeeds | Keep implementation due on the same worker. Verify the start gate before the [implementation assignment](#implementer-startup-walkthrough). |
+| Implementation definitively rejected or interrupted before dispatch | Use the original key and three empty IDs. Accept only `blocked` or `incomplete`. Preserve the owner, usage and any pause or stop. |
+| Older readiness assignment still outstanding | Reconcile the original suffix and gates. Success keeps full implementation due on the same worker. Preserve any prior start outcome. Never issue new readiness work. |
 | Completion arrives before the wait, twice or alongside recovery | Deliver one matching receipt for the original gate. Advance once without repeating effects or charging another review. |
 | An old completion arrives before a follow-up is acknowledged | Match the task ID to its original dispatch. Even after an intervening review and restart, refuse prior task and run IDs under the new key. Keep waiting for the actual worker. |
 | Stale and valid results are buffered before the wait opens | Use stable IDs scoped to the gate and assignment. Discard stale mail and accept the matching result once. |
@@ -614,15 +617,20 @@ Walk through the relevant cases when changing the skills:
 | Direct instructions, a local document/research, or agreed conversation supplies an untracked task | Build the common specification and execution context; no Linear access or issue identifier is required. |
 | Untracked manual task mentions example or dependency issue IDs | Skip Linear lookup and mutation; preserve the direct task identity. |
 | A direct task explicitly selects a Linear issue for tracking | Keep the supplied specification; verify the selected issue and perform the same conditional start transition. |
-| Selected issue is in Backlog/Todo/Triage and startup checks pass | Main agent resolves the team's implementation-start state (normally In Progress), updates only status, and verifies Started before first implementation. |
-| Preflight, readiness, model activation, handoff or required setup fails before implementation | Preserve issue status; workspace creation or scheduling alone does not start the issue. |
-| New worktree continuation starts successfully | Verify startup prerequisites, then perform the pending start step; handoff remains the final tool call of the previous run. |
+| Selected issue is in Backlog/Todo/Triage and startup checks pass | Send the [full assignment](#implementer-startup-walkthrough). On confirmation of actual execution, refresh, update only status and verify Started once. |
+| Preflight, handoff, role or required setup fails before dispatch | Preserve issue status. Workspace creation or scheduling alone cannot start the issue. |
+| New worktree continuation starts successfully | Verify prerequisites before assignment. Handoff remains the final tool call of the previous run. |
+| Queued, starting, rejected or proven failed before execution | Keep status unchanged. Yield for queued or starting work. Settle confirmed failure with its actual IDs if dispatched. |
+| Running or terminal status with only a model, timestamps or host notices | Reconcile the exact task, child and dispatch run. Even a dropped prompt can have an `executedModel`. No polling, status write or duplicate assignment. |
+| A dropped prompt is confirmed as the only attempt | Preserve status. Report the failure before delivery. Reconcile conflicting evidence before acting. |
+| Local worker reply before interruption | Match the agent-authored text to the exact run, including when T3 omits local visibility. Confirm the start and check the pending transition once. |
+| Actual run starts and then crashes, fails entry checks or is interrupted | Report the blocker. Keep partial edits, the existing worker and observed status. No rollback. Reconcile delayed confirmation even on a failure wake. |
 | Selected issue is already In Progress, In Review, or Ready to Merge | Record the verified Started status without a write or regression. |
 | Selected issue is completed, canceled, duplicate, or archived | Preserve it and resolve reopening explicitly before implementation. |
 | User explicitly excludes Linear status writes during execution | Record the user-skipped start outcome and continue within that constraint. |
-| Start mapping is ambiguous, tools are unavailable, or update cannot be verified | Report the blocker before implementation unless the user directs otherwise; do not claim the transition succeeded. |
+| Start mapping is ambiguous or required access is missing before dispatch | Report the blocker. Preserve the binding and status. |
 | Resume/correction carries a verified start outcome | Retain it without repeating the write or downgrading a later status. |
-| Start mutation reply is lost or current status changes during the step | Reread before retry, preserve later/terminal states, and report only the observed outcome. |
+| Start mutation fails, its reply is lost or status changes | Reread the issue and reconcile the original attempt. Preserve concurrent changes, including another pending state. Keep the result and wait on uncertainty. Resolve tracking without redispatch. |
 | PR is opened, reviewed, or merged | Execution does not mark Done or configure merge automation; completion remains with Linear's GitHub integration. |
 | Generic executor is asked to implement an issue with only its URL | Use the Linear adapter with the selected route's intake timing or report the missing dependency. |
 | Local/uncommitted task sources are outside the new worktree | Capture essential source content and provenance in the full handoff brief or short launch message. |
@@ -657,48 +665,35 @@ Walk through the relevant cases when changing the skills:
 
 ### Implementer startup walkthrough
 
-**Before** — in the TAU-58 test suite audit, readiness inventoried fixtures,
-18 lockfiles and 74 cached package versions. The role line and a long
-implementation preamble appeared more than once. The cause is unknown.
+Walk through a pending Linear issue in a verified worktree. This example
+illustrates the [assignment rules](../../skills/development/execute-task/references/orchestration.md#one-operation-per-turn)
+using placeholders. No issue or operation is authorized by the example.
 
-**After** — walk through a pending Linear start with the same `Implementer`.
-These example messages use placeholders for the actual inputs. They illustrate
-the [assignment rules](../../skills/development/execute-task/references/orchestration.md#one-operation-per-turn)
-without running TAU-58 or measuring context savings.
+> Implement the TAU-58 test suite audit as Implementer under `<executor>`
+> with `<provider, model, options>`. Before editing, verify this run, your
+> role, `<repository, root, branch, base, HEAD, status>` and prerequisites
+> against `<setup requirements and evidence>`. Follow `<full specification,
+> sources and constraints>` and run `<required checks>`.
 
-1. **Read-only readiness**
-
-   > TAU-58 test suite audit. Read-only Implementer readiness under `<executor>` with
-   > `<provider, model, options>`. Verify `<repository, root, branch, base>`,
-   > HEAD, status, role eligibility and `<required setup>`. Return brief
-   > evidence or blockers only.
-
-   The worker checks the actual run against T3 settings and verifies base
-   ancestry. If setup requires one cached dependency, check just that package.
-   Leave the wider inventory and audit for implementation. A failed prerequisite
-   stops the start before a status change or edits.
-
-   After readiness succeeds, the orchestrator verifies the run and unchanged
-   settings, then performs and records the [conditional Linear transition](../../skills/development/execute-task/references/linear-start.md)
-   immediately before sending work to the same worker.
-
-2. **Implementation**
-
-   > Perform the TAU-58 audit with `<provider, model, options>`. Verify this
-   > run and compare the checkout with readiness before editing. Follow
-   > `<full specification, sources and constraints>` and run `<required checks>`.
-
-   The worker reuses current instructions, checks the new run and compares
-   Git state with readiness. It now investigates fixtures, lockfiles and
-   packages as needed and runs the required checks. The orchestrator keeps
-   the readiness report and dispatch history and arranges fresh independent review.
+1. The worker checks its actual run against T3 settings, verifies base
+   ancestry and reconciles the checkout. It reuses applicable setup evidence
+   and checks missing prerequisites. It can then investigate the fixtures,
+   lockfiles and package versions needed for the audit in that same run.
+2. The orchestrator follows delegate `next`. When permitted, it checks for
+   a nonempty worker reply or completed command with output on that
+   assignment's child run. A previous run on the same child cannot qualify.
+   It reconciles any pending start and performs
+   the [conditional transition](../../skills/development/execute-task/references/linear-start.md)
+   once. An immediate yield can defer this to the completion wake.
+3. After the writer is idle, verify its result and snapshot. A successful
+   implementation proceeds directly to fresh independent review.
 
 | Variation | Expected outcome |
 | --- | --- |
-| Settings differ from the assignment | Hold the start if detected before transition. If the new run differs, stop before edits and preserve the recorded start. |
+| Settings differ from the assignment | Stop before edits and report the mismatch. Preserve the recorded start. |
 | HEAD or Git status changed | Inspect the difference, preserve existing work and recheck affected prerequisites. Stop before edits if the checkout cannot be reconciled. |
 | Context is missing or stale | Recover the affected instructions or evidence from the installed skill, repository or owner. Stop if the gap remains. A past read alone is insufficient. |
-| Untracked task, verified start or user-skipped status change | Skip the readiness assignment. Send one self-contained implementation assignment with the role and executor, task, settings, checkout, setup, full specification, constraints and validation. Keep all required entry checks. |
+| Untracked task, verified start or user-skipped status change | Send the same self-contained assignment with entry checks. Skip the status write. Untracked tasks skip all Linear reads. |
 
 ### Authoring ownership walkthroughs
 

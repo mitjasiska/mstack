@@ -21,13 +21,9 @@ history and check HEAD and Git status. Use the shared worktree. If the delegate
 lacks a T3 attachment, verify Git against the owner's evidence and skip handoff.
 On an unresolved gap or mismatch, preserve work, report it to the owner and stop.
 
-**Read-only readiness (Implementer)** — verify role eligibility and mandatory
-setup. Batch independent reads. Reuse the owner's current setup evidence,
-checking only missing, changed or independently required prerequisites.
-The owner's startup helper never replaces your run and Git checks. Leave
-the helper, personal settings and tracker with the owner. Defer inventories,
-investigation and validation unless a specific startup requirement needs them.
-Return brief evidence or blockers and stop here without edits.
+**Existing read-only assignment from an older start** — verify role eligibility
+and mandatory setup. Return brief evidence or blockers and stop without
+investigation, validation or edits beyond those checks. Await the full task.
 
 **Implementation and review** — read the supplied specification and its
 authoritative sources, including any direct instructions, documents, research,
@@ -74,11 +70,13 @@ Acknowledge steering and report what took effect. Preserve partial work when
 asked to pause. On follow-up reconcile the assigned operation with previous
 edits before making another change.
 
-Before editing, compare the checkout with readiness and reconcile changes.
-If readiness was skipped, verify role eligibility and mandatory setup now.
-Check prerequisites before dependent changes, reusing current setup evidence
-and rechecking affected items. Inspect the current diff and preserve existing,
-unrelated and concurrent work.
+Do the shared entry checks within the full assignment. Before editing, verify
+role eligibility, mandatory setup and prerequisites. Batch independent reads.
+Reuse current setup evidence, checking missing, changed or independently
+required items. The owner's startup helper never replaces your run and Git
+checks. Compare HEAD, status and diff with the assigned checkout. Reconcile
+changes and preserve existing, unrelated and concurrent work. Stop on a gap
+and report it with any partial progress. Leave Linear to the owner.
 
 Implement within the acceptance boundary and target architecture. Update relevant
 product/development documentation. Run required checks and the smallest

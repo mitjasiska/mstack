@@ -60,7 +60,7 @@ a prompt argument. Include the following.
   and continue through [start once](orchestration.md#start-once).
   The workflow owns sequencing here.
   Once attached, skip both creation tools. Only the orchestrator performs
-  the conditional Linear start after readiness, just before first implementation.
+  the conditional Linear start on confirmed implementation execution.
 
 ## At the destination
 
@@ -94,8 +94,8 @@ Resolve [execution readiness](orchestration.md#execution-readiness), record
 the complete brief and settings in task-thread history and use that message
 ID for [start once](orchestration.md#start-once). A short message alone cannot
 serve as the Workflow brief. Report blockers here and stop before dependent
-actions. Keep the [Linear transition](linear-start.md) after read-only worker
-readiness and immediately before first implementation.
+actions. Send one full implementation assignment and follow the
+[Linear transition](linear-start.md) on confirmed start of that run.
 
 ## Recovery
 

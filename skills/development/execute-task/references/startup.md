@@ -6,11 +6,11 @@ scan the project here. On interruption, a prior settings lookup, a competing
 claim or uncertain effects, use [continuation recovery](continuation.md#recovery).
 Honor pause and stop immediately.
 
-For a clean pending start where the readiness dispatch ends the turn,
-use this batch order where supported. Overlap
-independent reads, chain dependencies and split at decisions the host
-cannot enforce. Recheck authority before each effect. Preserve an existing
-Started status. Honor delegate `next` and the [v3 handoff](orchestration.md#v3-handoff),
+For a clean launch through the first full assignment, use this batch order
+where supported. Overlap independent reads, chain dependencies and split
+at decisions the host cannot enforce. Recheck authority before each effect.
+Preserve an existing Started status. Honor delegate `next` and the
+[v3 handoff](orchestration.md#v3-handoff),
 including immediate results and earlier assignment signals when possible.
 
 | Batch | Calls | Start |
@@ -18,19 +18,15 @@ including immediate results and earlier assignment signals when possible.
 | Gather | skill + repository + issue + comments + planner + configure + thread + attachment + base + capabilities + registration + prefix + subject | both |
 | Prepare | brief ID → helper | both |
 | Workflow | start → show | both |
-| Readiness turn | current checks | pending |
-| Dispatch | readiness | pending |
-| Completion wake | current checks + child result + child settings | pending |
-| Verified result | assign → settle | pending |
 | Implementation turn | current checks + team states | pending |
-| Pending start | refresh → update → verify | pending |
 | Implementation turn | current checks | user-skipped |
 | Implementer | full assignment | both |
 
 Use the [current checks](orchestration.md#one-operation-per-turn) on every
-turn. Send only missing signals. For `user-skipped`, retain the status
-restriction, skip the readiness cycle and transition, and send a self-contained
-implementation assignment with all entry checks.
+turn. Send only missing signals. For `pending`, resolve the team mapping and
+record the eligible status before dispatch. For `user-skipped`, retain the
+restriction and skip the transition. Both get the same full assignment
+with entry checks before edits.
 
 ## Gather once
 
@@ -98,7 +94,7 @@ It cannot grant permission or start work. Treat missing output as uncertain.
   Never repeat a completed or uncertain lookup or replace the helper with a script.
 
 Reuse the brief, checkpoint and settled receipts on [subsequent turns](orchestration.md#one-operation-per-turn).
-For a pending start, keep read-only readiness separate from full implementation.
 Only the owner performs the [conditional Linear transition](linear-start.md)
-immediately before sending work to the same implementer. Keep the existing
-review budget and a fresh independent reviewer each round.
+on confirmed start of that dispatch, at the first opportunity allowed by
+`next`. Keep the existing review budget and a fresh independent reviewer
+each round.

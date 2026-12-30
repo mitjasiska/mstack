@@ -54,10 +54,10 @@ work before dispatching another pass.
 
 Follow `execute-task` with that brief, original request and context. It recovers
 the owner by project and UUID across refreshes and repeated starts. It owns
-moving the selected issue to In Progress immediately before first implementation,
-after its startup checks, under its bundled Linear start contract. Pass any user
-status constraint and retain the start outcome on resume; fetching an issue alone
-does not change its status. Source specification refreshes belong here; the executor
-and reviewer consume the snapshot, with only the orchestrator performing the conditional
-status reads/write. Other Linear writes, commits, pushes, and PR publication retain
-their separate authorization requirements.
+moving the selected issue to In Progress once on confirmed start of the full
+implementation run. Intake and a queued assignment leave status unchanged.
+Pass any user status constraint and retain start evidence and unresolved
+outcomes on resume. A worker failure never rolls back status. Refresh the
+source specification here. Workers use the snapshot. Only the orchestrator
+performs the conditional status reads and write. Other Linear writes, commits,
+pushes, and PR publication retain their separate authorization requirements.
