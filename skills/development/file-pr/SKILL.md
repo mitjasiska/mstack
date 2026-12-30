@@ -219,5 +219,7 @@ Stop after publication/verification. PR creation does not authorize merging,
 monitoring, Linear updates, labels/assignments, or follow-up comments. Continue
 those operations only when separately requested. Report current CI status
 without waiting for it. For a separately requested merge, hand the PR identity,
-published content/base, applicable validation/review evidence, and existing authority
-to installed `merge-pr`; publication alone does not trigger that workflow.
+published head repository/ref/SHA, base, applicable validation/review evidence
+and existing authority to installed `merge-pr`. Pass known local task ownership,
+checkout and retention constraints privately. Publication alone authorizes
+neither merge nor cleanup.
