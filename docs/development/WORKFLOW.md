@@ -273,24 +273,6 @@ remains to check. To verify the merge, it checks that GitHub shows #82
 merged into `main` and that the fetched branch contains the landed change.
 For tracked work, Linear's GitHub automation owns the move to Done.
 
-### What happens to the local branch
-
-After verifying your requested merge, including on return from the queue,
-the agent automatically cleans up the completed task on this machine when
-safe. Say “Merge #82 and keep my worktree and branch” to retain them.
-Assessment, a pending queue entry or an unverified merge leaves them alone.
-
-Suppose GitHub squashes #82 into commit `S` and deletes the remote branch.
-The agent verifies `S` on `main`, then looks for the original PR head `H`
-locally. It can remove a clean, idle worktree dedicated to #82, its unused
-branch still at `H` and the matching local tracking ref once it confirms
-the remote branch is gone. It never deletes a branch on GitHub.
-
-If you're still running the Windows build, a T3 thread has the checkout,
-or the branch has a new commit, the agent preserves your work. You'll see
-the verified merge and a separate account of what was removed or kept and
-why. Repeating the request checks what remains without merging again.
-
 ### If you ask to merge while a check is open
 
 Suppose your display check is already on #82 but the agent's Windows import

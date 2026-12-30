@@ -377,23 +377,6 @@ forge merge record, trustworthy landed commit/range, and fetched target containm
 including squash/rebase without original-head ancestry. An external merge with a
 known required failure is reported with that discrepancy.
 
-### Local cleanup after verified integration
-
-Only `merge-pr` performs [local cleanup](../../skills/development/merge-pr/references/local-cleanup.md)
-as part of an authorized, verified merge, including on queue recovery.
-Publication and resolution pass the head repository, ref and SHA plus any
-known local ownership and retention constraints privately. Missing local
-evidence affects cleanup alone. Respect a request to keep local work.
-
-Prove containment with the landed result. Identify the disposable task
-with the **original** merged PR head and its history, including for squash
-and rebase. Recheck ownership, protection, checkout use, files and exact
-tips immediately before each action. Preserve T3 attachments and use the
-owning host's supported lifecycle. Remove the safe linked worktree first,
-then its unused branch, then only its matching stale local tracking ref
-after confirming the remote branch is gone. Leave remote deletion to the
-forge. Verify and report each outcome separately from integration.
-
 ## Resolve an existing PR
 
 [resolve-pr](../../skills/development/resolve-pr/SKILL.md) and `merge-pr` share
@@ -822,19 +805,6 @@ authorize no live merge, CI rerun or task launch.
 | Lost merge response or already-merged PR on resume | Reobserve the existing operation/PR and target before retry; verify a completed result without another merge. Persist the caller's outcome once. |
 | Merge authority is absent or assessment-only was requested | Prepare the concrete PR/head/base/method and evidence proposal before asking only for missing authority. Existing authorization survives continuation; assessment-only performs no mutation. |
 | Pause/stop after queue submission | Prevent further submissions and remove owned watches on handback, preserving evidence/work. Report the in-flight operation and reobserve it on resume; a pause does not roll it back. |
-
-### Local cleanup walkthroughs
-
-| Scenario | Required trace and evidence |
-| --- | --- |
-| Assessment of a merged PR, pending gates, queue acceptance, failed merge, failed integration proof or request to keep the checkout | Preserve all local resources. Missing cleanup evidence never changes readiness or the merge result. |
-| Authorized queued squash or rebase verified on resume | Recover the selected PR and source H. Prove the landed commit or range in the fetched target. Remove only the idle, clean, exclusively owned linked worktree and unused branch at H without another prompt. |
-| Fork, same branch name in another clone, protected base or branch reused at H | Verify the actual source mapping and task history. Preserve unrelated, protected, reused or uncertain resources even when GitHub deleted the original branch. |
-| Main, current, locked, shared or attached checkout, running inspection app or unavailable host removal | Preserve the checkout and branch. An idle T3 thread still needs its checkout. |
-| Staged, unstaged, ignored or untracked file, unpublished commit or branch advances after inspection | Stop at the fresh check or expected-value guard. Report what remains, including a branch left after worktree removal. |
-| Clean task at H with an unpublished commit held only by `refs/worktree/private-backup` and no reflog | Inspect private refs inside the candidate immediately before removal. Preserve the checkout and branch on any private ref, warning or incomplete read, even when the main checkout sees nothing. |
-| Remote branch exists, lookup fails or tracking ref changes | Keep that tracking ref. Only confirmed absence permits guarded deletion of the exact matching local ref. No remote deletion or bulk prune. |
-| Lost removal response, partial cleanup or repeat after completion | Reverify integration and inspect each resource. Continue only for proven leftovers, report absences and failures separately and never submit another merge. |
 
 Structural checks and static walkthroughs do not prove installed discovery, setup
 completion, model activation, reviewer lifecycle, Linear mutations, automatic
