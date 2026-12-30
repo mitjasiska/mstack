@@ -9,7 +9,7 @@ review limits.
 ## Role models
 
 Run `node --test tests/mstack-routing.mjs tests/mstack-models.mjs` from the
-repository root. All 85 cases passed on Node 24.21.0. The 13
+repository root. All 94 cases passed on Node 24.21.0. The 13
 [settings checks](../../tests/mstack-models.mjs) use the
 [selection tables](../../skills/development/execute-task/references/models.md)
 and README examples for [models](../../README.md#choose-role-models) and
@@ -43,8 +43,8 @@ activation, delegation or cross-provider availability.
 
 ### Offline results
 
-Run `node --test tests/mstack-routing.mjs` from the repository root. The 64
-[startup cases](../../tests/mstack-routing.mjs) passed on Node 24.21.0. They
+Run `node --test tests/mstack-routing.mjs` from the repository root. The 81
+[routing cases](../../tests/mstack-routing.mjs)
 use the executor's [permission decisions](../../skills/development/execute-task/SKILL.md#preflight) and
 [routing table and tool arguments](../../skills/development/execute-task/references/workspace.md).
 Fixtures supply interpreted intent and host requirements. They also use
@@ -140,7 +140,7 @@ observed check. The trace cannot separate generation, provider latency and
 other overhead or recover every individual wait.
 
 **Revised offline path.** The [routing fixture](../../tests/mstack-routing.mjs)
-counts 17,862 UTF-8 bytes for the two skill entries and launch guide.
+counts 18,803 UTF-8 bytes for the two skill entries and launch guide.
 The planner skips full intake, general workspace routing, continuation and
 orchestration documents on an ordinary start. The common permission decision
 lives in the executor entry. The synthetic message is 873 characters with
@@ -180,6 +180,69 @@ progress messages as endpoints. Count overlapping waits once, separate
 approvals and gaps, and compare with 36.865 s, explaining differences and
 uncertainty. On repeats, contention or lost replies check owner, base,
 worktree, Workflow and worker identities and counts.
+
+### Creation to full implementation
+
+**Automated, offline.** Run
+`node --test --test-name-pattern='Startup helper' tests/mstack-routing.mjs`
+on Node.js 22+. These cases copy only `execute-task` outside the checkout
+and run its [CLI](../../skills/development/execute-task/scripts/startup.mjs)
+with a temporary home and real Git worktree. T3 and Linear observations
+are fixtures. They cover deterministic inputs, role overrides, invalid
+and duplicate settings, fractional limits that round to integers, setup,
+changed evidence, interruptions and ownership.
+
+The helper receives the planner's intent and launch message from the
+guide's JSON templates without changing either record. A
+`user-skipped` launch retains the restriction through full assignment with
+no readiness dispatch or Linear update. A preparing receipt without a run ID
+requires evidence of the original running turn. Replacement runs, pending
+requests, questions or background work require recovery before the settings
+lookup. A pinned local SHA works with only an `upstream` remote. That remote
+cannot establish a requested `origin/main` base. A local branch named
+`refs/remotes/origin/main` at the right SHA also fails when the required
+remote-tracking ref is missing. Git URL rewrites to HTTPS or SSH with or
+without a username pass for the same repository. Redirects to a different
+repository or a similarly named local path block startup. In
+`mirror:git@github.com:fixture/website.git`, Git connects to `mirror`.
+The helper rejects that host before reading personal settings.
+
+**Inferred trace.** The trace case prints both schedules. Each batch returning
+control to the orchestrator counts as one round. Calls count separate tool
+invocations inside batches, including one for the helper. Internal Git
+subprocesses and the worker's own calls are outside this count. Both schedules
+use a clean pending issue, one comments read, no extra setup, immediate
+readiness success, one verified status update and a host able to chain
+dependent calls. The readiness dispatch yields to a completion wake.
+
+| Simulated stage | Before, rounds / calls | After, rounds / calls |
+| --- | --- | --- |
+| Destination reads, brief and settings | 1–5 / 17 | 1–2 / 15 |
+| Workflow start and show | 6 / 2 | 3 / 2 |
+| First step through read-only assignment | 7–9 / 9 | 4–5 / 7 |
+| Completion checks, assignment and settlement signals | 10–12 / 12 | 6–7 / 10 |
+| Next step, conditional transition and full assignment | 13–16 / 13 | 8–10 / 11 |
+| Total through first full assignment | 16 / 53 | 10 / 45 |
+
+The baseline models separate intake, binding, host, settings script and
+brief reads plus one history reconstruction per turn. The revised path batches
+independent reads, chains the brief ID into the helper and uses incremental
+checks. The remaining boundaries allow judgment before effects, Workflow
+turns, readiness, settlement and the status change. They still incur model,
+network and scheduling delays. Approvals, interrupted work or host limits
+can add rounds. The trace does not measure provider requests.
+
+**Live observations.** DEV-246 reports a historical DEV-245 retry of 5 min
+58 s with 79 tool and command calls, 128 threads inspected and 24 s of
+read-only readiness. Earlier starts took 4 min 48 s and 5 min 37 s.
+Those counts cannot reconstruct provider requests or elapsed generation
+time. No comparable live trial was run. **Under two minutes remains unverified.**
+Use only a user-designated issue in an appropriate repository for live timing.
+Keep T3 version, model, effort, options and setup comparable. Record UTC
+timestamps for thread creation, Workflow start, readiness dispatch and
+completion, verified status and first full assignment. Report approval waits
+and recovery delays separately. Count calls and batches separately and
+label any inferred provider figures. Synthetic traces cannot establish a speedup.
 
 ### Live comparison pending
 

@@ -85,6 +85,9 @@ and permission to delegate in the task worktree. Find the
 [Workflow definition](skills/development/execute-task/workflows/mstack-implementation.ts)
 at `workflows/mstack-implementation.ts` inside the installed `execute-task` folder.
 An authorized operator must also register it on the server.
+Keep Node.js 22 or later available in the destination for the bundled
+[Linear startup check](skills/development/execute-task/references/startup.md).
+It needs no packages or separate installation.
 
 1. Inspect existing runs, enabled state, definition names and versions. Preserve
    existing definitions and unfinished runs. Enable **Settings → Labs → Workflows**

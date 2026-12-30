@@ -179,6 +179,23 @@ identity and eligibility. Resolve [execution readiness](../../skills/development
 and record the complete brief before starting once. Report any blocker in this
 thread. Resume an attached task there and preserve unrelated changes.
 
+### First turn after a Linear launch
+
+Follow [destination startup](../../skills/development/execute-task/references/startup.md).
+Batch independent reads of the launch record, repository rules, full issue,
+T3 binding, current settings, registration, task prefix and subject. Reuse
+the planner's verified facts. Only the owner judges scope, grants, necessary
+startup checks and exceptions. Defer investigation and validation to implementation.
+
+Run the [bundled Node.js helper](../../skills/development/execute-task/scripts/startup.mjs)
+once in the new worktree. It checks the supplied evidence, reads Git and the
+registered definition and handles the owner's single personal settings lookup.
+It makes no model calls, writes or dispatches. Only `ready` provides candidate
+Workflow inputs. Complete the durable brief, verify every remaining gate
+and check for newer instructions or effects before starting. On `recover`
+reconcile the original attempt. On `blocked` report the gap. Keep all state
+in the existing history and native checkpoint.
+
 ## Role models
 
 Follow the [executor's role contract](../../skills/development/execute-task/references/models.md)
@@ -208,6 +225,10 @@ intake. Reuse each while complete and current in context. After context loss
 or a change, [restore the affected instructions](../../skills/development/execute-task/references/orchestration.md#one-operation-per-turn)
 before acting or stop safely. Every step still checks the brief, latest user
 directions, task and worktree ownership, active step, Git and prior effects.
+Batch incremental reads with tracker changes and active settings. Reuse
+the current brief, checkpoint and settled receipts and refresh changed facts.
+Honor pause or stop before further effects. Load recovery, dispute and
+publication procedures only when applicable.
 
 Use [role titles](../../skills/development/execute-task/references/orchestration.md#delegate-titles)
 for new child threads only. The same `Implementer` handles readiness, implementation
@@ -460,6 +481,9 @@ Walk through the relevant cases when changing the skills:
 | Tracker becomes manual, terminal or archived after launch, or the full specification is unavailable | Preserve the binding and status. Report the blocker there, without Workflow start or delegate dispatch. |
 | Explicit new thread with local drafts or agreed conversation | Preserve essential unavailable decisions, provenance and explicit conditions. Read recoverable sources there. With tracking alone keep the supplied direct specification. |
 | Fresh Linear issue in Backlog, explicit new thread | Overlap one metadata read with Git and T3 inputs. Where supported, validate the branch, write the attempt, read the prefix once and conditionally launch in the next batch. Skip general thread listing and a second owner pass. Preserve status and return the link at acknowledgment. |
+| Clean Linear destination | One read-only helper call prepares the bound input and role record. Reuse current evidence on each turn. No project scan, generated validator or second settings lookup. |
+| Missing or changed evidence, interrupted start, rival intent or existing checkpoint | Suppress new startup. Refresh affected facts or recover the original owner, work, controls and budget. A repeated call cannot authorize a duplicate. |
+| Repository startup check required | Verify just that prerequisite before dependent work. A failure holds startup. Defer other tests and inventories to the full implementation assignment. |
 | Conditional batching unavailable or readback incomplete | Separate calls as needed. A failed operation, truncated output, unexpected entry, altered value or mismatched key cannot trigger automatic dispatch. Reconcile from preserved evidence. |
 | Started issue, including In Review | Return the verified owner or locate existing work and hold on unresolved ownership. Never create from a missing lookup. |
 | Existing issue worktree or local or remote branch with an older slug | Resolve the association first. Reuse the verified owner or preserve the conflict. Distinguish a different issue with a similar identifier. |

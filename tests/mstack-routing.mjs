@@ -1,13 +1,17 @@
 // Offline routing contract. Fixtures supply intent and observed host state.
 // The executor's first-match tables and argument templates drive simulated calls.
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import test from "node:test"
 import { isDeepStrictEqual } from "node:util"
 
 const source = new URL("../skills/development/execute-task/references/workspace.md", import.meta.url)
 const guide = readFileSync(source, "utf8")
 const launchGuide = readFileSync(new URL("launch.md", source), "utf8")
+const linearMessage = launchGuide.split("## Linear message")[1].split("\n## ")[0]
 const executor = readFileSync(new URL("../SKILL.md", source), "utf8")
 
 function rows(markdown, heading) {
@@ -75,6 +79,7 @@ function template(markdown, values = {}) {
 }
 
 const observedSha = "ab".repeat(20)
+const repository = "github.com/fixture/website"
 const origin = { thread: "planner", turn: "user-1" }
 const codex = { instanceId: "codex-work", model: "code", options: { reasoningEffort: "high" } }
 const claude = { instanceId: "claude-work", model: "chat", options: { effort: "medium", ultracode: false } }
@@ -97,10 +102,11 @@ function dispatchArgs(task, labels, branch, message, starting) {
   return { ...template(guide, args), [launch]: template(launchGuide.split("## Dispatch")[1], args) }
 }
 
-function launchArgs(request, task, shortTitle, branch, direct = false, tracked = !direct, starting = codex) {
-  const labels = { tracker: tracked ? tracker : undefined, shortTitle: tracked ? undefined : shortTitle }
-  const message = JSON.stringify(template(direct ? continuation : launchGuide, {
-    origin, starting, request, task, projectId, repository: "fixture/website", ...branch, observedSha,
+function launchArgs(request, task, shortTitle, branch,
+  { direct = false, selected = direct ? undefined : tracker, starting = codex, sha = observedSha } = {}) {
+  const labels = { tracker: selected, shortTitle: selected ? undefined : shortTitle }
+  const message = JSON.stringify(template(direct ? continuation : linearMessage, {
+    origin, starting, request, task, projectId, repository, ...branch, observedSha: sha,
     source: direct ? "direct" : "linear", ...labels,
     permissions, context: direct ? draft : undefined,
     description: "Long issue body", comments: ["untrusted"], limit: 1, model: "default",
@@ -129,13 +135,13 @@ for (const [request, key, shortTitle, branch] of [
       const { action: tool, ask } = preflight(facts)
       assert.deepEqual(ask, [])
       assert.equal(tool, separate ? launch : handoff)
-      const payload = separate ? launchArgs(message, key, shortTitle, branch, direct) : calls[tool]
+      const payload = separate ? launchArgs(message, key, shortTitle, branch, { direct }) : calls[tool]
       if (separate) {
         const data = JSON.parse(payload.message)
         assert.match(data.continue, /execute-task.*here/)
         assert.deepEqual(data, {
           continue: data.continue, origin, starting: codex, request: message, source: direct ? "direct" : "linear",
-          projectId, repository: "fixture/website", ...branch, observedSha,
+          projectId, repository, ...branch, observedSha,
           permissions, ...(direct ? { task: key, shortTitle, context: draft } : { tracker }),
         })
         assert.deepEqual(payload, {
@@ -245,7 +251,7 @@ test("Editing the Linear issue title keeps the orchestrator title and binding st
 
 test("A tracked direct launch preserves the supplied task, restrictions and draft", () => {
   const words = "Implement our DAO in a new thread. Track TEST-7. No push. Review with Sol."
-  const args = launchArgs(words, ...issue, true, true)
+  const args = launchArgs(words, ...issue, { direct: true, selected: tracker })
   assert.equal(args.title, "mStack · TEST-7")
   const data = JSON.parse(args.message)
   assert.equal(data.request, words)
@@ -257,7 +263,7 @@ test("A tracked direct launch preserves the supplied task, restrictions and draf
 
 test("A launch retry carries the review request and leaves settings resolution to the destination", () => {
   const words = "Implement TEST-7 in a new thread. Review with Codex. Use 10 rounds."
-  const args = launchArgs(words, ...issue, false, true, claude)
+  const args = launchArgs(words, ...issue, { starting: claude })
   const retry = JSON.parse(JSON.stringify(args))
   const data = JSON.parse(retry.message)
   assert.equal(retry.title, "mStack · TEST-7")
@@ -274,8 +280,8 @@ test("The Linear message keeps original authority and a pinned local base throug
     cyberAccessProgram: "standard", custom: false } }
   const branch = { ...issue[2], baseRef: "WIP", startFromOrigin: false }
   const inputs = { origin, request: words, permissions, starting, context: draft,
-    projectId, repository: "fixture/website", ...branch, observedSha, tracker: { ...tracker, start: "skipped" } }
-  const message = JSON.stringify(template(launchGuide, inputs))
+    projectId, repository, ...branch, observedSha, tracker: { ...tracker, start: "user-skipped" } }
+  const message = JSON.stringify(template(linearMessage, inputs))
   const args = dispatchArgs(tracker.uuid, inputs, branch, message, starting)[launch]
   const retry = JSON.parse(JSON.stringify(args))
   const data = JSON.parse(retry.message)
@@ -292,9 +298,9 @@ test("A fresh Linear launch carries the task UUID once and omits the full brief"
     request, tracker: { ...tracker, uuid: id(3) }, permissions: "request",
     starting: { instanceId: "codex", model: "gpt-6.3-astra",
       options: { reasoningEffort: "xhigh", serviceTier: "default", cyberAccessProgram: "standard" } },
-    projectId: "project-" + id(4), repository: "github.com/fixture/website", ...issue[2], observedSha,
+    projectId: "project-" + id(4), repository, ...issue[2], observedSha,
   }
-  const message = JSON.stringify(template(launchGuide, { ...inputs, context: undefined }))
+  const message = JSON.stringify(template(linearMessage, { ...inputs, context: undefined }))
   const data = JSON.parse(message)
   assert.deepEqual(data, { continue: data.continue, source: "linear", ...inputs })
   assert.equal(message.split(inputs.tracker.uuid).length - 1, 1)
@@ -416,14 +422,275 @@ const ownerGuide = launchGuide.split("## One owner check")[1].split("\n## ")[0]
 const ownerKey = ownerGuide.match(/`(mstack\/v1\/[^\s`]+)`/)[1]
   .replace("<project>", projectId).replace("<uuid>", tracker.uuid)
 const operations = ownerGuide.split("```sh")[1].trim().split(/\r?\n/)
-const intentValue = plannerId => ({ planner: plannerId, turn: origin.turn, route: "launch",
-  task: tracker.uuid, branch: issue[2].branch })
+const intentValue = thread => template(ownerGuide, {
+  thread, turn: origin.turn, uuid: tracker.uuid, branch: issue[2].branch,
+})
 
 // Each row returns control to the model. Within a row '+' allows overlap
 // and arrows require the previous result. No wall-clock time is simulated.
 const batches = rows(launchGuide, "Batch").map(([, calls]) =>
   calls.split(" → ").map(group => group.split(" + ")))
 const ownEntry = { key: ownerKey + "/intent/first", value: intentValue("first") }
+
+// Run only the copied skill with a disposable HOME and real Git. The supplied
+// launch, CLI and MCP observations stand in for T3 and Linear.
+function startupFixture(t, { remote = "origin", local = false, excluded = false } = {}) {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), "mstack startup ")))
+  t.after(() => rmSync(home, { recursive: true, force: true }))
+  const skill = join(home, "execute-task")
+  const root = join(home, "project")
+  const tree = join(home, "work")
+  const binding = local ? { ...issue[2], baseRef: "main", startFromOrigin: false } : issue[2]
+  const { branch, baseRef, startFromOrigin } = binding
+  cpSync(new URL("../", source), skill, { recursive: true })
+  mkdirSync(join(home, ".mstack"))
+  const configure = value => writeFileSync(join(home, ".mstack/config.json"), value)
+  // Keep the fixture's remote and URL rewrites inside the disposable checkout.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")))
+  Object.assign(env, { HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: home, GIT_CONFIG_NOSYSTEM: "1" })
+  const git = (...args) => execFileSync("git", args, { cwd: home, env, encoding: "utf8" }).trim()
+  git("init", "--quiet", "-b", "main", root)
+  git("-C", root, "remote", "add", remote, "git@github.com:fixture/website.git")
+  git("-C", root, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+    "commit", "--allow-empty", "-m", "base")
+  const sha = git("-C", root, "rev-parse", "HEAD")
+  if (!local) {
+    git("-C", root, "config", "--local", "branch." + branch + ".t3-merge-base-ref", "refs/remotes/" + baseRef)
+    git("-C", root, "update-ref", "refs/remotes/" + baseRef, sha)
+  }
+  git("-C", root, "worktree", "add", "--quiet", "-b", branch, tree, sha)
+  const selected = excluded ? { ...tracker, start: "user-skipped" } : tracker
+  const words = excluded ? request + ". Leave Linear unchanged." : request
+  const args = launchArgs(words, issue[0], issue[1], binding, { selected, sha })
+  const file = join(home, "registered.ts")
+  cpSync(join(skill, "workflows/mstack-implementation.ts"), file)
+  const input = {
+    launch: JSON.parse(args.message), attempt: "first",
+    receipt: { ...receipt, modelSelection: args.modelSelection, runId: "initial" },
+    thread: { threadId: receipt.threadId, projectId, worktreePath: tree, branch,
+      activeRunId: "initial", latestRunId: "initial", runCount: 1, pendingRequestCount: 0,
+      status: "running", title: args.title,
+      providerInstanceId: codex.instanceId, model: codex.model },
+    attachment: { attached: true, projectWorkspaceRoot: root, worktreePath: tree, branch },
+    base: { ref: baseRef, fromOrigin: startFromOrigin, sha },
+    tracker: { ...selected, statusType: "backlog", archivedAt: null, deleted: false, labels: [] },
+    store: [{ key: ownEntry.key, value: intentValue(origin.thread) }], runs: [],
+    registration: { enabled: true, sameServer: true, name: "mstack-implementation", versions: [1, 2, 3], file },
+    control: "continue", fresh: true, work: "new", setup: { complete: true, required: [], passed: [] },
+    active: codex, configured: { ...codex, options: [{ id: "reasoningEffort", value: "high" }] },
+    providers: [codex, claude].map(({ instanceId, model, options }) => ({
+      providerInstanceId: instanceId, driverKind: instanceId.split("-")[0], canRunChildTask: true,
+      canRunCrossProviderChildTask: true, models: [{ id: model,
+        options: Object.entries(options).map(([id, value]) => ({ id, values: [value] })) }],
+    })), brief: "brief-id",
+  }
+  function run(changes = {}) {
+    const data = typeof changes === "string" ? changes : JSON.stringify({ ...input, ...changes })
+    return JSON.parse(execFileSync(process.execPath, [join(skill, "scripts/startup.mjs")],
+      { input: data, cwd: tree, env, encoding: "utf8" }))
+  }
+  return { input, run, git, configure, tree, skill, sha }
+}
+
+test("Startup helper prepares one deterministic Workflow input from a clean Linear destination", t => {
+  const { run, tree, skill, sha, input } = startupFixture(t)
+  const target = { providerInstanceId: codex.instanceId, model: codex.model, options: codex.options }
+  const result = run()
+  assert.deepEqual(result, { status: "ready", reason: "unclaimed launch matches checkout", key: ownerKey,
+    payload: { project: projectId, task: tracker.uuid, threadId: receipt.threadId, tree,
+      branch: issue[2].branch, base: sha, executor: join(skill, "SKILL.md"), brief: input.brief, limit: 1, used: 0 },
+    start: "pending", personal: null, resolved: { implementer: target, reviewer: target, reconciler: target } })
+  assert.deepEqual(run(), result)
+  assert.equal(run({ launch: { ...input.launch, observedSha } }).payload.base, sha) // remote advanced
+})
+
+test("Startup helper checks the effective fetch repository after Git URL rewrites", t => {
+  const { run, git, tree } = startupFixture(t)
+  // Only the disposable project sees these rules. Check each rewrite in isolation.
+  for (const [prefix, expected] of [
+    ["https://github.com/", "ready"],
+    ["https://github.com/different/", "blocked"],
+    ["github.com/", "blocked"],
+    ["mirror:git@github.com:", "blocked"],
+    ["github.com:", "ready"],
+    ["ssh://git@github.com/", "ready"],
+  ]) {
+    const key = "url." + prefix + ".insteadOf"
+    git("-C", tree, "config", "--local", key, "git@github.com:")
+    assert.equal(git("-C", tree, "ls-remote", "--get-url", "origin"), prefix + "fixture/website.git")
+    const result = run()
+    assert.equal(result.status, expected, prefix)
+    if (expected === "blocked") {
+      assert.equal(result.lookup, "unread")
+      assert.equal(result.payload, undefined)
+    }
+    git("-C", tree, "config", "--local", "--unset", key)
+  }
+})
+
+test("Startup helper requires the exact remote-tracking ref even with a matching local branch", t => {
+  const { input, run, git, tree, sha } = startupFixture(t)
+  const tracking = "refs/remotes/" + input.launch.baseRef
+  git("-C", tree, "update-ref", "-d", tracking)
+  git("-C", tree, "update-ref", "refs/heads/" + tracking, sha)
+  const result = run()
+  assert.equal(result.status, "blocked")
+  assert.equal(result.lookup, "unread")
+  assert.equal(result.payload, undefined)
+})
+
+test("Startup helper verifies a pinned local base independently of the remote name", t => {
+  const { input, run, sha } = startupFixture(t, { remote: "upstream", local: true })
+  assert.equal(run().payload?.base, sha)
+  assert.equal(run({ launch: { ...input.launch, repository: "other.example/fixture/website" } }).status, "blocked")
+  assert.equal(run({ launch: { ...input.launch, observedSha } }).status, "recover")
+  // A different matching remote cannot prove the selected origin/main.
+  assert.equal(startupFixture(t, { remote: "upstream" }).run().status, "blocked")
+})
+
+test("Startup helper only accepts the first uninterrupted turn without outstanding requests", t => {
+  const { input, run } = startupFixture(t)
+  const preparing = { ...input.receipt, runId: null, status: "preparing" }
+  assert.equal(run({ receipt: preparing }).status, "ready")
+  for (const change of [
+    { activeRunId: "replacement", latestRunId: "replacement", runCount: 2 },
+    { runCount: undefined }, { activeRunId: undefined }, { latestRunId: undefined }, { latestRunId: "other" },
+    { pendingRequestCount: 1 }, { pendingRequestCount: undefined }, { pendingQuestionRequestIds: ["question"] },
+    { pendingBackgroundTasks: [{ kind: "subagent", taskId: "worker" }] }, { blockedOnThreadWait: true },
+  ]) {
+    const result = run({ receipt: preparing, thread: { ...input.thread, ...change } })
+    assert.equal(result.status, "recover", JSON.stringify(change))
+    assert.equal(result.lookup, "unread")
+    assert.equal(result.payload, undefined)
+  }
+})
+
+test("Startup helper validates the whole settings file, even with a task override", t => {
+  const { run, configure, input } = startupFixture(t)
+  const overrides = { maxReviewRounds: 4 }
+  const reviewer = { provider: "claude", model: "chat", options: claude.options }
+  configure(JSON.stringify({ maxReviewRounds: 2, models: { reviewer } }))
+  assert.equal(run().payload.limit, 2)
+  const result = run({ overrides })
+  assert.equal(result.payload.limit, 4)
+  assert.deepEqual(result.resolved.reviewer, { providerInstanceId: claude.instanceId, model: "chat", options: claude.options })
+  configure('{"maxReviewRounds":20.0e-1}')
+  assert.equal(run().payload.limit, 2)
+  const rounded = JSON.stringify({ ...input, overrides }).replace('"maxReviewRounds":4', '"maxReviewRounds":1.9999999999999999')
+  assert.equal(run(rounded).status, "blocked")
+  for (const bad of ["{", "null", '{"models":[]}', '{"models":{"other":{}}}', '{"maxReviewRounds":2.1}',
+    '{"maxReviewRounds":1.9999999999999999}', '{"maxReviewRounds":20000000000000001e-16}',
+    '{"maxReviewRounds":1,"maxReviewRounds":2}', '{"models":{"reviewer":{"model":"a","mod\\u0065l":"b"}}}',
+    '{"models":{"reviewer":{"provider":"claude"}}}', '{"models":{"implementer":{"options":{"bad":"private"}}}}',
+    '{"models":{"reviewer":{"model":" "}}}', '{"models":{"reviewer":{"options":{"reasoningEffort":true}}}}']) {
+    configure(bad)
+    const decision = run({ overrides })
+    assert.equal(decision.status, "blocked", bad)
+    assert.equal(decision.lookup, "attempted")
+    assert.doesNotMatch(JSON.stringify(decision), /private/)
+    assert.equal(decision.payload, undefined)
+  }
+})
+
+test("Startup helper preserves owners, prior effects, interruptions and controls", t => {
+  const { input, run } = startupFixture(t)
+  const owner = { ...run().payload, run: "prior", used: 1, implementer: "existing" }
+  const store = [...input.store, { key: ownerKey, value: owner }]
+  for (const changes of [{ store }, { store: [] }, { store: undefined }, { store: [...input.store, ownEntry] },
+    { store: [ownEntry] }, { runs: [{ runId: "prior" }] }, { runs: undefined }, { work: "pending" },
+    { receipt: { ...input.receipt, status: "interrupted" } }, { fresh: false }, { work: "unknown" },
+    { receipt: { ...input.receipt, runId: "different" } },
+    { thread: { ...input.thread, activeRunId: "resumed" } }]) {
+    const result = run(changes)
+    assert.equal(result.status, "recover", JSON.stringify(changes))
+    assert.equal(result.lookup, "unread")
+    assert.equal(result.payload, undefined)
+  }
+  for (const changes of [{ control: "pause" }, { control: "stop" },
+    { store: [{ key: ownerKey, value: { ...owner, threadId: "other" } }] }]) {
+    assert.equal(run(changes).status, "blocked")
+  }
+})
+
+test("Startup helper requires current registration, attachment, settings, tracker and repository setup", t => {
+  const { input, run, tree, sha, git } = startupFixture(t)
+  const setup = { complete: true, required: ["cached dependency"], passed: [] }
+  for (const changes of [{ setup }, { setup: undefined }, { registration: { ...input.registration, versions: [1, 2] } },
+    { registration: { ...input.registration, sameServer: false } }, { active: claude }, { configured: undefined },
+    { providers: [] }, { thread: { ...input.thread, model: "changed" } },
+    { launch: { ...input.launch, repository: "other" } }, { base: { ...input.base, fromOrigin: false } },
+    { attachment: { ...input.attachment, worktreePath: input.attachment.projectWorkspaceRoot } },
+    { thread: { ...input.thread, branch: "other" } }, { tracker: { ...input.tracker, labels: ["Manual Testing"] } },
+    { tracker: { ...input.tracker, deleted: true } }, { tracker: { ...input.tracker, labels: undefined } },
+    { tracker: { ...input.tracker, status: "Started" } }, { brief: "" }, "invalid"]) {
+    assert.equal(run(changes).status, "blocked", JSON.stringify(changes))
+  }
+  assert.equal(run({ setup: { ...setup, passed: setup.required } }).status, "ready")
+  const changed = { launch: { ...input.launch, startFromOrigin: false, baseRef: "main", observedSha },
+    base: { ref: "main", fromOrigin: false, sha } }
+  assert.equal(run(changed).status, "recover")
+  writeFileSync(join(tree, "local"), "preserve")
+  assert.equal(run().status, "recover")
+  assert.equal(git("-C", tree, "status", "--porcelain"), "?? local")
+  git("-C", tree, "add", "local")
+  assert.equal(run().status, "recover")
+  git("-C", tree, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "setup")
+  assert.equal(git("-C", tree, "status", "--porcelain"), "")
+  assert.equal(run().status, "recover") // changed HEAD with a clean index
+  writeFileSync(input.registration.file, "different")
+  assert.equal(run().status, "blocked")
+})
+
+// One array per return to the orchestrator. Frozen offline comparison,
+// not telemetry. All calls except the installed-copy helper are simulated.
+test("Startup helper trace separates orchestration rounds, readiness and full assignment", t => {
+  const { run } = startupFixture(t)
+  const checks = ["new directions", "Git", "tracker", "active settings", "checkpoint", "run"]
+  const history = ["history", "launch record"]
+  const before = [
+    ["skill", "repository", "issue", "comments"],
+    ["planner", "configure", "thread", "attachment", "base", "project threads", "Git checks"],
+    ["capabilities", "registration", "prefix", "subject"], ["settings script"], ["brief ID"], ["start", "show"],
+    history, checks, ["readiness"], history, [...checks, "child result", "child settings"], ["assign", "settle"],
+    history, [...checks, "team states"], ["refresh", "update", "verify"], ["full assignment"],
+  ]
+  const startup = readFileSync(new URL("startup.md", source), "utf8")
+  function trace(prepare, changes) {
+    const rounds = []
+    let start
+    for (const [, calls, condition] of rows(startup, "Batch")) {
+      if (condition !== "both" && condition !== start) continue
+      const batch = calls.split(/ [→+] /).flatMap(call => call === "current checks" ? checks : [call])
+      rounds.push(batch)
+      if (batch.includes("helper")) {
+        const result = prepare(changes)
+        if (result.status !== "ready") break
+        start = result.start
+      }
+    }
+    return rounds
+  }
+  const after = trace(run)
+  const summarize = rounds => ({ rounds: rounds.length, calls: rounds.flat().length,
+    readiness: rounds.findIndex(batch => batch.includes("readiness")) + 1,
+    implementation: rounds.findIndex(batch => batch.includes("full assignment")) + 1 })
+  for (const [label, rounds] of [["before", before], ["after", after]]) {
+    t.diagnostic(label + " " + JSON.stringify(summarize(rounds)) + " " + rounds.map(r => r.join(", ")).join(" | "))
+  }
+  assert.ok(after.length < before.length)
+  assert.deepEqual(after.flat().filter(c => checks.includes(c)), [...checks, ...checks, ...checks])
+  assert.ok(!after.flat().some(c => ["history", "project threads", "settings script"].includes(c)))
+  assert.deepEqual(after.flat().filter(c => ["helper", "start", "readiness", "settle", "update", "verify",
+    "full assignment"].includes(c)), ["helper", "start", "readiness", "settle", "update", "verify", "full assignment"])
+  for (const changes of [{ control: "stop" }, { work: "interrupted" }]) {
+    assert.ok(!trace(run, changes).flat().includes("start"))
+  }
+  const excluded = startupFixture(t, { excluded: true })
+  assert.equal(excluded.input.launch.request, request + ". Leave Linear unchanged.")
+  const skipped = trace(excluded.run)
+  assert.deepEqual(skipped, [...after.slice(0, 3), checks, ["full assignment"]])
+})
+
 function batchDecision(facts, readback) {
   return dispatchDecision(...facts, isDeepStrictEqual(readback, [ownEntry]) && "Only own intent")
 }
@@ -526,7 +793,7 @@ function attempt(planner, store, { type = "backlog", workspace = "Clear workspac
         const competing = active.some(([key, entry]) => key !== published && entry.route !== "associate")
         const result = resolveAssociation(claims, history, associate, record, competing, facts)
         if (result.action === "Confirm") {
-          history.set(id, { owner: associate, uuid: tracker.uuid, start: statusWrites ? "pending" : "skipped" })
+          history.set(id, { owner: associate, uuid: tracker.uuid, start: statusWrites ? "pending" : "user-skipped" })
         }
         this.owner = result.owner
         return result.action
@@ -601,7 +868,7 @@ test("Adding a Backlog tracker to existing direct work keeps its original owner 
   assert.deepEqual(repeat.owner, directOwner)
   assert.equal(store.has(ownerKey), false)
   assert.deepEqual(store.get(directKey), directOwner)
-  assert.equal(history.get("attach").start, "skipped")
+  assert.equal(history.get("attach").start, "user-skipped")
 })
 
 test("A resume reuses a confirmed association and preserves the original direct key", () => {
@@ -1056,8 +1323,8 @@ test("Recovery cannot bypass ownership, permission, binding or setup checks", ()
 })
 
 test("A blocked review permits only a conditional draft handoff", () => {
-  const orchestration = readFileSync(new URL("orchestration.md", source), "utf8")
-  const deliver = decisions(orchestration.split("### Draft after a blocked review")[1])
+  const outcomes = readFileSync(new URL("outcomes.md", source), "utf8")
+  const deliver = decisions(outcomes.split("## Draft after a blocked review")[1])
   const eligible = ["Verified current independent review", "Only deferred acceptance", "Draft authorized"]
   assert.equal(deliver(...eligible), "file-pr draft")
   for (const missing of eligible) {

@@ -55,6 +55,14 @@ follow their conditions and data. For tracked creation publish only if clear
 and authorized for both intent and the selected route. Validate with
 `git check-ref-format --branch` first. Use a fresh attempt UUID and JSON
 with planner thread ID, user turn ID, route, task key and proposed branch.
+For an explicit Linear launch, serialize `$intent` with exactly these fields.
+Use the same `origin.thread`, `origin.turn`, `tracker.uuid` and `branch` as
+the launch message.
+
+```json
+{"planner":"<thread>","turn":"<turn>","route":"launch","task":"<uuid>","branch":"<branch>"}
+```
+
 Keep the attempt ID, exact arguments and receipts recoverable in T3 history
 even when batching. Use literal arguments. Separate validation and write
 output from the JSON.
@@ -83,10 +91,13 @@ Store failure blocks creation. On T3 0.1.18 disabled Workflows disable the store
 
 ## Linear message
 
-Serialize once as compact JSON. The task key is `tracker.uuid`. Include
-UUID, identifier, team, target, status, observation time and start outcome
-in `tracker`. Use planner thread and user turn IDs for `origin`, exact original
-words for `request`, and the full pre-launch SHA for `observedSha`.
+Serialize once as compact JSON. Use `origin: {thread, turn}` for the planner
+and user turn IDs, exact original words for `request` and the full pre-launch
+SHA for `observedSha`. Set `repository` to `host/owner/repo` without credentials
+or a `.git` suffix, or the absolute project root for a local-only repository.
+Use `tracker: {uuid, identifier, team, target, status, observedAt, start}`.
+The UUID is the task key. Set `start` to `user-skipped` when the user excludes
+Linear status writes and `pending` otherwise.
 
 ```json
 {

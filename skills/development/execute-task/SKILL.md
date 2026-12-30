@@ -16,7 +16,9 @@ description: Implement or resume one task in T3 Code with the mStack Workflow fr
 - **Workflow turn, intervention, completion or run recovery** — resume as orchestrator
   in this task thread. [Reuse or restore the instructions](#orchestrator-instructions)
   and reconcile outstanding work before acting.
-- **Handoff, launch continuation or interrupted startup** — recover the
+- **First turn of a new Linear launch** — follow [destination startup](references/startup.md)
+  here. Use the bundled helper once. Skip creation tools and project-wide searches.
+- **Handoff, direct launch or interrupted startup** — recover the
   [continuation](references/continuation.md) in the intended task thread.
   Verify the destination before starting or recovering its Workflow.
 - **Single-task request** — the user's direct command `Implement <task>` for
@@ -100,6 +102,7 @@ once by Workflow startup. Count each file already loaded during intake in this
 conversation. Reuse complete, current instructions in context. If any are
 missing, incomplete or stale, recover them from the installed skill before
 acting or stop and report the gap. A record of a past read is insufficient.
+Load step recovery, dispute and delivery details only at their linked gates.
 
 ## Task thread
 

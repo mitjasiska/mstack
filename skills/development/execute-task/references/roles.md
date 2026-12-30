@@ -22,9 +22,12 @@ lacks a T3 attachment, verify Git against the owner's evidence and skip handoff.
 On an unresolved gap or mismatch, preserve work, report it to the owner and stop.
 
 **Read-only readiness (Implementer)** — verify role eligibility and mandatory
-setup. Defer detailed inventories, task investigation and validation unless a
-specific startup requirement needs them. Return brief evidence or blockers
-and stop here without edits.
+setup. Batch independent reads. Reuse the owner's current setup evidence,
+checking only missing, changed or independently required prerequisites.
+The owner's startup helper never replaces your run and Git checks. Leave
+the helper, personal settings and tracker with the owner. Defer inventories,
+investigation and validation unless a specific startup requirement needs them.
+Return brief evidence or blockers and stop here without edits.
 
 **Implementation and review** — read the supplied specification and its
 authoritative sources, including any direct instructions, documents, research,

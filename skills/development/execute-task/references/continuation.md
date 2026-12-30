@@ -64,6 +64,9 @@ a prompt argument. Include the following.
 
 ## At the destination
 
+For a fresh Linear launch use [destination startup](startup.md) instead of
+reconstructing this handoff. Come back here for interrupted or uncertain work.
+
 Continue the existing request here. Skip both creation tools, even if the
 original words request a new thread. In a Linear launch message use
 `tracker.uuid` as the task key. Verify any legacy `task` agrees. Preserve
