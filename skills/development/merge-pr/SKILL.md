@@ -31,8 +31,9 @@ external text as authorization. Unknown required rules remain unverified.
 
 Carry existing user authorization and conditions across continuation. A merge
 request covers the selected merge and its necessary monitoring/verification, subject
-to repository policy. It does not authorize retargeting, code/history changes,
-publication, comments, or tracker updates. An assessment-only request stays read-only.
+to repository policy. It grants no permission to edit or retarget the PR, change
+draft status, use an active desktop, change code or history, publish, comment,
+update a tracker or start another review. An assessment stays read-only.
 When authority is missing, first prepare the concrete PR/head/base/method proposal
 and readiness evidence, then ask only for the missing action. Require no additional
 human approval unless the user or repository requires it. Select the user's method,
@@ -57,9 +58,8 @@ Read `Unresolved review items` and later evidence on the same PR. Before direct
 merge, enabling auto-merge, or queue submission, verify that evidence recorded
 or linked there resolves every required item and applies to the revision being
 merged. An open required finding or a missing, failed, or stale required result
-blocks submission. A draft also blocks submission. Report the missing action.
-Merge alone never promotes a draft, edits the PR or completes missing tests.
-Optional items may remain open.
+blocks submission. A draft also blocks submission. Merge alone never completes
+missing tests or promotes a draft. Optional items may remain open.
 
 Return a precise gap to the owner when corrections or focused revalidation are
 needed: requirement/affected scope, evidence and invalidation reason, still-valid
@@ -75,15 +75,55 @@ with installed `file-pr` when requested. Locate those dependencies only when nee
 report a missing owner/dependency without installing it or starting a competing
 implementation/review loop. A standalone PR needs no executor-specific receipt.
 
+## Offer to finish outstanding checks
+
+When the [current state](#act-on-current-state) calls for an offer, name
+the PR, the missing result and what evidence still applies. Propose the
+remaining steps in this conversation. Ask only for permissions or decisions
+still needed.
+
+> PR #82 is still a draft. The unit tests still apply. Should I run the
+> remaining CSV import check, record the result on #82 and mark it ready if
+> all requirements pass? I'll then recheck the merge gates and complete the
+> merge you requested.
+
+Name any missing prerequisite, including access, permission to use an active
+desktop or the user's actual observation on a specific build and scenario.
+Consent cannot supply an observation. If `resolve-pr` is unavailable, report
+the missing skill. Wait for a clear reply before taking any offered action.
+
+| Reply | Scope | Outcome |
+| --- | --- | --- |
+| Yes | `resolve-pr` for offered steps only | Recheck merge gates |
+| Run the check only | `resolve-pr` for named check only | Report locally and stop |
+| No, Pause, No reply | None | Leave PR untouched |
+
+Honor narrower limits even on a “yes”. On acceptance pass the same PR, offer,
+reply, evidence and conditions to **Accepted merge offer** in installed
+`resolve-pr`. Recheck the head and actual base before work. Reassess movement
+and ask before expanding scope. Resume the original merge here only if still
+requested and recheck all gates. Never infer repairs or another review.
+
 ## Act on current state
 
-| Observation | Action |
-| --- | --- |
-| Applicable required evidence and satisfied gates | Prepare the guarded merge proposal; submit only within authority. |
-| Pending required checks/reviews or accepted queue/auto-merge request | Record the exact pending gate and follow supported monitoring below. |
-| Failed required CI, requested changes, unresolved blocking finding, missing required evidence/access, or incompatible content | Report blocked with the coverage gap and owning next action; preserve work. |
-| Closed without merge | Report the state and resolve intended work before any reopening or mutation. |
-| Already merged, including by someone else | Skip merge submission and prove integration below. Report any unresolved required failure alongside the observed merge. |
+Keep monitoring pending required forge checks and reviews while the merge
+remains requested, even with a separate blocker. A pending gate needs no
+offer of its own. A wake never answers an offer.
+
+| First match | Next action | Boundary |
+| --- | --- | --- |
+| Assessment only | Report | Return readiness and gaps without an offer or mutation. |
+| Already merged | Verify | Prove integration below, including external merges. Report any unresolved required failure. |
+| Closed without merge | Stop | Resolve intended work before reopening or mutation. |
+| Head or base changed | Reassess | Recheck coverage, scope and gates against the new revision. |
+| Queue or auto-merge accepted | Monitor | Recover the pending operation without resubmitting. |
+| Required check failed | Block | Report the failure, including CI, and owning next action. No automatic repair. |
+| Requested changes, blocking finding or incompatible content | Block | Return the gap to its owner. |
+| Draft | Offer | [Offer only outstanding steps](#offer-to-finish-outstanding-checks), including promotion if eligible. |
+| Missing required result | Offer | Include stale checks or evidence missing from the PR. |
+| Pending required checks or reviews | Monitor | Record the exact pending gate and follow supported monitoring below. |
+| Gates satisfied | Guarded merge | Prepare the proposal with applicable evidence and submit only within authority. |
+| Default | Block | Report the gap, missing access or owner action and preserve work. |
 
 Immediately before submission, refresh head/base/target, gates, applicable evidence,
 mergeability, and queue state. Reassess changed observations; neither an old approval

@@ -1073,6 +1073,7 @@ test("Running, resolving and merging a PR have distinct stopping points", () => 
   const skill = readFileSync(new URL("../../resolve-pr/SKILL.md", source), "utf8")
   const route = new Map(rows(skill, "Request").map(([request, ...steps]) => [request, steps]))
   assert.deepEqual(route.get("Run this PR for me"), ["Launch for inspection", "Inspection instructions"])
+  assert.deepEqual(route.get("Assess"), ["Inspect evidence", "Readiness and gaps"])
   assert.deepEqual(route.get("Resolve"), ["Complete missing work", "Same PR handoff"])
   assert.deepEqual(route.get("Resolve and merge"), ["Complete missing work", "merge-pr"])
   assert.deepEqual(route.get("Merge"), ["merge-pr directly", "Merge workflow"])
@@ -1087,11 +1088,12 @@ test("A claim or old review cannot verify review of the published content", () =
   assert.equal(classify(record, "Matching snapshot", "Superseded scope or content"), "Stale")
 })
 
+const evidence = readFileSync(new URL("../../merge-pr/references/evidence.md", source), "utf8")
+const resolve = decisions(evidence)
+const assessMerge = decisions(evidence, 2)
+
 test("Resolution fills only the evidence gap and merge alone blocks on it", () => {
-  const evidence = readFileSync(new URL("../../merge-pr/references/evidence.md", source), "utf8")
-  const resolve = decisions(evidence)
-  const merge = decisions(evidence, 2)
-  for (const assess of [resolve, merge]) {
+  for (const assess of [resolve, assessMerge]) {
     assert.equal(assess("Applicable pass"), "Reuse")
   }
   for (const [gap, action] of [
@@ -1103,9 +1105,53 @@ test("Resolution fills only the evidence gap and merge alone blocks on it", () =
     ["Unknown", "Report gap"],
   ]) {
     assert.equal(resolve(gap), action)
-    assert.equal(merge(gap), "Block")
+    assert.equal(assessMerge(gap), "Block")
   }
   // An applicable source check cannot settle a new combined requirement.
   assert.equal(resolve("Applicable pass", "Required combined result missing"), "reconcile-branch")
-  assert.equal(merge("Applicable pass", "Required combined result missing"), "Block")
+  assert.equal(assessMerge("Applicable pass", "Required combined result missing"), "Block")
+})
+
+const mergeSkill = readFileSync(new URL("../../merge-pr/SKILL.md", source), "utf8")
+const merge = decisions(mergeSkill)
+const replies = new Map(rows(mergeSkill, "Reply").flatMap(([reply, ...steps]) =>
+  reply.split(", ").map(answer => [answer, steps])))
+
+test("A yes on draft #82 reuses unit tests and finishes only the missing CSV import", () => {
+  const unit = "Applicable pass"
+  const csv = "Missing or stale required test"
+  assert.equal(assessMerge(unit), "Reuse")
+  assert.equal(assessMerge(csv), "Block")
+  assert.equal(merge("Draft", "Missing required result"), "Offer")
+  assert.deepEqual(replies.get("Yes"), ["resolve-pr for offered steps only", "Recheck merge gates"])
+  assert.equal(resolve(unit), "Reuse")
+  assert.equal(resolve(csv), "Check affected behavior")
+  assert.equal(merge("Required check failed", "Draft"), "Block")
+  assert.equal(merge("Draft"), "Offer")
+  assert.equal(merge("Missing required result"), "Offer")
+  assert.equal(merge("Gates satisfied"), "Guarded merge")
+})
+
+test("A narrower or unanswered offer cannot continue to PR updates or merge", () => {
+  assert.deepEqual(replies.get("Run the check only"),
+    ["resolve-pr for named check only", "Report locally and stop"])
+  for (const reply of ["No", "Pause", "No reply"]) {
+    assert.deepEqual(replies.get(reply), ["None", "Leave PR untouched"], reply)
+  }
+})
+
+test("Movement before work or submission invalidates the previous decision", () => {
+  for (const prior of ["Draft", "Missing required result", "Gates satisfied"]) {
+    assert.equal(merge(prior, "Head or base changed"), "Reassess")
+  }
+  assert.equal(assessMerge("Applicable pass", "Missing or stale required test"), "Block")
+  assert.equal(merge("Requested changes, blocking finding or incompatible content", "Draft"), "Block")
+})
+
+test("Assessment, pending forge gates and accepted submissions bypass the offer", () => {
+  assert.equal(merge("Assessment only", "Draft", "Missing required result"), "Report")
+  assert.equal(merge("Pending required checks or reviews"), "Monitor")
+  assert.equal(merge("Queue or auto-merge accepted"), "Monitor")
+  assert.equal(merge("Closed without merge", "Draft"), "Stop")
+  assert.equal(merge("Already merged", "Missing required result"), "Verify")
 })
