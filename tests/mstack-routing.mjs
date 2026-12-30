@@ -1563,16 +1563,3 @@ test("Assessment, pending forge gates and accepted submissions bypass the offer"
   assert.equal(merge("Closed without merge", "Draft"), "Stop")
   assert.equal(merge("Already merged", "Missing required result"), "Verify")
 })
-
-const cleanup = decisions(readFileSync(new URL("../../merge-pr/references/local-cleanup.md", source), "utf8"))
-
-test("Verified merge cleanup resumes at the first remaining resource and stops on uncertainty", () => {
-  const remaining = ["Worktree present", "Branch present", "Tracking ref present"]
-  for (const action of ["Remove worktree", "Delete branch", "Check remote"]) {
-    assert.equal(cleanup(...remaining, "Unsafe or uncertain"), "Preserve")
-    assert.equal(cleanup(...remaining), action)
-    remaining.shift()
-  }
-  assert.equal(cleanup(...remaining), "Done")
-  assert.equal(cleanup("Branch present", "Unsafe or uncertain"), "Preserve")
-})

@@ -157,8 +157,6 @@ Change draft status only when authorized. Mark ready only when eligible.
 Report the PR, final head, results, open blockers and next action. For missing
 write authority, return the proposed update locally. Keep a required item
 blocked until its evidence is on the PR. Resolve alone stops here. For an
-explicit “resolve and merge”, pass the refreshed PR, head repository/ref/SHA,
-base, evidence, conditions and merge authority to `merge-pr`. Include known
-local task ownership, active inspection builds and retention constraints in
-the private handoff. Only `merge-pr` handles local cleanup after verified
-integration. Never submit with outstanding blockers.
+explicit “resolve and merge”, pass the refreshed PR, evidence, conditions and
+merge authority to `merge-pr` for current gates, submission and verification.
+Never submit with outstanding blockers.
