@@ -64,6 +64,31 @@ its project mapping, architecture, tooling, roles and validation policy.
 | Reconcile a branch or PR | [reconcile-branch](skills/development/reconcile-branch/SKILL.md) | Git and a host that can start fresh agents |
 | Assess or merge a PR | [merge-pr](skills/development/merge-pr/SKILL.md) | Merge access to submit. Host events to monitor |
 
+### Ask for a clearer answer
+
+Each of these four skills works on its own and answers in chat without
+changing your work. Ask by name or use `/` if your agent supports it.
+
+| What you ask | Skill | What you get |
+| --- | --- | --- |
+| “You lost me.” | [`/bro`](skills/general/bro/SKILL.md) | The last reply in plain language, with missing context filled in and caveats intact |
+| “Where are we with my tasks?” | [`/ketchup`](skills/general/ketchup/SKILL.md) | What changed here since your last check-in, what's running or blocked and what needs your input. Name other tasks or threads to include them |
+| “What do you think I’m asking for?” | [`/in-your-own-words`](skills/general/in-your-own-words/SKILL.md) | Your goal, the problem, constraints and assumptions. The agent stops there |
+| “Why did importing 1.125 seconds give me 1?” | [`/teach`](skills/general/teach/SKILL.md) | A sentence or two using your example, even in a new chat. Ask to go deeper |
+
+Suppose the timer shows `1` after you import `1.125` seconds. The agent says,
+“I suspect truncation on import but haven't ruled out display formatting.”
+
+- **`/bro`** rephrases the report. “The app might have dropped the extra
+  125 milliseconds when it read the file. It might also have kept them and
+  just shown whole seconds.”
+- **`/teach` How does truncation work?** explains the rule. “Truncation
+  drops everything after the decimal point. Both `1.125` and `1.875` become
+  `1`, even though rounding `1.875` to the nearest whole second gives `2`.”
+
+To compare ways to preserve milliseconds, check sources and keep the findings
+in a local note, use [research](skills/general/research/SKILL.md).
+
 ## Setup
 
 ### Prerequisites
@@ -288,5 +313,3 @@ live skill selection, Linear access or T3 execution.
 ## License
 
 mStack is licensed under the [MIT License](LICENSE).
-
-Copyright © 2026 Mitja Šiška
