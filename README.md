@@ -277,3 +277,16 @@ Check local links and walk through representative requests, including relevant
 [workflow cases](docs/development/linear-task-workflow.md#verification-cases).
 Report these walkthroughs separately from automated checks. Neither establishes
 live skill selection, Linear access or T3 execution.
+
+## Credits
+
+- **[Lauren Tan (@poteto)](https://github.com/poteto)** — For [pstack](https://github.com/cursor/plugins/tree/main/pstack) and her approach to working with agents.
+- **[Matt Pocock](https://github.com/mattpocock)** — For his [skills](https://github.com/mattpocock/skills) and practical approach to AI-assisted development.
+- **[Theo Browne](https://github.com/t3dotgg)** — For [tstack](https://github.com/t3dotgg/tstack) and the ideas behind its development workflows.
+- **[T3 Code](https://github.com/pingdotgg/t3code)** — The platform that powers mStack's development workflows.
+
+## License
+
+mStack is licensed under the [MIT License](LICENSE).
+
+Copyright © 2026 Mitja Šiška
